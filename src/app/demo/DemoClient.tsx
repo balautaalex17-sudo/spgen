@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import type { HolisticLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
 import {
   FAULT_TEXT,
@@ -16,7 +17,18 @@ import {
   type SquatFrame,
   type TapFrame,
 } from "@/lib/motion";
+import { FAULT_SHORT as SHORT, RepRecorder, type RecordedRep } from "@/lib/replay";
 import { drawSkeleton, highlightFor } from "@/lib/skeleton-draw";
+
+// three.js stays out of the first load: the replay viewer comes in its own chunk.
+const ReplayViewer = dynamic(() => import("./ReplayViewer"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex aspect-[16/7] items-center justify-center rounded-xl border border-[#232326] bg-[#121214] text-[#9a9aa1]">
+      Loading the replay viewer…
+    </div>
+  ),
+});
 
 // Loaded from public CDNs at runtime, so the demo needs internet.
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
@@ -51,16 +63,6 @@ declare global {
   }
 }
 
-const SHORT: Record<Fault, string> = {
-  "knee-in": "knee fell inward",
-  "pelvis-drop": "hip dropped",
-  "trunk-lean": "trunk leaned",
-  "too-deep": "too deep",
-  "hips-rock": "hips rocked",
-  "hips-sag": "hips sagged",
-  "hips-high": "hips too high",
-};
-
 const EXERCISES: Record<Exercise, { name: string; area: string; camera: string }> = {
   squat: {
     name: "Single-leg half squat",
@@ -89,8 +91,10 @@ export default function DemoClient() {
   const tapsRef = useRef(new ShoulderTapAnalyzer());
   const smootherRef = useRef(new LandmarkSmoother());
   const eventRef = useRef<string | null>(null);
+  const recorderRef = useRef(new RepRecorder());
 
   const [mode, setMode] = useState<Mode>("holistic");
+  const [reps, setReps] = useState<RecordedRep[]>([]);
   const [exercise, setExercise] = useState<Exercise>("squat");
   const [source, setSource] = useState<Source>("none");
   const [status, setStatus] = useState<Status>({ kind: "loading" });
@@ -218,10 +222,12 @@ export default function DemoClient() {
 
         let faults: Fault[] = [];
         let stance: Side | null = null;
+        let recorded: RecordedRep | null = null;
         if (exerciseRef.current === "squat") {
           const an = squatRef.current;
           an.aspect = video.videoWidth / video.videoHeight;
           const out = an.update(img, wld, tSec);
+          recorded = recorderRef.current.pushSquat(tSec, wld, out, an);
           squat = out.frame;
           faults = out.frame.faults;
           stance = out.frame.stance;
@@ -236,6 +242,7 @@ export default function DemoClient() {
           }
         } else {
           const out = tapsRef.current.update(wld, tSec);
+          recorded = recorderRef.current.pushTap(tSec, wld, out);
           taps = out.frame;
           faults = out.frame.faults;
           if (out.event) {
@@ -244,6 +251,10 @@ export default function DemoClient() {
               clean ? "clean" : out.event.faults.map((f) => SHORT[f]).join(", ")
             }`;
           }
+        }
+        if (recorded) {
+          const rep = recorded;
+          setReps((prev) => [rep, ...prev].slice(0, 8));
         }
         if (ctx) drawSkeleton(ctx, canvas.width, canvas.height, img, hands, highlightFor(faults, stance));
       } else {
@@ -322,6 +333,7 @@ export default function DemoClient() {
   function chooseExercise(next: Exercise) {
     exerciseRef.current = next;
     setExercise(next);
+    recorderRef.current.reset();
     eventRef.current = null;
     setLastEvent(null);
   }
@@ -329,6 +341,8 @@ export default function DemoClient() {
   function resetCounts() {
     squatRef.current.reset();
     tapsRef.current.reset();
+    recorderRef.current.reset();
+    setReps([]);
     eventRef.current = null;
     setLastEvent(null);
   }
@@ -469,6 +483,8 @@ export default function DemoClient() {
             ({snap?.bodyPoints ?? 0} body + {snap?.handPoints ?? 0} hand). The dotted spine line is drawn
             between the shoulders and hips, not tracked.
           </p>
+
+          <ReplayViewer reps={reps} exercise={exercise} />
         </section>
 
         <aside className="flex flex-col gap-4">
