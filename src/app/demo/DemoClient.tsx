@@ -1,0 +1,710 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { HolisticLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
+import {
+  FAULT_TEXT,
+  HalfSquatAnalyzer,
+  LandmarkSmoother,
+  SQUAT_LIMITS,
+  ShoulderTapAnalyzer,
+  TAP_LIMITS,
+  type Fault,
+  type Pt,
+  type Side,
+  type SideStats,
+  type SquatFrame,
+  type TapFrame,
+} from "@/lib/motion";
+import { drawSkeleton, highlightFor } from "@/lib/skeleton-draw";
+
+// Loaded from public CDNs at runtime, so the demo needs internet.
+const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
+const MODELS = {
+  holistic:
+    "https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/latest/holistic_landmarker.task",
+  pose: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task",
+};
+
+type Mode = "holistic" | "pose";
+type Exercise = "squat" | "taps";
+type Source = "none" | "camera" | "file";
+type Entry = { kind: "holistic"; lm: HolisticLandmarker } | { kind: "pose"; lm: PoseLandmarker };
+type Status =
+  | { kind: "loading" }
+  | { kind: "ready"; delegate: "GPU" | "CPU" }
+  | { kind: "error"; message: string };
+
+type Snapshot = {
+  fps: number;
+  bodyPoints: number;
+  handPoints: number;
+  squat: SquatFrame | null;
+  squatStats: Record<Side, SideStats>;
+  taps: TapFrame | null;
+  tapCounts: Record<Side, { total: number; clean: number }>;
+};
+
+declare global {
+  interface Window {
+    __motionDemo?: { frames: number; kind: Mode; hasPose: boolean; bodyPoints: number; handPoints: number };
+  }
+}
+
+const SHORT: Record<Fault, string> = {
+  "knee-in": "knee fell inward",
+  "pelvis-drop": "hip dropped",
+  "trunk-lean": "trunk leaned",
+  "too-deep": "too deep",
+  "hips-rock": "hips rocked",
+  "hips-sag": "hips sagged",
+  "hips-high": "hips too high",
+};
+
+const EXERCISES: Record<Exercise, { name: string; area: string; camera: string }> = {
+  squat: {
+    name: "Single-leg half squat",
+    area: "Knee · return to sport after ACL surgery",
+    camera: "Camera in front, whole body in view. Lift one foot and bend the standing knee to about 60°.",
+  },
+  taps: {
+    name: "Plank shoulder taps",
+    area: "Shoulder · later-stage rehab",
+    camera: "Camera low, about 45° from the head end. Hold a plank and tap the opposite shoulder.",
+  },
+};
+
+const cap = (s: Side) => (s === "left" ? "Left" : "Right");
+const deg = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v)}°`);
+
+export default function DemoClient() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const landmarkerRef = useRef<Entry | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const urlRef = useRef<string | null>(null);
+  const exerciseRef = useRef<Exercise>("squat");
+  const squatRef = useRef(new HalfSquatAnalyzer());
+  const tapsRef = useRef(new ShoulderTapAnalyzer());
+  const smootherRef = useRef(new LandmarkSmoother());
+  const eventRef = useRef<string | null>(null);
+
+  const [mode, setMode] = useState<Mode>("holistic");
+  const [exercise, setExercise] = useState<Exercise>("squat");
+  const [source, setSource] = useState<Source>("none");
+  const [status, setStatus] = useState<Status>({ kind: "loading" });
+  const [sourceError, setSourceError] = useState<string | null>(null);
+  const [lastEvent, setLastEvent] = useState<string | null>(null);
+  const [snap, setSnap] = useState<Snapshot | null>(null);
+
+  // Create the tracker for the chosen mode. GPU first, CPU if the GPU path fails.
+  useEffect(() => {
+    let cancelled = false;
+    let created: Entry | null = null;
+    (async () => {
+      try {
+        const vision = await import("@mediapipe/tasks-vision");
+        const files = await vision.FilesetResolver.forVisionTasks(WASM);
+        const create = async (delegate: "GPU" | "CPU"): Promise<Entry> =>
+          mode === "holistic"
+            ? {
+                kind: "holistic",
+                lm: await vision.HolisticLandmarker.createFromOptions(files, {
+                  baseOptions: { modelAssetPath: MODELS.holistic, delegate },
+                  runningMode: "VIDEO",
+                }),
+              }
+            : {
+                kind: "pose",
+                lm: await vision.PoseLandmarker.createFromOptions(files, {
+                  baseOptions: { modelAssetPath: MODELS.pose, delegate },
+                  runningMode: "VIDEO",
+                  numPoses: 1,
+                }),
+              };
+        let delegate: "GPU" | "CPU" = "GPU";
+        try {
+          created = await create("GPU");
+        } catch {
+          delegate = "CPU";
+          created = await create("CPU");
+        }
+        if (cancelled) {
+          created.lm.close();
+          return;
+        }
+        smootherRef.current.reset();
+        landmarkerRef.current = created;
+        setStatus({ kind: "ready", delegate });
+      } catch (e) {
+        if (!cancelled) setStatus({ kind: "error", message: e instanceof Error ? e.message : String(e) });
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (created && landmarkerRef.current === created) landmarkerRef.current = null;
+      created?.lm.close();
+    };
+  }, [mode]);
+
+  // One animation loop for the page's lifetime: track, analyse, draw.
+  useEffect(() => {
+    let raf = 0;
+    let lastVideoTime = -1;
+    let lastTs = 0;
+    let frames = 0;
+    let fpsFrames = 0;
+    let fpsStart = performance.now();
+    let fps = 0;
+    let lastUi = 0;
+
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const entry = landmarkerRef.current;
+      if (!video || !canvas || !entry || video.readyState < 2 || video.videoWidth === 0) return;
+      if (video.currentTime === lastVideoTime) return;
+      lastVideoTime = video.currentTime;
+
+      if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+      }
+      let ts = performance.now();
+      if (ts <= lastTs) ts = lastTs + 1;
+      lastTs = ts;
+      const tSec = ts / 1000;
+
+      let pose: Pt[] | undefined;
+      let world: Pt[] | undefined;
+      const rawHands: { key: string; pts: Pt[] }[] = [];
+      if (entry.kind === "holistic") {
+        const r = entry.lm.detectForVideo(video, ts);
+        pose = r.poseLandmarks[0];
+        world = r.poseWorldLandmarks[0];
+        if (r.leftHandLandmarks[0]?.length) rawHands.push({ key: "lh", pts: r.leftHandLandmarks[0] });
+        if (r.rightHandLandmarks[0]?.length) rawHands.push({ key: "rh", pts: r.rightHandLandmarks[0] });
+      } else {
+        const r = entry.lm.detectForVideo(video, ts);
+        pose = r.landmarks[0];
+        world = r.worldLandmarks[0];
+      }
+
+      const smoother = smootherRef.current;
+      const ctx = canvas.getContext("2d");
+      frames++;
+      fpsFrames++;
+      const now = performance.now();
+      if (now - fpsStart >= 1000) {
+        fps = (fpsFrames * 1000) / (now - fpsStart);
+        fpsFrames = 0;
+        fpsStart = now;
+      }
+
+      let squat: SquatFrame | null = null;
+      let taps: TapFrame | null = null;
+      let bodyPoints = 0;
+      let handPoints = 0;
+
+      if (pose?.length && world?.length) {
+        const img = smoother.smooth("img", pose, tSec);
+        const wld = smoother.smooth("world", world, tSec);
+        for (const k of ["lh", "rh"]) if (!rawHands.some((h) => h.key === k)) smoother.drop(k);
+        const hands = rawHands.map((h) => smoother.smooth(h.key, h.pts, tSec));
+        bodyPoints = img.filter((p) => (p.visibility ?? 1) > 0.5).length;
+        handPoints = hands.reduce((n, h) => n + h.length, 0);
+
+        let faults: Fault[] = [];
+        let stance: Side | null = null;
+        if (exerciseRef.current === "squat") {
+          const an = squatRef.current;
+          an.aspect = video.videoWidth / video.videoHeight;
+          const out = an.update(img, wld, tSec);
+          squat = out.frame;
+          faults = out.frame.faults;
+          stance = out.frame.stance;
+          if (out.event) {
+            const { side, result } = out.event;
+            eventRef.current =
+              result.kind === "shallow"
+                ? `${cap(side)} leg: not deep enough, bend to about 60°`
+                : `${cap(side)} leg rep ${an.stats[side].reps}: ${
+                    result.clean ? "clean" : result.faults.map((f) => SHORT[f]).join(", ")
+                  }`;
+          }
+        } else {
+          const out = tapsRef.current.update(wld, tSec);
+          taps = out.frame;
+          faults = out.frame.faults;
+          if (out.event) {
+            const { hand, clean } = out.event;
+            eventRef.current = `${cap(hand)} hand tap: ${
+              clean ? "clean" : out.event.faults.map((f) => SHORT[f]).join(", ")
+            }`;
+          }
+        }
+        if (ctx) drawSkeleton(ctx, canvas.width, canvas.height, img, hands, highlightFor(faults, stance));
+      } else {
+        smoother.reset();
+        ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      window.__motionDemo = { frames, kind: entry.kind, hasPose: !!pose?.length, bodyPoints, handPoints };
+
+      if (now - lastUi > 100) {
+        lastUi = now;
+        setSnap({
+          fps,
+          bodyPoints,
+          handPoints,
+          squat,
+          squatStats: { left: { ...squatRef.current.stats.left }, right: { ...squatRef.current.stats.right } },
+          taps,
+          tapCounts: {
+            left: { ...tapsRef.current.taps.left },
+            right: { ...tapsRef.current.taps.right },
+          },
+        });
+        setLastEvent(eventRef.current);
+      }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => () => stopSource(), []);
+
+  function stopSource() {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    urlRef.current = null;
+  }
+
+  async function startCamera() {
+    setSourceError(null);
+    const video = videoRef.current;
+    if (!video) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+        audio: false,
+      });
+      stopSource();
+      streamRef.current = stream;
+      video.removeAttribute("src");
+      video.srcObject = stream;
+      video.loop = false;
+      await video.play();
+      setSource("camera");
+    } catch (e) {
+      setSourceError(e instanceof Error ? `Camera not available: ${e.message}` : "Camera not available.");
+    }
+  }
+
+  function openFile(file: File) {
+    setSourceError(null);
+    const video = videoRef.current;
+    if (!video) return;
+    stopSource();
+    const url = URL.createObjectURL(file);
+    urlRef.current = url;
+    video.srcObject = null;
+    video.src = url;
+    video.loop = true;
+    video.muted = true;
+    void video.play();
+    setSource("file");
+  }
+
+  function chooseExercise(next: Exercise) {
+    exerciseRef.current = next;
+    setExercise(next);
+    eventRef.current = null;
+    setLastEvent(null);
+  }
+
+  function resetCounts() {
+    squatRef.current.reset();
+    tapsRef.current.reset();
+    eventRef.current = null;
+    setLastEvent(null);
+  }
+
+  function togglePause() {
+    const v = videoRef.current;
+    if (!v || source !== "file") return;
+    if (v.paused) void v.play();
+    else v.pause();
+  }
+
+  const mirrored = source === "camera";
+  const ex = EXERCISES[exercise];
+  const faults = (exercise === "squat" ? snap?.squat?.faults : snap?.taps?.faults) ?? [];
+  const frame = exercise === "squat" ? snap?.squat : snap?.taps;
+  const outOfView = frame?.inView === false;
+  const guidance = outOfView
+    ? exercise === "squat"
+      ? "Step back so your whole body, feet included, is in view."
+      : "Move the camera so your shoulders and hips are in view."
+    : faults.length
+    ? FAULT_TEXT[faults[0]]
+    : exercise === "squat"
+      ? snap?.squat?.stance
+        ? "Good. Bend the standing knee to about 60°, then stand tall."
+        : "Lift one foot off the floor to start."
+      : snap?.taps?.inPlank
+        ? "Good. Tap the opposite shoulder, one hand at a time."
+        : "Get into a plank with straight arms.";
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#0c0c0d] font-sans text-[13px] text-[#ededed]">
+      <header className="flex h-12 items-center justify-between border-b border-[#232326] px-5">
+        <div className="flex items-baseline gap-3">
+          <span className="text-[15px] font-semibold tracking-tight">spgen</span>
+          <span className="text-[#9a9aa1]">Motion tracking demo</span>
+        </div>
+        <div className="flex items-center gap-4 text-[#9a9aa1] tabular-nums">
+          <span>
+            {status.kind === "loading" && "Loading tracking model…"}
+            {status.kind === "ready" && `Model ready · ${status.delegate}`}
+            {status.kind === "error" && "Model failed to load"}
+          </span>
+          <span>{snap ? `${Math.round(snap.fps)} fps` : "– fps"}</span>
+        </div>
+      </header>
+
+      <main className="grid flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="flex flex-col gap-3">
+          <div
+            className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#232326] bg-black"
+            onClick={togglePause}
+          >
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className={`absolute inset-0 h-full w-full object-contain ${mirrored ? "-scale-x-100" : ""}`}
+            />
+            <canvas
+              ref={canvasRef}
+              data-testid="skeleton"
+              className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${mirrored ? "-scale-x-100" : ""}`}
+            />
+            {source === "none" && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
+                <p className="max-w-md text-[15px] text-[#cfcfd4]">
+                  Start the camera, or open a recorded clip of the exercise.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void startCamera();
+                    }}
+                    className="rounded-lg bg-white px-4 py-2 font-medium text-black hover:bg-[#e6e6e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    Start camera
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      fileRef.current?.click();
+                    }}
+                    className="rounded-lg border border-[#3a3a3f] px-4 py-2 font-medium hover:bg-[#1c1c1f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    Open video file
+                  </button>
+                </div>
+                {sourceError && <p className="text-[#ff8a80]">{sourceError}</p>}
+              </div>
+            )}
+            {status.kind === "error" && (
+              <div className="absolute inset-x-0 bottom-0 bg-black/80 px-4 py-3 text-[#ff8a80]">
+                Tracking model failed to load: {status.message}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Segmented
+              label="Tracking mode"
+              value={mode}
+              onChange={(v) => {
+                if (v === mode) return;
+                setStatus({ kind: "loading" });
+                setMode(v as Mode);
+              }}
+              options={[
+                { value: "holistic", label: "Body + hands" },
+                { value: "pose", label: "Body only (faster)" },
+              ]}
+            />
+            <div className="ml-auto flex gap-2">
+              <SmallButton onClick={() => void startCamera()}>Camera</SmallButton>
+              <SmallButton onClick={() => fileRef.current?.click()}>Video file</SmallButton>
+              <SmallButton onClick={resetCounts}>Reset counts</SmallButton>
+            </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="video/*"
+              className="hidden"
+              data-testid="file-input"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) openFile(f);
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          <p className="text-[#9a9aa1]">
+            Points tracked now:{" "}
+            <span className="text-[#ededed] tabular-nums" data-testid="points">
+              {snap ? snap.bodyPoints + snap.handPoints : 0}
+            </span>{" "}
+            ({snap?.bodyPoints ?? 0} body + {snap?.handPoints ?? 0} hand). The dotted spine line is drawn
+            between the shoulders and hips, not tracked.
+          </p>
+        </section>
+
+        <aside className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-2">
+            {(Object.keys(EXERCISES) as Exercise[]).map((k) => (
+              <button
+                key={k}
+                onClick={() => chooseExercise(k)}
+                aria-pressed={exercise === k}
+                className={`rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  exercise === k
+                    ? "border-[#4a4a50] bg-[#1b1b1e]"
+                    : "border-[#232326] hover:bg-[#151517]"
+                }`}
+              >
+                <span className="block font-medium">{EXERCISES[k].name}</span>
+                <span className="mt-0.5 block text-[12px] text-[#9a9aa1]">{EXERCISES[k].area}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="rounded-xl border border-[#232326] bg-[#121214] p-4">
+            <p className="text-[#9a9aa1]">{ex.camera}</p>
+            <div className="mt-4 flex items-end gap-3">
+              <span className="text-[56px] leading-none font-semibold tabular-nums" data-testid="clean-count">
+                {exercise === "squat"
+                  ? (snap?.squatStats.left.clean ?? 0) + (snap?.squatStats.right.clean ?? 0)
+                  : (snap?.tapCounts.left.clean ?? 0) + (snap?.tapCounts.right.clean ?? 0)}
+              </span>
+              <span className="pb-1.5 text-[#9a9aa1]">
+                clean {exercise === "squat" ? "reps" : "taps"} of{" "}
+                {exercise === "squat"
+                  ? (snap?.squatStats.left.reps ?? 0) + (snap?.squatStats.right.reps ?? 0)
+                  : (snap?.tapCounts.left.total ?? 0) + (snap?.tapCounts.right.total ?? 0)}
+              </span>
+            </div>
+            <p className="mt-4 flex items-start gap-2 text-[14px] leading-snug" aria-live="polite">
+              <span
+                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${faults.length ? "bg-[#FF5A4F]" : "bg-[#E0F030]"}`}
+              />
+              {guidance}
+            </p>
+            {lastEvent && <p className="mt-2 text-[#9a9aa1]">Last: {lastEvent}</p>}
+          </div>
+
+          {exercise === "squat" ? <SquatPanel snap={snap} /> : <TapsPanel snap={snap} />}
+        </aside>
+      </main>
+    </div>
+  );
+}
+
+function SquatPanel({ snap }: { snap: Snapshot | null }) {
+  const f = snap?.squat;
+  const L = snap?.squatStats.left;
+  const R = snap?.squatStats.right;
+  const symmetry =
+    L && R && L.reps > 0 && R.reps > 0
+      ? Math.round((Math.min(L.deepest, R.deepest) / Math.max(L.deepest, R.deepest)) * 100)
+      : null;
+  const weaker = L && R && L.deepest < R.deepest ? "Left" : "Right";
+  return (
+    <>
+      <Readings
+        rows={[
+          { label: "Standing leg", value: f?.inView === false ? "Not in view" : f?.stance ? cap(f.stance) : "Both feet down" },
+          { label: "Knee bend", value: deg(f?.kneeFlexion), limit: `rep at ${SQUAT_LIMITS.targetFlexion}°` },
+          {
+            label: "Knee inward",
+            value: deg(f?.kneeIn != null ? Math.max(0, f.kneeIn) : null),
+            limit: `limit ${SQUAT_LIMITS.kneeIn}°`,
+            bad: f?.faults.includes("knee-in"),
+          },
+          {
+            label: "Hip drop",
+            value: deg(f?.pelvisDrop != null ? Math.max(0, f.pelvisDrop) : null),
+            limit: `limit ${SQUAT_LIMITS.pelvisDrop}°`,
+            bad: f?.faults.includes("pelvis-drop"),
+          },
+          {
+            label: "Trunk lean",
+            value: deg(f?.trunkLean),
+            limit: `limit ${SQUAT_LIMITS.trunkLean}°`,
+            bad: f?.faults.includes("trunk-lean"),
+          },
+        ]}
+      />
+      <div className="rounded-xl border border-[#232326] bg-[#121214] p-4">
+        <h2 className="text-[11px] font-medium tracking-wide text-[#9a9aa1] uppercase">Left vs right</h2>
+        <table className="mt-2 w-full tabular-nums">
+          <thead className="text-[#9a9aa1]">
+            <tr>
+              <th className="py-1 text-left font-normal" />
+              <th className="py-1 text-right font-normal">Left</th>
+              <th className="py-1 text-right font-normal">Right</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-t border-[#1f1f22]">
+              <td className="py-1.5">Clean / reps</td>
+              <td className="text-right">{L ? `${L.clean} / ${L.reps}` : "0 / 0"}</td>
+              <td className="text-right">{R ? `${R.clean} / ${R.reps}` : "0 / 0"}</td>
+            </tr>
+            <tr className="border-t border-[#1f1f22]">
+              <td className="py-1.5">Deepest bend</td>
+              <td className="text-right">{L?.reps ? `${Math.round(L.deepest)}°` : "–"}</td>
+              <td className="text-right">{R?.reps ? `${Math.round(R.deepest)}°` : "–"}</td>
+            </tr>
+            <tr className="border-t border-[#1f1f22]">
+              <td className="py-1.5">Worst knee inward</td>
+              <td className="text-right">{L?.reps ? `${Math.round(Math.max(0, L.worstKneeIn))}°` : "–"}</td>
+              <td className="text-right">{R?.reps ? `${Math.round(Math.max(0, R.worstKneeIn))}°` : "–"}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="mt-3 text-[#9a9aa1]">
+          {symmetry === null
+            ? "Do reps on both legs to compare them."
+            : `${weaker} leg reaches ${symmetry}% of the other leg's depth.`}
+        </p>
+      </div>
+    </>
+  );
+}
+
+function TapsPanel({ snap }: { snap: Snapshot | null }) {
+  const f = snap?.taps;
+  const tilt = f?.hipTilt ?? 0;
+  const pos = Math.max(-20, Math.min(20, tilt));
+  const bad = Math.abs(tilt) > TAP_LIMITS.hipRock;
+  const L = snap?.tapCounts.left;
+  const R = snap?.tapCounts.right;
+  return (
+    <>
+      <div className="rounded-xl border border-[#232326] bg-[#121214] p-4">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[11px] font-medium tracking-wide text-[#9a9aa1] uppercase">Hip level</h2>
+          <span className="tabular-nums">{f?.inPlank ? `${tilt > 0 ? "+" : ""}${Math.round(tilt)}°` : "–"}</span>
+        </div>
+        <div className="relative mt-3 h-2 rounded-full bg-[#232326]" aria-hidden>
+          <div
+            className="absolute inset-y-0 rounded-full bg-[#2c2c30]"
+            style={{
+              left: `${50 - (TAP_LIMITS.hipRock / 20) * 50}%`,
+              right: `${50 - (TAP_LIMITS.hipRock / 20) * 50}%`,
+            }}
+          />
+          <div className="absolute inset-y-[-3px] left-1/2 w-px bg-[#5a5a60]" />
+          <div
+            className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left] duration-100 ${
+              bad ? "bg-[#FF5A4F]" : "bg-[#E0F030]"
+            }`}
+            style={{ left: `${50 + (pos / 20) * 50}%` }}
+          />
+        </div>
+        <p className="mt-3 text-[#9a9aa1]">
+          The dot should stay inside the grey band ({TAP_LIMITS.hipRock}° each way) while a hand is off the floor.
+        </p>
+      </div>
+      <Readings
+        rows={[
+          { label: "In plank", value: f?.inPlank ? "Yes" : "No" },
+          { label: "Hold time", value: f ? `${Math.floor(f.holdSeconds)} s` : "–" },
+          {
+            label: "Body line",
+            value: deg(f?.bodyLine),
+            limit: `straight above ${TAP_LIMITS.bodyLine}°`,
+            bad: f?.faults.includes("hips-sag") || f?.faults.includes("hips-high"),
+          },
+          { label: "Hand on shoulder", value: f?.touching ? cap(f.touching) : "–" },
+          { label: "Left hand taps", value: L ? `${L.clean} clean / ${L.total}` : "0 / 0" },
+          { label: "Right hand taps", value: R ? `${R.clean} clean / ${R.total}` : "0 / 0" },
+        ]}
+      />
+    </>
+  );
+}
+
+function Readings({
+  rows,
+}: {
+  rows: { label: string; value: string; limit?: string; bad?: boolean }[];
+}) {
+  return (
+    <div className="rounded-xl border border-[#232326] bg-[#121214] px-4 py-2">
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-center justify-between border-b border-[#1f1f22] py-2 last:border-0">
+          <span>{r.label}</span>
+          <span className="flex items-center gap-2 tabular-nums">
+            {r.limit && <span className="text-[12px] text-[#9a9aa1]">{r.limit}</span>}
+            {r.bad && <span className="h-1.5 w-1.5 rounded-full bg-[#FF5A4F]" aria-label="out of range" />}
+            <span className="min-w-[3.5rem] text-right font-medium">{r.value}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Segmented({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex rounded-lg border border-[#232326] p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`rounded-md px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-white ${
+            value === o.value ? "bg-[#232326] font-medium" : "text-[#9a9aa1] hover:text-[#ededed]"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SmallButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className="rounded-lg border border-[#232326] px-3 py-1.5 hover:bg-[#1a1a1d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+    >
+      {children}
+    </button>
+  );
+}
