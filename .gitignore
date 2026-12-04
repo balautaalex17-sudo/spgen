@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# one-to-one copy loop: captures each run regenerates (scripts and the target stay tracked)
+/work/goal/round-*/
+/work/goal/final/
+/work/goal/interact/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

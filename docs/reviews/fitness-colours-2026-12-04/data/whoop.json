@@ -1,0 +1,131 @@
+{
+ "slug": "whoop",
+ "name": "Whoop",
+ "group": "fitness",
+ "url": "https://www.whoop.com/",
+ "measuredAt": "2026-12-04",
+ "viewport": [
+  1536,
+  864
+ ],
+ "shots": [
+  "whoop-1.jpg",
+  "whoop-2.jpg"
+ ],
+ "pos": [
+  {
+   "y": 0,
+   "surfaces": {
+    "#ffffff": 256
+   },
+   "media": 0.5555555555555556,
+   "text": {
+    "#404040": 541,
+    "#595959": 33
+   },
+   "h1": {
+    "text": "Sorry, you have been blocked",
+    "color": "#404040",
+    "size": "60px",
+    "family": "-apple-system"
+   },
+   "ctas": [],
+   "accents": {},
+   "themeColor": null,
+   "title": "Attention Required! | Cloudflare",
+   "blockedHint": true,
+   "bodyLen": 686,
+   "palette": [
+    {
+     "hex": "#ffffff",
+     "pct": 0.63390625
+    },
+    {
+     "hex": "#eaeaea",
+     "pct": 0.30984375
+    },
+    {
+     "hex": "#9e9e9e",
+     "pct": 0.02390625
+    },
+    {
+     "hex": "#c4c4c4",
+     "pct": 0.018055555555555554
+    },
+    {
+     "hex": "#bd2527",
+     "pct": 0.01046875
+    },
+    {
+     "hex": "#8a8989",
+     "pct": 0.0008854166666666666
+    },
+    {
+     "hex": "#c84c4e",
+     "pct": 0.00078125
+    },
+    {
+     "hex": "#d47677",
+     "pct": 0.00078125
+    }
+   ]
+  },
+  {
+   "y": 900,
+   "surfaces": {
+    "#ffffff": 224
+   },
+   "media": 0.6111111111111112,
+   "text": {
+    "#404040": 580,
+    "#0051c3": 25
+   },
+   "h1": null,
+   "ctas": [],
+   "accents": {
+    "#0051c3": 3000
+   },
+   "themeColor": null,
+   "title": "Attention Required! | Cloudflare",
+   "blockedHint": true,
+   "bodyLen": 686,
+   "palette": [
+    {
+     "hex": "#ffffff",
+     "pct": 0.6400694444444445
+    },
+    {
+     "hex": "#eaeaea",
+     "pct": 0.29604166666666665
+    },
+    {
+     "hex": "#cfcfcf",
+     "pct": 0.025434027777777778
+    },
+    {
+     "hex": "#9b9b9b",
+     "pct": 0.017065972222222222
+    },
+    {
+     "hex": "#bd2527",
+     "pct": 0.010607638888888889
+    },
+    {
+     "hex": "#bababa",
+     "pct": 0.007673611111111111
+    },
+    {
+     "hex": "#d57678",
+     "pct": 0.0010069444444444444
+    },
+    {
+     "hex": "#bed2ec",
+     "pct": 0.000625
+    }
+   ]
+  }
+ ],
+ "status": 403,
+ "finalUrl": "https://www.whoop.com/",
+ "ok": true
+}
