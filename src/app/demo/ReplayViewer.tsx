@@ -3,29 +3,19 @@
 // Replays a recorded rep on the "You" mannequin with the "Coach" mannequin
 // laid over it at the matching moment. Loaded only in the browser (three.js).
 import { useEffect, useRef, useState } from "react";
-import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { FAULT_TEXT, SQUAT_LIMITS, TAP_LIMITS, type Fault, type Side } from "@/lib/motion";
 import {
   FAULT_SHORT,
   coachTime,
   faultSpans,
   frameAt,
-  recordClip,
-  type ClipFrame,
   type Exercise,
   type Metric,
   type RecordedRep,
 } from "@/lib/replay";
+import { loadAssets, type Assets } from "./mannequin-assets";
 import { ReplayStage, type Take } from "./replay-stage";
 
-type ClipName = "single_leg_half_squat" | "plank_shoulder_taps";
-type ClipFile = { fps: number; clips: Record<ClipName, { frames: ClipFrame[] }> };
-type Assets = {
-  you: GLTF;
-  coach: GLTF;
-  coachReps: Record<Exercise, RecordedRep[]>;
-  samples: Record<Exercise, RecordedRep[]>;
-};
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; assets: Assets };
 
 type Play = {
@@ -43,36 +33,10 @@ declare global {
   }
 }
 
-const CLIP: Record<Exercise, ClipName> = { squat: "single_leg_half_squat", taps: "plank_shoulder_taps" };
 /** Seconds the last frame is held before the rep plays again. */
 const HOLD = 0.6;
 const cap = (s: Side) => (s === "left" ? "Left" : "Right");
 const deg = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v)}°`);
-
-async function loadAssets(): Promise<Assets> {
-  const json = async (url: string) => {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`${url} returned ${r.status}`);
-    return (await r.json()) as ClipFile;
-  };
-  const loader = new GLTFLoader();
-  const [you, coach, coachFile, sampleFile] = await Promise.all([
-    loader.loadAsync("/models/mannequin-you.glb"),
-    loader.loadAsync("/models/mannequin-coach.glb"),
-    json("/models/coach-landmarks.json"),
-    json("/models/sample-reps.json"),
-  ]);
-  const reps = (file: ClipFile, sample: boolean) => {
-    const out = {} as Record<Exercise, RecordedRep[]>;
-    (["squat", "taps"] as const).forEach((ex, e) => {
-      out[ex] = recordClip(file.clips[CLIP[ex]].frames, ex, file.fps).map((r, i) =>
-        sample ? { ...r, id: -(e * 10 + i + 1), sample: true } : r,
-      );
-    });
-    return out;
-  };
-  return { you, coach, coachReps: reps(coachFile, false), samples: reps(sampleFile, true) };
-}
 
 function RepOption({ rep, active, onPick }: { rep: RecordedRep; active: boolean; onPick: () => void }) {
   const part = rep.exercise === "squat" ? `${cap(rep.side)} leg` : `${cap(rep.side)} hand`;
@@ -193,7 +157,7 @@ export default function ReplayViewer({ reps, exercise }: { reps: RecordedRep[]; 
       last = now;
       if (p.want && p.want.user !== p.take?.user) {
         p.take = stage.prepare(p.want.user, p.want.coachReps);
-        if (stage.view !== p.take.exercise) stage.setView(p.take);
+        if (stage.view !== p.take.exercise) stage.setView(p.take.exercise, p.take.coach, p.take.mirror);
         p.t = 0;
         p.playing = true;
       }

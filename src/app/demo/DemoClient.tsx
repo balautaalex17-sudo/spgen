@@ -19,8 +19,17 @@ import {
 } from "@/lib/motion";
 import { FAULT_SHORT as SHORT, RepRecorder, type RecordedRep } from "@/lib/replay";
 import { drawSkeleton, highlightFor } from "@/lib/skeleton-draw";
+import type { LiveFrame } from "./LiveMannequin";
 
-// three.js stays out of the first load: the replay viewer comes in its own chunk.
+// three.js stays out of the first load: the 3D views come in their own chunks.
+const LiveMannequin = dynamic(() => import("./LiveMannequin"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-[#232326] bg-[#0f0f11] text-[#9a9aa1]">
+      Loading the 3D mannequin…
+    </div>
+  ),
+});
 const ReplayViewer = dynamic(() => import("./ReplayViewer"), {
   ssr: false,
   loading: () => (
@@ -92,6 +101,7 @@ export default function DemoClient() {
   const smootherRef = useRef(new LandmarkSmoother());
   const eventRef = useRef<string | null>(null);
   const recorderRef = useRef(new RepRecorder());
+  const liveRef = useRef<LiveFrame | null>(null);
 
   const [mode, setMode] = useState<Mode>("holistic");
   const [reps, setReps] = useState<RecordedRep[]>([]);
@@ -256,8 +266,16 @@ export default function DemoClient() {
           const rep = recorded;
           setReps((prev) => [rep, ...prev].slice(0, 8));
         }
+        liveRef.current = {
+          world: wld,
+          exercise: exerciseRef.current,
+          stance,
+          faults,
+          flexion: squat?.kneeFlexion ?? null,
+        };
         if (ctx) drawSkeleton(ctx, canvas.width, canvas.height, img, hands, highlightFor(faults, stance));
       } else {
+        liveRef.current = null;
         smoother.reset();
         ctx?.clearRect(0, 0, canvas.width, canvas.height);
       }
@@ -391,55 +409,58 @@ export default function DemoClient() {
       </header>
 
       <main className="grid flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="flex flex-col gap-3">
-          <div
-            className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#232326] bg-black"
-            onClick={togglePause}
-          >
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              className={`absolute inset-0 h-full w-full object-contain ${mirrored ? "-scale-x-100" : ""}`}
-            />
-            <canvas
-              ref={canvasRef}
-              data-testid="skeleton"
-              className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${mirrored ? "-scale-x-100" : ""}`}
-            />
-            {source === "none" && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
-                <p className="max-w-md text-[15px] text-[#cfcfd4]">
-                  Start the camera, or open a recorded clip of the exercise.
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void startCamera();
-                    }}
-                    className="rounded-lg bg-white px-4 py-2 font-medium text-black hover:bg-[#e6e6e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    Start camera
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      fileRef.current?.click();
-                    }}
-                    className="rounded-lg border border-[#3a3a3f] px-4 py-2 font-medium hover:bg-[#1c1c1f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    Open video file
-                  </button>
+        <section className="flex min-w-0 flex-col gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div
+              className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#232326] bg-black"
+              onClick={togglePause}
+            >
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                className={`absolute inset-0 h-full w-full object-contain ${mirrored ? "-scale-x-100" : ""}`}
+              />
+              <canvas
+                ref={canvasRef}
+                data-testid="skeleton"
+                className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${mirrored ? "-scale-x-100" : ""}`}
+              />
+              {source === "none" && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
+                  <p className="max-w-md text-[15px] text-[#cfcfd4]">
+                    Start the camera, or open a recorded clip of the exercise.
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void startCamera();
+                      }}
+                      className="rounded-lg bg-white px-4 py-2 font-medium text-black hover:bg-[#e6e6e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Start camera
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        fileRef.current?.click();
+                      }}
+                      className="rounded-lg border border-[#3a3a3f] px-4 py-2 font-medium hover:bg-[#1c1c1f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Open video file
+                    </button>
+                  </div>
+                  {sourceError && <p className="text-[#ff8a80]">{sourceError}</p>}
                 </div>
-                {sourceError && <p className="text-[#ff8a80]">{sourceError}</p>}
-              </div>
-            )}
-            {status.kind === "error" && (
-              <div className="absolute inset-x-0 bottom-0 bg-black/80 px-4 py-3 text-[#ff8a80]">
-                Tracking model failed to load: {status.message}
-              </div>
-            )}
+              )}
+              {status.kind === "error" && (
+                <div className="absolute inset-x-0 bottom-0 bg-black/80 px-4 py-3 text-[#ff8a80]">
+                  Tracking model failed to load: {status.message}
+                </div>
+              )}
+            </div>
+            <LiveMannequin live={liveRef} exercise={exercise} mirrored={mirrored} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

@@ -6,9 +6,17 @@ import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
-import type { Fault, Pt, Side } from "@/lib/motion";
+import { P, type Fault, type Pt, type Side } from "@/lib/motion";
 import { Rig, orientation, toThree } from "@/lib/retarget";
-import { coachTime, faceCamera, frameAt, mirrorWorld, worldAt, type Exercise, type RecordedRep } from "@/lib/replay";
+import {
+  armsStraight,
+  coachTime,
+  frameAt,
+  mirrorWorld,
+  worldAt,
+  type Exercise,
+  type RecordedRep,
+} from "@/lib/replay";
 
 const BG = 0x0f0f11;
 const FAULT = 0xff5a4f;
@@ -21,9 +29,11 @@ export type Take = {
   mirror: boolean;
   /** Turns the recorded rep to face the way the coach faces. */
   orient: THREE.Quaternion;
-  /** Where the planted foot (or both feet, in a plank) stays, on the floor. */
-  anchor: THREE.Vector3;
+  plant: Plant;
 };
+
+/** What stays put on the floor: the standing foot (squat) or both feet, and where. */
+export type Plant = { exercise: Exercise; side: Side | null; anchor: THREE.Vector3 };
 
 /** Bones whose joint is marked red while a fault is happening. */
 function faultJoints(f: Fault, side: Side): string[] {
@@ -157,22 +167,73 @@ export class ReplayStage {
     return mirror ? mirrorWorld(w) : w;
   }
 
-  private userWorld(user: RecordedRep, t: number): Pt[] {
-    const w = worldAt(user, t);
-    return user.exercise === "squat" ? faceCamera(w) : w;
+  /**
+   * The user frame to aim the body from: in the squat the one with the hips
+   * furthest apart across the image (the clearest reading of the way the body
+   * faces), in the plank the first with both hands on the floor.
+   */
+  private aimFrame(user: RecordedRep): Pt[] {
+    const worlds = user.frames.map((f) => f.world);
+    if (user.exercise === "taps") return worlds.find(armsStraight) ?? worlds[0];
+    const apart = (w: Pt[]) => Math.abs(w[P.lHip].x - w[P.rHip].x);
+    return worlds.reduce((a, b) => (apart(b) > apart(a) ? b : a));
   }
 
-  private anchorOf(rig: Rig, take: Pick<Take, "exercise" | "user">): THREE.Vector3 {
-    if (take.exercise === "squat") return rig.joint(take.user.side === "left" ? "foot_L" : "foot_R");
+  /** The planted foot in the squat; both feet when no foot is lifted, and in the plank. */
+  private anchorOf(rig: Rig, exercise: Exercise, side: Side | null): THREE.Vector3 {
+    if (exercise === "squat" && side) return rig.joint(side === "left" ? "foot_L" : "foot_R");
     return rig.joint("foot_L").add(rig.joint("foot_R")).multiplyScalar(0.5);
   }
 
-  /** Slides the rig along the floor so its anchor sits on take.anchor. */
-  private plant(rig: Rig, take: Take) {
-    const a = this.anchorOf(rig, take);
-    rig.root.position.x += take.anchor.x - a.x;
-    rig.root.position.z += take.anchor.z - a.z;
+  /** Slides the rig along the floor so its anchor heads for plant.anchor (k = 1: all the way). */
+  private place(rig: Rig, plant: Plant, k = 1) {
+    const a = this.anchorOf(rig, plant.exercise, plant.side);
+    rig.root.position.x += (plant.anchor.x - a.x) * k;
+    rig.root.position.z += (plant.anchor.z - a.z) * k;
     rig.root.updateMatrixWorld(true);
+  }
+
+  /**
+   * Where the anchor sits on the floor when the coach's hips are on the
+   * origin in its first frame. Both mannequins keep their anchor there.
+   */
+  anchorTarget(coach: RecordedRep, exercise: Exercise, side: Side | null, mirror = false): THREE.Vector3 {
+    this.coach.root.position.set(0, 0, 0);
+    this.coach.pose(this.coachWorld(coach, 0, mirror));
+    const a = this.anchorOf(this.coach, exercise, side);
+    const h = this.coach.hipCentre();
+    return new THREE.Vector3(a.x - h.x, 0, a.z - h.z);
+  }
+
+  /** k below 1 eases the slide along the floor (live view: no jump when the standing leg changes). */
+  poseYou(world: Pt[], orient: THREE.Quaternion | undefined, plant: Plant, k = 1) {
+    this.you.root.visible = true;
+    this.you.pose(world, orient);
+    this.place(this.you, plant, k);
+  }
+
+  hideYou() {
+    this.you.root.visible = false;
+    this.markFaults([], "right");
+  }
+
+  poseCoach(world: Pt[], plant: Plant) {
+    this.coach.root.visible = true;
+    this.coach.pose(world);
+    this.place(this.coach, plant);
+  }
+
+  hideCoach() {
+    this.coach.root.visible = false;
+  }
+
+  /** Red markers on the You joints at fault. `side`: standing leg (squat). */
+  markFaults(faults: Fault[], side: Side) {
+    const joints = [...new Set(faults.flatMap((f) => faultJoints(f, side)))];
+    this.markers.forEach((m, i) => {
+      m.visible = i < joints.length && this.you.root.visible;
+      if (m.visible) this.you.joint(joints[i], m.position);
+    });
   }
 
   /** Pairs a recorded rep with the matching coach rep and lines them up. */
@@ -180,25 +241,20 @@ export class ReplayStage {
     const same = coachReps.find((c) => c.side === user.side);
     const coach = same ?? coachReps[0];
     const mirror = !same;
-    const c0 = this.coachWorld(coach, 0, mirror);
-    const orient = orientation(this.userWorld(user, 0), c0, user.exercise);
-    // Put the coach's hips on the origin at the first frame; its planted
-    // foot there is where both mannequins keep that foot.
-    this.coach.root.position.set(0, 0, 0);
-    this.coach.pose(c0);
-    const a = this.anchorOf(this.coach, { exercise: user.exercise, user });
-    const h = this.coach.hipCentre();
-    return { exercise: user.exercise, user, coach, mirror, orient, anchor: new THREE.Vector3(a.x - h.x, 0, a.z - h.z) };
+    const orient = orientation(this.aimFrame(user), this.coachWorld(coach, 0, mirror), user.exercise);
+    const side = user.exercise === "squat" ? user.side : null;
+    const plant = { exercise: user.exercise, side, anchor: this.anchorTarget(coach, user.exercise, side, mirror) };
+    return { exercise: user.exercise, user, coach, mirror, orient, plant };
   }
 
   /** Camera for the exercise, from the coach's first frame. */
-  setView(take: Take) {
-    const v = this.coachWorld(take.coach, 0, take.mirror).map(toThree);
+  setView(exercise: Exercise, coach: RecordedRep, mirror = false) {
+    const v = this.coachWorld(coach, 0, mirror).map(toThree);
     const up = new THREE.Vector3(0, 1, 0);
     const flat = (d: THREE.Vector3) => d.setY(0).normalize();
     const pos = new THREE.Vector3();
     const target = new THREE.Vector3();
-    if (take.exercise === "squat") {
+    if (exercise === "squat") {
       const side = flat(v[23].clone().sub(v[24])); // right hip to left hip
       const facing = side.clone().cross(up);
       pos.copy(facing).multiplyScalar(3.6).addScaledVector(side, 1.2).setY(1.3);
@@ -214,7 +270,7 @@ export class ReplayStage {
     this.camera.position.copy(pos);
     this.controls.target.copy(target);
     this.controls.update();
-    this.view = take.exercise;
+    this.view = exercise;
   }
 
   resize(w: number, h: number) {
@@ -226,21 +282,11 @@ export class ReplayStage {
 
   /** Poses both mannequins at time t (seconds into the recorded rep). */
   show(take: Take, t: number, showCoach: boolean) {
-    this.you.pose(this.userWorld(take.user, t), take.orient);
-    this.plant(this.you, take);
-
-    this.coach.root.visible = showCoach;
-    if (showCoach) {
-      this.coach.pose(this.coachWorld(take.coach, coachTime(t, take.user, take.coach), take.mirror));
-      this.plant(this.coach, take);
-    }
-
-    const faults = take.user.frames[frameAt(take.user, t)].faults;
-    const joints = [...new Set(faults.flatMap((f) => faultJoints(f, take.user.side)))];
-    this.markers.forEach((m, i) => {
-      m.visible = i < joints.length;
-      if (m.visible) this.you.joint(joints[i], m.position);
-    });
+    // Recorded squat frames already face the camera (RepRecorder turns misread ones back).
+    this.poseYou(worldAt(take.user, t), take.orient, take.plant);
+    if (showCoach) this.poseCoach(this.coachWorld(take.coach, coachTime(t, take.user, take.coach), take.mirror), take.plant);
+    else this.hideCoach();
+    this.markFaults(take.user.frames[frameAt(take.user, t)].faults, take.user.side);
   }
 
   render() {

@@ -5,6 +5,8 @@ import {
   HalfSquatAnalyzer,
   P,
   ShoulderTapAnalyzer,
+  angle3,
+  dist3,
   type Fault,
   type Pt,
   type Side,
@@ -24,6 +26,8 @@ export type RecFrame = {
   world: Pt[];
   faults: Fault[];
   values: Partial<Record<Metric, number | null>>;
+  /** Squat: MediaPipe read this frame as facing away; world is already turned back to face the camera. */
+  turned?: boolean;
 };
 
 export type RecordedRep = {
@@ -68,12 +72,16 @@ export class RepRecorder {
   private start: number | null = null;
   private peak: { t: number; v: number } | null = null;
   private pending: Pending | null = null;
+  private facing = new FacingFix();
+  private legs = new StanceFix();
 
   reset() {
     this.buffer = [];
     this.start = null;
     this.peak = null;
     this.pending = null;
+    this.facing.reset();
+    this.legs.reset();
   }
 
   private add(frame: RecFrame) {
@@ -127,17 +135,21 @@ export class RepRecorder {
     analyzer: HalfSquatAnalyzer,
   ): RecordedRep | null {
     const f = out.frame;
+    const facing = this.facing.update(world);
     this.add({
       t,
-      world,
+      world: facing,
       faults: f.faults,
       values: { kneeFlexion: f.kneeFlexion, kneeIn: f.kneeIn, pelvisDrop: f.pelvisDrop, trunkLean: f.trunkLean },
+      ...(this.facing.away ? { turned: true } : {}),
     });
     let done: RecordedRep | null = null;
     const stance = analyzer.stance;
+    this.legs.update(stance, world);
     const inRep = !!stance && analyzer.counters[stance].inRep;
     if (out.event) {
-      const { side, result } = out.event;
+      const side = this.legs.real(out.event.side); // the leg the person stood on
+      const { result } = out.event;
       if (this.start !== null) {
         const start = this.start;
         const marks: [number, number, number] = [start, this.peak?.t ?? (start + t) / 2, t];
@@ -210,6 +222,125 @@ export function recordClip(frames: ClipFrame[], exercise: Exercise, fps: number,
   return reps;
 }
 
+/** A whole clip as one rep-shaped object, for looping it (no analysis). */
+export function clipRep(frames: ClipFrame[], exercise: Exercise, fps: number): RecordedRep {
+  const end = (frames.length - 1) / fps;
+  return {
+    id: 0,
+    exercise,
+    side: "right",
+    clean: true,
+    faults: [],
+    frames: frames.map((f, i) => ({ t: i / fps, world: toPts(f.world), faults: [], values: {} })),
+    marks: [0, end / 2, end],
+    origin: 0,
+  };
+}
+
+/** Fingertip to the opposite shoulder, in shoulder widths (small = touching). */
+export function reach(world: Pt[], hand: Side): number {
+  const tip = world[hand === "left" ? P.lIndex : P.rIndex];
+  const other = world[hand === "left" ? P.rShoulder : P.lShoulder];
+  return dist3(tip, other) / (dist3(world[P.lShoulder], world[P.rShoulder]) || 1e-6);
+}
+
+/** Elbow angle in degrees (180 = straight arm). */
+export function elbow(world: Pt[], hand: Side): number {
+  return hand === "left"
+    ? angle3(world[P.lShoulder], world[P.lElbow], world[P.lWrist])
+    : angle3(world[P.rShoulder], world[P.rElbow], world[P.rWrist]);
+}
+
+/**
+ * An arm at least this straight is pushing on the floor. MediaPipe read the
+ * rendered mannequin's straight arms as 153-177 and its tapping arm as 88-98
+ * (at 145 the plank swayed twice as much). Arms that read lower: the live view
+ * falls back to frames with no tap seen.
+ */
+const STRAIGHT = 150;
+
+/** Both arms straight: both hands are on the floor, so the plank can be levelled from them. */
+export function armsStraight(world: Pt[]): boolean {
+  return elbow(world, "left") >= STRAIGHT && elbow(world, "right") >= STRAIGHT;
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Share of a tap done (0 = hand on the floor, 1 = on the shoulder), on the coach's scale. */
+const tapProgress = (r: number, rest: number, touch: number) => clamp01((rest - r) / (rest - touch || 1e-6));
+
+/** Elbow angle counted as a resting arm when measuring a tap by the elbow bend. */
+const ELBOW_REST = 160;
+
+/** Below this share a hand counts as still on the floor (hands rest at different widths). */
+const TAP_DEADZONE = 0.15;
+
+/**
+ * Picks the coach frame for a live moment: in the squat the frame with the
+ * same knee bend on the way down, in the taps the frame at the same point of
+ * the hand's way up to the shoulder. Built from the coach reps.
+ */
+export class CoachMatcher {
+  private squat: { rep: RecordedRep; flex: number[] };
+  private taps: Partial<
+    Record<Side, { rep: RecordedRep; progress: number[]; rest: number; touch: number; bend: number }>
+  > = {};
+
+  constructor(squatReps: RecordedRep[], tapReps: RecordedRep[]) {
+    const sq = squatReps[0];
+    const peak = frameAt(sq, sq.marks[1]);
+    this.squat = { rep: sq, flex: sq.frames.slice(0, peak + 1).map((f) => f.values.kneeFlexion ?? 0) };
+    for (const rep of tapReps) {
+      const touchIdx = frameAt(rep, rep.marks[0]);
+      const r = rep.frames.slice(0, touchIdx + 1).map((f) => reach(f.world, rep.side));
+      const rest = r[0];
+      const touch = Math.min(...r);
+      const bend = elbow(rep.frames[touchIdx].world, rep.side);
+      this.taps[rep.side] = { rep, rest, touch, bend, progress: r.map((x) => tapProgress(x, rest, touch)) };
+    }
+  }
+
+  private static nearest(values: number[], target: number): number {
+    let best = 0;
+    values.forEach((v, i) => {
+      if (Math.abs(v - target) < Math.abs(values[best] - target)) best = i;
+    });
+    return best;
+  }
+
+  /** Coach squat frame at the user's knee bend (standing when it is unknown). */
+  squatFrame(flexion: number | null): { rep: RecordedRep; index: number } {
+    const { rep, flex } = this.squat;
+    return { rep, index: flexion == null ? 0 : CoachMatcher.nearest(flex, flexion) };
+  }
+
+  /**
+   * Coach tap frame for the hand that is furthest on its way to the other
+   * shoulder. Two cues, the larger wins: the fingertip's reach, and the elbow
+   * bend, which still reads when the far hand is half hidden and its fingertip
+   * is placed badly.
+   */
+  tapFrame(world: Pt[]): { rep: RecordedRep; index: number; side: Side; progress: number } {
+    let side: Side = "right";
+    let progress = -1;
+    for (const s of ["right", "left"] as const) {
+      const c = this.taps[s];
+      if (!c) continue;
+      const byReach = tapProgress(reach(world, s), c.rest, c.touch);
+      const byElbow = clamp01((ELBOW_REST - elbow(world, s)) / (ELBOW_REST - c.bend || 1e-6));
+      const p = Math.max(byReach, byElbow);
+      if (p > progress) {
+        progress = p;
+        side = s;
+      }
+    }
+    const c = this.taps[side] ?? Object.values(this.taps)[0];
+    if (!c) throw new Error("No coach tap reps.");
+    const p = Math.max(0, (progress - TAP_DEADZONE) / (1 - TAP_DEADZONE));
+    return { rep: c.rep, index: p === 0 ? 0 : CoachMatcher.nearest(c.progress, p), side: c.rep.side, progress: p };
+  }
+}
+
 /**
  * Coach time (seconds from the coach rep's first frame) for a moment of the
  * user's rep. The three key moments line up exactly; between them time is
@@ -273,8 +404,81 @@ export function mirrorWorld(world: Pt[]): Pt[] {
  * hip on the image left, are turned back to face it.
  */
 export function faceCamera(world: Pt[]): Pt[] {
-  if (world[P.lHip].x >= world[P.rHip].x) return world;
-  return MIRROR.map((i) => ({ ...world[i], z: -world[i].z }));
+  return facesAway(world) ? turnToCamera(world) : world;
+}
+
+/** MediaPipe read a squat facing the camera as facing away (its left and right labels are swapped). */
+export function facesAway(world: Pt[]): boolean {
+  return world[P.lHip].x < world[P.rHip].x;
+}
+
+const turnToCamera = (world: Pt[]) => MIRROR.map((i) => ({ ...world[i], z: -world[i].z }));
+
+/**
+ * Hips closer than this across the image (metres) mean MediaPipe sees them
+ * lined up with the view: which way the body faces is then a guess. Facing the
+ * camera they are about 0.17 apart; read as facing away, 0.05 to 0.11; single
+ * noisy frames reach 0.06 (measured on the rendered test video).
+ */
+const SURE_FACING = 0.08;
+
+/**
+ * faceCamera for a stream of squat frames. While MediaPipe turns its reading
+ * from facing away to facing the camera, the hips pass through lined up with
+ * the view and the left/right sign is noise for a few frames: the last clear
+ * reading holds through them.
+ */
+export class FacingFix {
+  /** The latest frame was read as facing away (and was turned back). */
+  away = false;
+  /** The latest frame's hips were clearly apart: its hip line can aim the body. */
+  sure = false;
+  private seen = false;
+
+  update(world: Pt[]): Pt[] {
+    const dx = world[P.lHip].x - world[P.rHip].x;
+    this.sure = Math.abs(dx) >= SURE_FACING;
+    if (this.sure || !this.seen) this.away = dx < 0;
+    this.seen = true;
+    return this.away ? turnToCamera(world) : world;
+  }
+
+  reset() {
+    this.away = this.sure = this.seen = false;
+  }
+}
+
+export const otherSide = (s: Side): Side => (s === "left" ? "right" : "left");
+
+/**
+ * The leg the person really stands on. HalfSquatAnalyzer names the leg by
+ * MediaPipe's labels and keeps that name until it picks again, so the name is
+ * in the labels of the frame where it picked: if MediaPipe had them swapped
+ * then (body read as facing away), the person stands on the other leg. Checking
+ * the current frame instead names the wrong leg whenever the reading turns
+ * while the analyzer keeps its pick. The pick frame's own hip order decides,
+ * not FacingFix's held reading: on the test video the analyzer often picks
+ * just as the labels swap, before FacingFix is sure of it.
+ */
+export class StanceFix {
+  private picked: Side | null = null;
+  private swapped = false;
+
+  /** Feed the analyzer's leg and MediaPipe's world landmarks (as read) every squat frame. */
+  update(stance: Side | null, world: Pt[]): Side | null {
+    if (stance !== this.picked) [this.picked, this.swapped] = [stance, facesAway(world)];
+    return stance && this.real(stance);
+  }
+
+  /** The person's leg for a leg the analyzer named. */
+  real(side: Side): Side {
+    return this.swapped ? otherSide(side) : side;
+  }
+
+  reset() {
+    this.picked = null;
+    this.swapped = false;
+  }
 }
 
 /** Short fault names for rep lists. */
