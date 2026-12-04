@@ -33,6 +33,11 @@ function translate(error: AuthError): AppError {
   const known = AUTH_ERRORS[code];
   if (known) return new AppError(known.status, code, known.message);
   if (error.status === 429) return new AppError(429, "rate_limited", AUTH_ERRORS.over_request_rate_limit.message);
+  // Supabase reached the SMTP server and it refused (bad credentials, quota): no code, only this message.
+  if (/error sending .*email/i.test(error.message)) {
+    console.error("[auth] Supabase could not send the email (check SMTP settings and the auth logs)", error.message);
+    return new AppError(503, "email_send_failed", "Nu am putut trimite emailul cu codul. Încearcă din nou peste câteva minute.");
+  }
   console.error("[auth] unmapped Supabase error", code, error.message);
   return new AppError(error.status && error.status >= 400 && error.status < 500 ? error.status : 500, code, "Ceva n-a mers. Încearcă din nou.");
 }
