@@ -6,6 +6,17 @@ Next.js 16 (App Router, `src/`, TypeScript, Tailwind 4, ESLint). Repo: github.co
 
 - Run npm scripts from PowerShell (`npm run dev`, `npm run build`, `npm run lint`), not the Bash tool.
 - Read the version-matched Next.js docs in `node_modules/next/dist/docs/` before writing Next.js code.
+- On the macOS checkout, Node comes from Homebrew (`/opt/homebrew/bin`), not on the Bash tool's PATH: prefix commands with `export PATH=/opt/homebrew/bin:$PATH`. Dev server: `.claude/launch.json` (`spgen-dev`, port 3000).
+
+## Auth backend (Supabase, project `spgen`, ref `cwsmeufjydowrzujjeaq`, eu-central-1)
+- Layers in `src/server/`: `*.repository.ts` (Supabase calls only) → `auth.service.ts` (validation, rules, error → Romanian message) → `auth.controller.ts` (HTTP). `src/app/api/auth/**/route.ts` only re-export controller methods.
+- Endpoints: `register`, `confirm`, `resend`, `login`, `logout`, `me` (GET), `password/forgot`, `password/verify`, `password/reset`. Errors are `{ error: { code, message } }`; the browser client is `src/lib/auth-api.ts`.
+- Roles: `public.profiles.role` = `user` (patient → `/program`) or `trainer` (→ `/terapeut`), filled by the `on_auth_user_created` trigger from sign-up metadata. Users can update only `full_name`. SQL in `supabase/migrations/`.
+- PINs are Supabase email OTPs: the "Confirm signup" and "Reset password" email templates must contain `{{ .Token }}`. No password rules of our own; Supabase still requires 6 characters.
+- Reset: `password/verify` sets the httpOnly `lobby_pw_reset` cookie (15 min); `password/reset` refuses without it.
+- `src/proxy.ts` only refreshes the session cookie; pages are not guarded. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`.env.example`). The live room still keys off `NEXT_PUBLIC_SUPABASE_ANON_KEY`, left unset so it stays local.
+- Testing PINs without email: seed a user in `auth.users` with `confirmation_token` (or `recovery_token` + `recovery_sent_at`) = `encode(digest(email || '123456','sha224'),'hex')`; then `123456` verifies. Supabase rejects `example.com` at sign-up.
+- Pages: `/autentificare`, `/inregistrare`, `/parola-uitata` in `src/app/(auth)/`; `AccountMenu` in both shells.
 
 ## Lobby app (branch `feat/lobby-app`, worktree `projects/spgen-lobby`)
 - The main checkout `projects/spgen` may be in use by another session on another branch: work on Lobby in this worktree, never switch branches there.

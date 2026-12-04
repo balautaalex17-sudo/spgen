@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { remainingLine, usePatient } from "@/lib/store";
+import { AccountMenu } from "./account-menu";
 import { Logo } from "./bits";
 import { NavPill, NavPillStatic, type NavItem } from "./nav-pill";
 
@@ -22,14 +23,6 @@ function Remaining() {
   );
 }
 
-function Me() {
-  const s = usePatient();
-  return (
-    <span className="grid size-9 place-items-center rounded-full bg-ink text-[13px] font-bold text-white" title={s.name} aria-label={`Cont: ${s.name}`}>
-      {s.name.slice(0, 1)}
-    </span>
-  );
-}
 
 /** Patient app frame: logo, pill navigation, what is left this month. On phones the pill moves to the bottom. */
 export function PatientShell({ children }: { children: React.ReactNode }) {
@@ -43,7 +36,7 @@ export function PatientShell({ children }: { children: React.ReactNode }) {
           </Suspense>
           <div className="flex items-center gap-2">
             <Remaining />
-            <Me />
+            <AccountMenu />
           </div>
         </div>
       </header>
