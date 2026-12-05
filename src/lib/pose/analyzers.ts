@@ -41,7 +41,7 @@ export type Analysis = {
   holding?: boolean;
 };
 
-export type Ctx = { stance?: Side; baseAnkleY?: number; swayX: number[]; near?: Side };
+export type Ctx = { stance?: Side; baseAnkleY?: number; baseHipY?: number; swayX: number[]; near?: Side };
 
 export type Analyzer = {
   kind: "reps" | "hold" | "time";
@@ -341,6 +341,281 @@ const foamRoll: Analyzer = {
   },
 };
 
+/** Arm raised from hanging, in degrees: angle at the shoulder between the hip and the wrist. */
+const armRaise = (f: Frame, a: number, s: Side) => {
+  const x = sideOf(s);
+  return angle2(pt(f, x.hip, a), pt(f, x.sh, a), pt(f, x.wr, a));
+};
+/** Angle at the hip between the shoulder and the knee (180 = straight line). */
+const hipAngle = (f: Frame, a: number, s: Side) => {
+  const x = sideOf(s);
+  return angle2(pt(f, x.sh, a), pt(f, x.hip, a), pt(f, x.knee, a));
+};
+const kneeFlex = (f: Frame, a: number, s: Side) => {
+  const x = sideOf(s);
+  return 180 - angle2(pt(f, x.hip, a), pt(f, x.knee, a), pt(f, x.ank, a));
+};
+const torsoLen = (f: Frame, a: number) =>
+  len2(sub(mid(pt(f, J.lShoulder, a), pt(f, J.rShoulder, a)), mid(pt(f, J.lHip, a), pt(f, J.rHip, a)))) || 1;
+
+const lateralRaise: Analyzer = {
+  kind: "reps",
+  signalLabel: "Brațele",
+  unit: "°",
+  hi: 45,
+  lo: 25,
+  target: 90,
+  analyze(f, a) {
+    const abd = (s: Side) => {
+      const x = sideOf(s);
+      const sh = pt(f, x.sh, a);
+      return angle2([sh[0], sh[1] + 1, 0], sh, pt(f, x.wr, a));
+    };
+    const v = (abd("L") + abd("R")) / 2;
+    return { signal: v, checks: [], metrics: [{ label: "Brațele", value: `${r0(v)}°` }] };
+  },
+};
+
+const pendulum: Analyzer = {
+  kind: "time",
+  signalLabel: "Timp",
+  unit: "s",
+  hi: 1,
+  lo: 0,
+  analyze(f, a, ctx) {
+    const lean = forwardTrunk(f, a, nearSide(f, ctx)).value;
+    return { signal: 0, checks: [], metrics: [{ label: "Trunchi aplecat", value: `${r0(lean)}°` }] };
+  },
+};
+
+const bandRow: Analyzer = {
+  kind: "reps",
+  signalLabel: "Cot",
+  unit: "°",
+  hi: 70,
+  lo: 45,
+  target: 110,
+  analyze(f, a, ctx) {
+    const s = nearSide(f, ctx);
+    const x = sideOf(s);
+    const flex = 180 - angle2(pt(f, x.sh, a), pt(f, x.el, a), pt(f, x.wr, a));
+    return { signal: flex, checks: [forwardTrunk(f, a, s)], metrics: [{ label: "Cotul îndoit", value: `${r0(flex)}°` }] };
+  },
+};
+
+const frontRaise: Analyzer = {
+  kind: "reps",
+  signalLabel: "Brațul",
+  unit: "°",
+  hi: 60,
+  lo: 30,
+  target: 150,
+  analyze(f, a, ctx) {
+    const s = nearSide(f, ctx);
+    const v = armRaise(f, a, s);
+    return { signal: v, checks: [forwardTrunk(f, a, s)], metrics: [{ label: "Brațul", value: `${r0(v)}°` }] };
+  },
+};
+
+const catCow: Analyzer = {
+  kind: "reps",
+  signalLabel: "Capul",
+  unit: "",
+  hi: 0.06,
+  lo: -0.03,
+  analyze(f, a) {
+    const sm = mid(pt(f, J.lShoulder, a), pt(f, J.rShoulder, a));
+    // Head above the shoulders (cow) is positive, tucked under them (cat) negative.
+    const head = (sm[1] - pt(f, J.nose, a)[1]) / torsoLen(f, a);
+    return { signal: head, checks: [], metrics: [{ label: "Capul față de umeri", value: `${r0(head * 100)}%` }] };
+  },
+};
+
+const birdDog: Analyzer = {
+  kind: "reps",
+  signalLabel: "Piciorul",
+  unit: "°",
+  hi: 45,
+  lo: 25,
+  target: 80,
+  analyze(f, a) {
+    const ext = Math.max(hipAngle(f, a, "L"), hipAngle(f, a, "R")) - 90;
+    const rock = Math.abs(f[J.lHip].y - f[J.rHip].y) / torsoLen(f, a);
+    return {
+      signal: ext,
+      checks: [{ rule: "hipRock", bad: rock > 0.04, joints: [J.lHip, J.rHip], value: rock }],
+      metrics: [
+        { label: "Piciorul întins", value: `${r0(Math.max(0, ext))}°` },
+        { label: "Înclinarea bazinului", value: `${r0(rock * 100)}%` },
+      ],
+    };
+  },
+};
+
+const deadBug: Analyzer = {
+  kind: "reps",
+  signalLabel: "Piciorul",
+  unit: "°",
+  hi: 35,
+  lo: 15,
+  target: 75,
+  analyze(f, a) {
+    const ext = Math.max(hipAngle(f, a, "L"), hipAngle(f, a, "R")) - 90;
+    return { signal: ext, checks: [], metrics: [{ label: "Piciorul întins", value: `${r0(Math.max(0, ext))}°` }] };
+  },
+};
+
+const kneeToChest: Analyzer = {
+  kind: "reps",
+  signalLabel: "Șold",
+  unit: "°",
+  hi: 90,
+  lo: 70,
+  target: 120,
+  analyze(f, a) {
+    const flex = 180 - Math.min(hipAngle(f, a, "L"), hipAngle(f, a, "R"));
+    return { signal: flex, checks: [], metrics: [{ label: "Genunchiul spre piept", value: `${r0(flex)}°` }] };
+  },
+};
+
+const hipHinge: Analyzer = {
+  kind: "reps",
+  signalLabel: "Trunchi",
+  unit: "°",
+  hi: 25,
+  lo: 12,
+  target: 50,
+  analyze(f, a, ctx) {
+    const lean = forwardTrunk(f, a, nearSide(f, ctx)).value;
+    return { signal: lean, checks: [], metrics: [{ label: "Trunchi aplecat", value: `${r0(lean)}°` }] };
+  },
+};
+
+const childPose: Analyzer = {
+  kind: "hold",
+  signalLabel: "Menținere",
+  unit: "s",
+  hi: 0.5,
+  lo: 0.5,
+  analyze(f, a, ctx) {
+    const s = nearSide(f, ctx);
+    const x = sideOf(s);
+    const ratio = len2(sub(pt(f, x.hip, a), pt(f, x.ank, a))) / (legLength(f, a, s) || 1);
+    const sitting = ratio < 0.45;
+    const back = Math.max(0, Math.min(100, ((0.7 - ratio) / 0.55) * 100));
+    return { signal: sitting ? 1 : 0, holding: sitting, checks: [], metrics: [{ label: "Șoldurile spre călcâie", value: `${r0(back)}%` }] };
+  },
+};
+
+const calfStretch: Analyzer = {
+  kind: "hold",
+  signalLabel: "Menținere",
+  unit: "s",
+  hi: 0.5,
+  lo: 0.5,
+  analyze(f, a) {
+    // The back leg is the one whose ankle is farther from the hands on the wall.
+    const handX = (f[J.lWrist].x + f[J.rWrist].x) / 2;
+    const back: Side = Math.abs(f[J.lAnkle].x - handX) > Math.abs(f[J.rAnkle].x - handX) ? "L" : "R";
+    const front: Side = back === "L" ? "R" : "L";
+    const backFlex = kneeFlex(f, a, back);
+    const frontFlex = kneeFlex(f, a, front);
+    const leaning = frontFlex > 25;
+    return {
+      signal: leaning ? 1 : 0,
+      holding: leaning,
+      checks: [{ rule: "kneeBent", bad: backFlex > 12, joints: [sideOf(back).knee], value: backFlex }],
+      metrics: [
+        { label: "Genunchiul din față", value: `${r0(frontFlex)}°` },
+        { label: "Genunchiul din spate", value: `${r0(Math.max(0, backFlex))}°` },
+      ],
+    };
+  },
+};
+
+const stepUp: Analyzer = {
+  kind: "reps",
+  signalLabel: "Urcare",
+  unit: "%",
+  hi: 10,
+  lo: 4,
+  target: 22,
+  analyze(f, a, ctx) {
+    const y = (f[J.lHip].y + f[J.rHip].y) / 2;
+    ctx.baseHipY = Math.max(ctx.baseHipY ?? y, y);
+    const leg = (legLength(f, a, "L") + legLength(f, a, "R")) / 2 || 1;
+    const rise = ((ctx.baseHipY - y) / leg) * 100;
+    return { signal: rise, checks: [], metrics: [{ label: "Șoldurile urcă", value: `${r0(Math.max(0, rise) * 0.87)} cm` }] };
+  },
+};
+
+const lunge: Analyzer = {
+  kind: "reps",
+  signalLabel: "Genunchi",
+  unit: "°",
+  hi: 40,
+  lo: 20,
+  target: 90,
+  analyze(f, a, ctx) {
+    // Both knees bend in a lunge; the less bent one tells how low the person went (a swinging leg alone doesn't count).
+    const flex = Math.min(kneeFlex(f, a, "L"), kneeFlex(f, a, "R"));
+    return { signal: flex, checks: [forwardTrunk(f, a, nearSide(f, ctx))], metrics: [{ label: "Genunchii", value: `${r0(flex)}°` }] };
+  },
+  judgeRep: (peak) => (peak < 70 ? ["depth"] : []),
+};
+
+const squat: Analyzer = {
+  kind: "reps",
+  signalLabel: "Genunchi",
+  unit: "°",
+  hi: 30,
+  lo: 15,
+  target: 90,
+  analyze(f, a) {
+    const flexOf = (s: Side) => {
+      const x = sideOf(s);
+      return 180 - angle3(pt(f, x.hip, a), pt(f, x.knee, a), pt(f, x.ank, a));
+    };
+    const flex = (flexOf("L") + flexOf("R")) / 2;
+    const medialOf = (s: Side) => {
+      const x = sideOf(s);
+      const o = sideOf(s === "L" ? "R" : "L");
+      const hip = pt(f, x.hip, a);
+      const ank = pt(f, x.ank, a);
+      const toward = Math.sign(lineOffset(pt(f, o.hip, a), hip, ank)) || 1;
+      return (lineOffset(pt(f, x.knee, a), hip, ank) * toward) / (legLength(f, a, s) || 1);
+    };
+    const mL = medialOf("L");
+    const mR = medialOf("R");
+    const worst = Math.max(mL, mR);
+    return {
+      signal: flex,
+      checks: [{ rule: "valgus", bad: flex > 15 && worst > 0.065, joints: mL > 0.065 && mR > 0.065 ? [J.lKnee, J.rKnee] : mL > mR ? [J.lKnee] : [J.rKnee], value: worst }],
+      metrics: [
+        { label: "Genunchi", value: `${r0(flex)}°` },
+        { label: "Genunchii spre interior", value: `${r0(Math.max(0, worst) * 100)}%` },
+      ],
+    };
+  },
+  judgeRep: (peak) => (peak < 70 ? ["depth"] : []),
+};
+
+const hops: Analyzer = {
+  kind: "reps",
+  signalLabel: "Săritură",
+  unit: "%",
+  hi: 4,
+  lo: 1.5,
+  target: 8,
+  analyze(f, a, ctx) {
+    const y = (f[J.lAnkle].y + f[J.rAnkle].y) / 2;
+    ctx.baseAnkleY = Math.max(ctx.baseAnkleY ?? y, y);
+    const leg = (legLength(f, a, "L") + legLength(f, a, "R")) / 2 || 1;
+    const lift = ((ctx.baseAnkleY - y) / leg) * 100;
+    return { signal: lift, checks: [], metrics: [{ label: "Înălțime", value: `${(lift * 0.87).toFixed(1).replace(".", ",")} cm` }] };
+  },
+};
+
 export const ANALYZERS: Record<MotionKey, Analyzer> = {
   singleLegSquat,
   singleLegBalance: balance(),
@@ -354,6 +629,21 @@ export const ANALYZERS: Record<MotionKey, Analyzer> = {
   bandExternalRotation,
   heelRaise,
   foamRoll,
+  lateralRaise,
+  pendulum,
+  bandRow,
+  frontRaise,
+  catCow,
+  birdDog,
+  deadBug,
+  kneeToChest,
+  hipHinge,
+  childPose,
+  calfStretch,
+  stepUp,
+  lunge,
+  squat,
+  hops,
 };
 
 export const newCtx = (): Ctx => ({ swayX: [] });

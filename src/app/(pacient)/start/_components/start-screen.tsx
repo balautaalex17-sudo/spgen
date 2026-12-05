@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Anatomy, AnatomyCredit } from "@/components/three/anatomy";
@@ -8,9 +9,13 @@ import { SectionTitle } from "@/components/shell/bits";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DIAGNOSES, ZONES, exercitii, type ZoneKey } from "@/lib/data/catalog";
+import { PRO_EXERCISE_COUNT } from "@/lib/plans";
+import { planApi } from "@/lib/profile-api";
 import { setPatient, usePatient } from "@/lib/store";
+import { setPlanState, usePlanState } from "@/lib/use-plan";
 import { cn } from "@/lib/utils";
 import { programExercises, programFor, type Mode } from "./choice";
+import { DiagnosisInput } from "./diagnosis-input";
 import { ProgramSummary } from "./program-summary";
 import { SAFETY_START, SafetyDrawer, type SafetyState } from "./safety-drawer";
 
@@ -29,6 +34,9 @@ const PAIN_LINE = (p: number) =>
 export function StartScreen() {
   const saved = usePatient();
   const router = useRouter();
+  const planState = usePlanState();
+  const sub = planState.status === "ready" ? planState.subscription : null;
+  const isPro = sub?.status === "active" && sub.plan === "pro";
 
   // Local picks stay null until the person picks; until then the saved choice shows.
   const [tabPick, setTabPick] = useState<Mode | null>(null);
@@ -39,7 +47,9 @@ export function StartScreen() {
   const [safety, setSafety] = useState<SafetyState>(SAFETY_START);
 
   // Someone who never answered the safety questions starts on the body.
-  const tab: Mode = tabPick ?? (saved.safety !== null && saved.mode === "recuperare" ? "recuperare" : "preventie");
+  // Pro opens on the diagnosis; Basic (and visitors) work by zone, the diagnosis tab only shows what Pro adds.
+  const tab: Mode = tabPick ?? (isPro && (saved.mode === "recuperare" || saved.safety === null) ? "recuperare" : "preventie");
+  const locked = tab === "recuperare" && !isPro;
   const zone = zonePick ?? saved.zone;
   const dx = DIAGNOSES.find((d) => d.key === (dxPick ?? saved.diagnosis)) ?? DIAGNOSES[0];
   const bodyZone = tab === "preventie" ? zone : dx.zone;
@@ -58,6 +68,10 @@ export function StartScreen() {
   };
 
   const save = () => {
+    // Pro: the diagnosis also goes to the account, so the program follows the patient to other devices.
+    if (isPro && tab === "recuperare" && sub?.diagnosisKey !== dx.key) {
+      void planApi.setDiagnosis({ text: sub?.diagnosisText ?? "", diagnosisKey: dx.key }).then((r) => r.ok && setPlanState(r.data.subscription));
+    }
     setPatient({
       mode: tab,
       zone: bodyZone,
@@ -145,7 +159,12 @@ export function StartScreen() {
           </TabsContent>
 
           <TabsContent value="recuperare" className="flex flex-col gap-2.5">
-            <SectionTitle count={DIAGNOSES.length}>De ce te recuperezi?</SectionTitle>
+            {locked ? (
+              <ProLocked />
+            ) : (
+            <>
+            <DiagnosisInput savedText={sub?.diagnosisText ?? ""} onMatched={(key) => setDxPick(key)} />
+            <SectionTitle count={DIAGNOSES.length}>Sau alege din listă</SectionTitle>
             <div className="flex flex-col gap-3">
               {ZONES.map((z) => {
                 const list = DIAGNOSES.filter((d) => d.zone === z.key);
@@ -184,10 +203,14 @@ export function StartScreen() {
                 );
               })}
             </div>
+            </>
+            )}
           </TabsContent>
 
-          <ProgramSummary program={program} />
+          {!locked && <ProgramSummary program={program} />}
 
+          {!locked && (
+          <>
           <section className="rounded-3xl border border-hair bg-white px-4 pt-4 pb-3.5 sm:px-5" aria-labelledby="durere-acum">
             <div>
               <div className="flex items-baseline justify-between gap-3">
@@ -229,10 +252,32 @@ export function StartScreen() {
               <ArrowRight className="size-4" aria-hidden />
             </button>
           </div>
+          </>
+          )}
         </div>
       </div>
 
       <SafetyDrawer open={open} onOpenChange={setOpen} state={safety} onState={setSafety} onClear={save} programName={program.name} />
     </Tabs>
+  );
+}
+
+/** The diagnosis tab for Basic: what Pro adds, and the way there. */
+function ProLocked() {
+  return (
+    <section className="rounded-3xl border border-hair bg-white p-5" data-testid="diagnostic-blocat">
+      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink-2">
+        <Lock className="size-4" aria-hidden />
+        Inclus în Pro
+      </div>
+      <h2 className="mt-2 text-[18px] font-bold tracking-[-0.02em] text-ink">Program după diagnosticul medicului</h2>
+      <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
+        Scrii diagnosticul primit la consult și primești {PRO_EXERCISE_COUNT} exerciții țintite pentru recuperare, fiecare cu animație și verificare cu camera.
+        Cu Basic alegi zona din tabul „Prevenție”.
+      </p>
+      <Link href="/alege-plan" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand px-4 text-[14px] font-bold text-white hover:bg-brand-ink">
+        Vezi planul Pro
+      </Link>
+    </section>
   );
 }

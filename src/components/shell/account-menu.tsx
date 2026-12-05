@@ -1,11 +1,12 @@
 "use client";
 
-import { LogOut, Ruler } from "lucide-react";
+import { LogOut, UserRound as Ruler } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { authApi, ROLE_LABEL, type Account } from "@/lib/auth-api";
+import { PLAN_INFO } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 /**
@@ -53,9 +54,9 @@ export function AccountMenu({ className, align = "end", side = "bottom" }: { cla
           <div className="mt-2 inline-flex rounded-full bg-sunken px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-2">{ROLE_LABEL[account.role]}</div>
         </div>
         {account.role === "user" && (
-          <Link href="/date-corporale" className="mt-2 flex h-9 items-center gap-2 rounded-xl px-2 text-[13.5px] font-semibold text-ink hover:bg-sunken">
+          <Link href={account.needsBodyProfile ? "/date-corporale" : "/profil"} className="mt-2 flex h-9 items-center gap-2 rounded-xl px-2 text-[13.5px] font-semibold text-ink hover:bg-sunken">
             <Ruler className="size-4" aria-hidden />
-            {account.needsBodyProfile ? "Completează datele tale" : "Datele tale"}
+            {account.needsBodyProfile ? "Completează datele tale" : account.plan ? `Profilul tău · ${PLAN_INFO[account.plan].name}` : "Profilul tău"}
           </Link>
         )}
         <button type="button" onClick={logout} className="flex h-9 items-center gap-2 rounded-xl px-2 text-[13.5px] font-semibold text-ink hover:bg-sunken">
