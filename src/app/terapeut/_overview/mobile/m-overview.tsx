@@ -11,12 +11,13 @@ import { THERAPIST } from "@/lib/data/sample";
 import { AppLink } from "../frame";
 import type { buildOverview } from "../model";
 import { useTurn } from "../today/body";
-import { ALL_MASKS, BEND, PAIN, PLAN, WEEK, painWord } from "../today/today";
+import { BEND, PAIN, PLAN, WEEK, painWord } from "../today/today";
 import { SH, T } from "../today/tokens";
 import { MBody } from "./m-body";
 import { GRID_BG, MCard, MHead, MTitle, PRIMARY, PRIMARY_STYLE, ROUND, ROUND_STYLE } from "./ui";
 
 type Model = ReturnType<typeof buildOverview>;
+const ALL_MASKS = [...new Set(PLAN.flatMap((p) => p.masks))];
 const FIRST = 2;
 
 export function MOverview({ m }: { m: Model }) {

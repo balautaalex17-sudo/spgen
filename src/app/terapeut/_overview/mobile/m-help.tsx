@@ -10,12 +10,22 @@ import { useEffect, useRef, useState } from "react";
 import { THERAPIST } from "@/lib/data/sample";
 import { AppLink } from "../frame";
 import { listVideos, saveVideo, type SavedVideo } from "../tabs/help-store";
-import { CTA, GREEN, PATIENT, STARTERS, WELL, clock, hhmm, newId, videoLength } from "../today/help-chat";
+import { STARTERS, WELL, videoLength } from "../today/help-chat";
 import { SH, T } from "../today/tokens";
 import { MCard, NAV_H, ROUND, ROUND_STYLE } from "./ui";
 
 type Sent = { id: string; text: string; at: number; video?: { url: string; durationMs: number } };
 const MUTE = "#55585c";
+// The desktop Help moved to the shared chat-ui.tsx; these are the values its picture copy used.
+const PATIENT = "#fdf6c3";
+const CTA = "#ffea19";
+const GREEN = "#34c759";
+const hhmm = (ms: number) => {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, "0")}`;
+const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
 export function MHelp() {
   const first = THERAPIST.name.split(" ")[0];
