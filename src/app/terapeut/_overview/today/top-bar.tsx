@@ -4,7 +4,8 @@
 // the yellow logo, four tabs that hug their labels (20 px padding, 8 px apart) with one pale yellow pill that slides
 // and resizes to the open tab,
 // Help apart on the right as an outlined pill, a hairline, then the account. Shared by every patient tab.
-import { CircleHelp, ClipboardList, LayoutGrid, ShoppingBag, Video } from "lucide-react";
+import { CircleHelp, ClipboardList, LayoutGrid, Lock, ShoppingBag, Video } from "lucide-react";
+import { UPGRADE_PATH } from "@/lib/plan-access";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -27,6 +28,7 @@ const TABS: BarTab[] = [
 const HELP: BarTab = { view: "help", label: "Help", icon: CircleHelp };
 export const MENU = [
   { href: "/date-corporale", label: "Datele tale corporale" },
+  { href: "/profil#plan", label: "Gestionează planul" },
   { href: "/autentificare", label: "Schimbă contul" },
 ];
 
@@ -68,6 +70,7 @@ export function TopBar({
   help = HELP,
   menuItems = MENU,
   home = "#overview",
+  locked = [],
 }: {
   view: string;
   initials: string;
@@ -76,6 +79,8 @@ export function TopBar({
   help?: BarTab;
   menuItems?: { href: string; label: string }[];
   home?: string;
+  /** Views the plan doesn't include: their tabs show a lock and lead to the upgrade page. */
+  locked?: readonly string[];
 }) {
   // The real account when signed in; the sample person (passed in) when not.
   const signedIn = useSignedInName();
@@ -145,13 +150,15 @@ export function TopBar({
             return (
               <li key={t.view} className="relative">
                 <AppLink
-                  href={`#${t.view}`}
+                  href={locked.includes(t.view) ? UPGRADE_PATH : `#${t.view}`}
+                  title={locked.includes(t.view) ? "Inclus în Pro" : undefined}
                   aria-current={on ? "page" : undefined}
                   data-ref={on ? "nav-on" : `nav-${t.view}`}
                   className={cn("lb-control lb-body flex h-10 items-center justify-center gap-2 rounded-full px-5 font-medium whitespace-nowrap", on ? "lb-ink" : "lb-fill-ghost")}
                 >
                   <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                   {t.label}
+                  {locked.includes(t.view) && <Lock className="size-3.5 opacity-60" strokeWidth={2} aria-label="(Pro)" />}
                 </AppLink>
               </li>
             );
@@ -159,13 +166,15 @@ export function TopBar({
         </ul>
         </div>
         <AppLink
-          href={`#${help.view}`}
+          href={locked.includes(help.view) ? UPGRADE_PATH : `#${help.view}`}
+          title={locked.includes(help.view) ? "Inclus în Pro" : undefined}
           aria-current={helpOn ? "page" : undefined}
           data-ref={helpOn ? "nav-on" : `nav-${help.view}`}
           className={cn("lb-control lb-body flex h-10 shrink-0 items-center gap-2 rounded-full px-5 font-medium whitespace-nowrap", helpOn ? "lb-fill-open" : "lb-fill-outline")}
         >
           <HelpIcon className="size-5" strokeWidth={1.75} aria-hidden />
           {help.label}
+          {locked.includes(help.view) && <Lock className="size-3.5 opacity-60" strokeWidth={2} aria-label="(Pro)" />}
         </AppLink>
       </nav>
 

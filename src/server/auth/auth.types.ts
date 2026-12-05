@@ -16,6 +16,6 @@ export type Profile = {
 export type Account = Profile & { needsBodyProfile: boolean; plan: PlanKind | null; redirectTo: string };
 
 /** role arrives unchecked from the request; AuthService validates it. */
-export type RegisterInput = { email: string; password: string; fullName: string; role: string };
+export type RegisterInput = { email: string; password: string; fullName: string; role: string; phone: string };
 export type LoginInput = { email: string; password: string };
 export type PinInput = { email: string; pin: string };

@@ -31,7 +31,7 @@ export function ChoosePlan() {
         onChosen={(kind) => {
           // Basic works by zone; Pro opens on the diagnosis tab.
           setPatient({ mode: kind === "pro" ? "recuperare" : "preventie", safety: null });
-          router.replace(current ? "/profil" : "/start");
+          router.replace(current ? "/profil" : "/app");
           router.refresh();
         }}
       />

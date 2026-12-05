@@ -1,5 +1,6 @@
 import "server-only";
-import type { AuthError } from "@supabase/supabase-js";
+import type { AuthError, User } from "@supabase/supabase-js";
+import { isInjuryZone } from "@/lib/data/injury-zones";
 import { AppError, badRequest, unauthorized } from "@/server/http/errors";
 import type { BodyProfileRepository } from "@/server/body/body.repository";
 import type { SubscriptionRepository } from "@/server/plans/plan.repository";
@@ -13,10 +14,9 @@ const PIN_RE = /^\d{6,10}$/;
 
 /** Where each kind of account lands after signing in. */
 export const HOME_BY_ROLE: Record<AccountRole, string> = { user: "/app", trainer: "/terapeut" };
-/** Patients who have not entered sex, age, weight and height yet go here first. */
+/** Patients who have not entered sex, birth date, weight, height and the injured zone yet go here first, then to /app.
+ * Without an active plan the app runs as Basic; Pro is bought from /upgrade. */
 export const BODY_PROFILE_PATH = "/date-corporale";
-/** Then patients without an active plan pick Basic or Pro. */
-export const CHOOSE_PLAN_PATH = "/alege-plan";
 
 /** Supabase Auth error codes → what the user reads. Unknown codes fall back to a generic message. */
 const AUTH_ERRORS: Record<string, { status: number; message: string }> = {
@@ -71,6 +71,13 @@ function password(raw: string): string {
   return raw;
 }
 
+/** A phone number: digits with an optional leading +, spaces, dots and dashes allowed while typing. */
+function phone(raw: string): string {
+  const p = raw.replace(/[\s.()-]/g, "");
+  if (!/^\+?\d{9,15}$/.test(p)) throw badRequest("invalid_phone", "Scrie un număr de telefon valid, de exemplu 0722 123 456.");
+  return p;
+}
+
 function role(raw: string): AccountRole {
   if (!(ACCOUNT_ROLES as readonly string[]).includes(raw)) throw badRequest("invalid_role", "Alege tipul contului: pacient sau kinetoterapeut.");
   return raw as AccountRole;
@@ -88,7 +95,7 @@ export class AuthService {
   /** Creates the account (unconfirmed) and has Supabase email the confirmation PIN. */
   async register(input: RegisterInput): Promise<{ email: string }> {
     const e = email(input.email);
-    const { user } = unwrap(await this.auth.signUp(e, password(input.password), { full_name: input.fullName.trim().slice(0, 120), role: role(input.role) }));
+    const { user } = unwrap(await this.auth.signUp(e, password(input.password), { full_name: input.fullName.trim().slice(0, 120), role: role(input.role), phone: phone(input.phone) }));
     // With email confirmation on, Supabase answers a sign-up for an already confirmed email with a user that has no identities.
     if (user && user.identities?.length === 0) throw new AppError(409, "email_exists", AUTH_ERRORS.email_exists.message);
     return { email: e };
@@ -98,7 +105,7 @@ export class AuthService {
   async confirmSignup(input: PinInput): Promise<Account> {
     const { user } = unwrap(await this.auth.verifyPin(email(input.email), pin(input.pin), "signup"));
     if (!user) throw unauthorized();
-    return this.accountFor(user.id);
+    return this.accountFor(user);
   }
 
   async resendSignupPin(rawEmail: string): Promise<void> {
@@ -107,7 +114,7 @@ export class AuthService {
 
   async login(input: LoginInput): Promise<Account> {
     const { user } = unwrap(await this.auth.signIn(email(input.email), password(input.password)));
-    return this.accountFor(user.id);
+    return this.accountFor(user);
   }
 
   async logout(): Promise<void> {
@@ -131,7 +138,7 @@ export class AuthService {
     const user = await this.auth.currentUser();
     if (!user || user.id !== userId) throw unauthorized("Sesiunea de resetare a expirat. Cere un cod nou.");
     unwrap(await this.auth.updatePassword(password(newPassword)));
-    return this.accountFor(user.id);
+    return this.accountFor(user);
   }
 
   /** The signed-in account, or null. */
@@ -139,20 +146,21 @@ export class AuthService {
     const user = await this.auth.currentUser();
     if (!user) return null;
     const profile = await this.profiles.findById(user.id);
-    return profile ? this.toAccount(profile) : null;
+    return profile ? this.toAccount(profile, user) : null;
   }
 
-  private async accountFor(userId: string): Promise<Account> {
-    const profile = await this.profiles.findById(userId);
+  private async accountFor(user: User): Promise<Account> {
+    const profile = await this.profiles.findById(user.id);
     if (!profile) throw new AppError(500, "profile_missing", "Contul nu are profil. Scrie-ne și rezolvăm.");
-    return this.toAccount(profile);
+    return this.toAccount(profile, user);
   }
 
-  private async toAccount(p: Profile): Promise<Account> {
+  private async toAccount(p: Profile, user: User): Promise<Account> {
     if (p.role !== "user") return { ...p, needsBodyProfile: false, plan: null, redirectTo: HOME_BY_ROLE[p.role] };
     const [body, sub] = await Promise.all([this.bodies.findByUserId(p.id), this.subs.findByUserId(p.id)]);
     const plan = sub?.status === "active" ? sub.plan : null;
-    const redirectTo = !body ? BODY_PROFILE_PATH : !plan ? CHOOSE_PLAN_PATH : HOME_BY_ROLE.user;
-    return { ...p, needsBodyProfile: !body, plan, redirectTo };
+    // The body data counts as entered once the injured zone is set too (it lives in user_metadata, see BodyProfileService).
+    const needsBodyProfile = !body || !isInjuryZone(user.user_metadata?.injury_zone);
+    return { ...p, needsBodyProfile, plan, redirectTo: needsBodyProfile ? BODY_PROFILE_PATH : HOME_BY_ROLE.user };
   }
 }

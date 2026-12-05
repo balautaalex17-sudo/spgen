@@ -3,7 +3,9 @@ import type { AuthRepository } from "@/server/auth/auth.repository";
 import { AppError, badRequest, unauthorized } from "@/server/http/errors";
 import type { ProfileRepository } from "@/server/profiles/profile.repository";
 import type { BodyProfileRepository } from "./body.repository";
-import { BODY_LIMITS, BODY_SEXES, type BodyProfile, type BodyProfileInput, type BodySex } from "./body.types";
+import type { User } from "@supabase/supabase-js";
+import { isInjuryZone, type InjuryZoneKey } from "@/lib/data/injury-zones";
+import { BODY_LIMITS, BODY_SEXES, type BodyDetails, type BodyProfile, type BodyProfileInput, type BodySex } from "./body.types";
 
 /** Accepts numbers and strings like "72,5"; anything else is NaN. */
 function toNumber(v: unknown): number {
@@ -24,11 +26,35 @@ function sex(v: unknown): BodySex {
   return v as BodySex;
 }
 
-function validate(input: BodyProfileInput): Omit<BodyProfile, "updatedAt"> {
-  const { ageYears: a, weightKg: w, heightCm: h } = BODY_LIMITS;
+/** "YYYY-MM-DD" → that date and the age it gives today, inside the age limits. */
+function birth(v: unknown, today = new Date()): { birthDate: string; ageYears: number } {
+  const m = typeof v === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.trim()) : null;
+  const d = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+  if (!m || !d || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) throw badRequest("invalid_birth_date", "Alege data nașterii.");
+  let age = today.getUTCFullYear() - d.getUTCFullYear();
+  if (today.getUTCMonth() < d.getUTCMonth() || (today.getUTCMonth() === d.getUTCMonth() && today.getUTCDate() < d.getUTCDate())) age -= 1;
+  const a = BODY_LIMITS.ageYears;
+  if (age < a.min || age > a.max) throw badRequest("invalid_birth_date", `Vârsta trebuie să fie între ${a.min} și ${a.max} de ani: verifică data nașterii.`);
+  return { birthDate: m[0], ageYears: age };
+}
+
+function zone(v: unknown): InjuryZoneKey {
+  if (!isInjuryZone(v)) throw badRequest("invalid_injury_zone", "Alege zona accidentată.");
+  return v;
+}
+
+function details(body: BodyProfile, user: User): BodyDetails {
+  const meta = user.user_metadata ?? {};
+  return { ...body, birthDate: typeof meta.birth_date === "string" ? meta.birth_date : null, injuryZone: isInjuryZone(meta.injury_zone) ? meta.injury_zone : null };
+}
+
+function validate(input: BodyProfileInput): Omit<BodyProfile, "updatedAt"> & { birthDate: string; injuryZone: InjuryZoneKey } {
+  const { weightKg: w, heightCm: h } = BODY_LIMITS;
+  const b = birth(input.birthDate);
   return {
     sex: sex(input.sex),
-    ageYears: inRange(input.ageYears, a, "invalid_age", `Vârsta trebuie să fie între ${a.min} și ${a.max} de ani.`, 0),
+    ...b,
+    injuryZone: zone(input.injuryZone),
     weightKg: inRange(input.weightKg, w, "invalid_weight", `Masa corporală trebuie să fie între ${w.min} și ${w.max} kg.`, 1),
     heightCm: inRange(input.heightCm, h, "invalid_height", `Înălțimea trebuie să fie între ${h.min} și ${h.max} cm.`, 1),
   };
@@ -43,23 +69,28 @@ export class BodyProfileService {
   ) {}
 
   /** The signed-in patient's data, or null if not entered yet. */
-  async get(): Promise<BodyProfile | null> {
-    const userId = await this.patientId();
-    return this.bodies.findByUserId(userId);
+  async get(): Promise<BodyDetails | null> {
+    const user = await this.patient();
+    const body = await this.bodies.findByUserId(user.id);
+    return body ? details(body, user) : null;
   }
 
-  /** Saves (creates or replaces) the signed-in patient's data. */
-  async save(input: BodyProfileInput): Promise<BodyProfile> {
-    const userId = await this.patientId();
-    return this.bodies.upsert(userId, validate(input));
+  /** Saves (creates or replaces) the signed-in patient's data; birth date and injured zone go to user_metadata. */
+  async save(input: BodyProfileInput): Promise<BodyDetails> {
+    const user = await this.patient();
+    const { birthDate, injuryZone, ...row } = validate(input);
+    const body = await this.bodies.upsert(user.id, row);
+    const r = await this.auth.updateMetadata({ birth_date: birthDate, injury_zone: injuryZone });
+    if (r.error) throw new AppError(500, "metadata_failed", "Nu am putut salva zona accidentată. Încearcă din nou.");
+    return details(body, r.data.user);
   }
 
-  private async patientId(): Promise<string> {
+  private async patient(): Promise<User> {
     const user = await this.auth.currentUser();
     if (!user) throw unauthorized();
     const profile = await this.profiles.findById(user.id);
     if (!profile) throw new AppError(500, "profile_missing", "Contul nu are profil. Scrie-ne și rezolvăm.");
     if (profile.role !== "user") throw new AppError(403, "patients_only", "Datele corporale se completează doar în contul de pacient.");
-    return user.id;
+    return user;
   }
 }

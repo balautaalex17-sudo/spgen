@@ -1,6 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function AuthHeading({ title, children }: { title: string; children?: React.ReactNode }) {
@@ -24,6 +25,37 @@ export function Field({ label, hint, className, ...input }: React.ComponentProps
         className="h-11 w-full rounded-xl border border-hair bg-page/40 px-3.5 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-2/60 focus:border-ink/40 focus:bg-white focus:ring-3 focus:ring-ink/10"
         {...input}
       />
+      {hint && <p className="text-[12.5px] text-ink-2">{hint}</p>}
+    </div>
+  );
+}
+
+/** A password input with an eye button that shows or hides what was typed. */
+export function PasswordField({ label, hint, className, ...input }: Omit<React.ComponentProps<"input">, "type"> & { label: string; hint?: React.ReactNode }) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-[13px] font-semibold text-ink">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={shown ? "text" : "password"}
+          className="h-11 w-full rounded-xl border border-hair bg-page/40 pl-3.5 pr-12 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-2/60 focus:border-ink/40 focus:bg-white focus:ring-3 focus:ring-ink/10"
+          {...input}
+        />
+        <button
+          type="button"
+          onClick={() => setShown((v) => !v)}
+          aria-label={shown ? "Ascunde parola" : "Arată parola"}
+          aria-pressed={shown}
+          className="absolute inset-y-0 right-1 my-auto grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-sunken/70 hover:text-ink focus-visible:ring-3 focus-visible:ring-ink/15 focus-visible:outline-none"
+        >
+          {shown ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+        </button>
+      </div>
       {hint && <p className="text-[12.5px] text-ink-2">{hint}</p>}
     </div>
   );

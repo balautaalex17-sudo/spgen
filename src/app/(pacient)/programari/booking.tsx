@@ -200,7 +200,7 @@ function Locked({ signedOut }: { signedOut: boolean }) {
       <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">
         Cu Pro te poți programa la o ședință online cu un fizioterapeut, care îți verifică progresul. Fiecare ședință costă {SESSION_PRICE_RON} lei.
       </p>
-      <Link href={signedOut ? "/autentificare" : "/alege-plan"} className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[14px] font-bold text-ink hover:bg-brand-ink">
+      <Link href={signedOut ? "/autentificare" : "/upgrade"} className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[14px] font-bold text-ink hover:bg-brand-ink">
         {signedOut ? "Intră în cont" : "Vezi Pro"}
       </Link>
     </div>

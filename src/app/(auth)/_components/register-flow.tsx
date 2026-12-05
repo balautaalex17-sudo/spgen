@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { authApi, ROLE_LABEL, type AccountRole } from "@/lib/auth-api";
 import { cn } from "@/lib/utils";
-import { AuthHeading, Field, FormError, SubmitButton } from "./fields";
+import { AuthHeading, Field, FormError, PasswordField, SubmitButton } from "./fields";
 import { PinStep } from "./pin-step";
 import { useSignedIn } from "./use-signed-in";
 
@@ -18,16 +18,22 @@ export function RegisterFlow() {
   const [role, setRole] = useState<AccountRole>("user");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pinSentTo, setPinSentTo] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (password !== password2) {
+      setError("Parolele nu se potrivesc. Scrie aceeași parolă în ambele câmpuri.");
+      return;
+    }
     setBusy(true);
     setError(null);
-    const r = await authApi.register({ email, password, fullName, role });
+    const r = await authApi.register({ email, password, fullName, role, phone });
     setBusy(false);
     if (r.ok) setPinSentTo(r.data.email);
     else setError(r.error.message);
@@ -71,7 +77,18 @@ export function RegisterFlow() {
       </fieldset>
       <Field label="Nume" name="name" autoComplete="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
       <Field label="Email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      <Field label="Parolă" name="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+      <Field label="Telefon" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0722 123 456" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <PasswordField label="Parolă" name="password" autoComplete="new-password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
+      <PasswordField
+        label="Confirmă parola"
+        name="password-confirm"
+        autoComplete="new-password"
+        required
+        value={password2}
+        onChange={(e) => setPassword2(e.target.value)}
+        aria-invalid={password2.length > 0 && password2 !== password}
+        hint={password2.length > 0 && password2 !== password ? "Parolele nu se potrivesc încă." : undefined}
+      />
       <FormError message={error} />
       <SubmitButton busy={busy}>Creează contul</SubmitButton>
       <p className="text-center text-[13.5px] text-ink-2">
