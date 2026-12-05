@@ -418,6 +418,9 @@ export function facesAway(world: Pt[]): boolean {
   return world[P.lHip].x < world[P.rHip].x;
 }
 
+/** Image landmarks with left and right labels swapped back (positions unchanged). */
+export const relabel = (img: Pt[]): Pt[] => MIRROR.map((i) => img[i]);
+
 const turnToCamera = (world: Pt[]) => MIRROR.map((i) => ({ ...world[i], z: -world[i].z }));
 
 /**

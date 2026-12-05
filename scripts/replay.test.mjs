@@ -21,6 +21,7 @@ import {
   CoachMatcher,
   armsStraight,
   reach,
+  relabel,
 } from "../src/lib/replay.ts";
 import { Rig, toThree, orientation } from "../src/lib/retarget.ts";
 import { angle3, P } from "../src/lib/motion.ts";
@@ -264,4 +265,13 @@ test("retarget: knee bend survives posing, and the standing foot is set on the f
   assert.ok(Math.abs(p("foot_R").y - 0.08) < 0.01, `standing ankle at ${p("foot_R").y}`);
   const lowest = Math.min(...rig.contacts.map((c) => c.obj.getWorldPosition(new Vector3()).y - c.r));
   assert.ok(Math.abs(lowest) < 1e-6);
+});
+
+test("relabel swaps left and right labels and keeps every image position", () => {
+  const img = coach.clips.single_leg_half_squat.frames[40].image.map(([x, y, z]) => ({ x, y, z }));
+  const r = relabel(img);
+  assert.equal(r[P.lKnee], img[P.rKnee]);
+  assert.equal(r[P.rHip], img[P.lHip]);
+  assert.equal(r[P.nose], img[P.nose]);
+  assert.deepEqual(relabel(r), img);
 });

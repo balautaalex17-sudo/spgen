@@ -302,3 +302,28 @@ test("plank with hips out of view: nothing is measured", () => {
   assert.equal(frame.inPlank, false);
   assert.equal(event, null);
 });
+
+test("a thigh read shorter at the bottom still counts: depth uses the leg length measured standing", () => {
+  // A front camera reads the knee coming forward with too little depth (MediaPipe's
+  // z is not metric). Squash the knee's depth to 40%: divided by that frame's own
+  // shortened leg, a 65° bend looked like 3% travel and never counted.
+  const an = new HalfSquatAnalyzer(1);
+  const flexes = [...Array(10).fill(5), ...ramp(5, 65, 20), ...ramp(65, 5, 20)];
+  const events = [];
+  flexes.forEach((flex, i) => {
+    const { img, world } = squatPose({ flex });
+    for (const pts of [img, world]) pts[P.lKnee] = { ...pts[P.lKnee], z: pts[P.lKnee].z * 0.4 };
+    const r = an.update(img, world, i / 30);
+    if (r.event) events.push(r.event);
+  });
+  assert.equal(events.length, 1);
+  assert.equal(events[0].result.kind, "rep");
+  assert.ok(Math.abs(an.stats.left.deepest - 100 * 0.9 * (1 - Math.cos((32.5 * Math.PI) / 180))) < 1);
+});
+
+test("joints with low presence are out of view even when visibility is high", () => {
+  const an = new HalfSquatAnalyzer(1);
+  const { img, world } = squatPose({ flex: 30 });
+  for (const i of [P.lKnee, P.rKnee]) img[i] = { ...img[i], visibility: 0.9, presence: 0.2 };
+  assert.equal(an.update(img, world, 0).frame.inView, false);
+});

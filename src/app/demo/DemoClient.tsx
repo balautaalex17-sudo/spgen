@@ -17,7 +17,7 @@ import {
   type SquatFrame,
   type TapFrame,
 } from "@/lib/motion";
-import { FAULT_SHORT as SHORT, RepRecorder, type RecordedRep } from "@/lib/replay";
+import { FAULT_SHORT as SHORT, FacingFix, RepRecorder, relabel, type RecordedRep } from "@/lib/replay";
 import { drawSkeleton, highlightFor } from "@/lib/skeleton-draw";
 import type { LiveFrame } from "./LiveMannequin";
 
@@ -41,10 +41,23 @@ const ReplayViewer = dynamic(() => import("./ReplayViewer"), {
 
 // Loaded from public CDNs at runtime, so the demo needs internet.
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
+const POSE_MODEL = (v: "full" | "heavy") =>
+  `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${v}/float16/latest/pose_landmarker_${v}.task`;
 const MODELS = {
   holistic:
     "https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/latest/holistic_landmarker.task",
-  pose: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task",
+  // BlazePose model card: heavy 94.2% of keypoints right (PCK@0.2), full 91.8%, lite 87.0%.
+  // Heavy is too slow on a CPU (~4 FPS on a Pixel 3), so the CPU path uses full.
+  pose: { GPU: POSE_MODEL("heavy"), CPU: POSE_MODEL("full") },
+};
+const MODEL_NAME = { holistic: "Holistic", GPU: "Pose heavy", CPU: "Pose full" } as const;
+
+// MediaPipe's own confidence gates. Its defaults are 0.5; slightly stricter so a
+// lost or guessed body is dropped and re-detected instead of being scored.
+const CONFIDENCE = {
+  minPoseDetectionConfidence: 0.5,
+  minPosePresenceConfidence: 0.6,
+  minTrackingConfidence: 0.6, // Pose Landmarker only: Holistic has no tracking gate
 };
 
 type Mode = "holistic" | "pose";
@@ -53,7 +66,7 @@ type Source = "none" | "camera" | "file";
 type Entry = { kind: "holistic"; lm: HolisticLandmarker } | { kind: "pose"; lm: PoseLandmarker };
 type Status =
   | { kind: "loading" }
-  | { kind: "ready"; delegate: "GPU" | "CPU" }
+  | { kind: "ready"; delegate: "GPU" | "CPU"; model: string }
   | { kind: "error"; message: string };
 
 type Snapshot = {
@@ -104,9 +117,10 @@ export default function DemoClient() {
   const smootherRef = useRef(new LandmarkSmoother());
   const eventRef = useRef<string | null>(null);
   const recorderRef = useRef(new RepRecorder());
+  const facingRef = useRef(new FacingFix());
   const liveRef = useRef<LiveFrame | null>(null);
 
-  const [mode, setMode] = useState<Mode>("holistic");
+  const [mode, setMode] = useState<Mode>("pose");
   const [reps, setReps] = useState<RecordedRep[]>([]);
   const [exercise, setExercise] = useState<Exercise>("squat");
   const [source, setSource] = useState<Source>("none");
@@ -130,14 +144,17 @@ export default function DemoClient() {
                 lm: await vision.HolisticLandmarker.createFromOptions(files, {
                   baseOptions: { modelAssetPath: MODELS.holistic, delegate },
                   runningMode: "VIDEO",
+                  minPoseDetectionConfidence: CONFIDENCE.minPoseDetectionConfidence,
+                  minPosePresenceConfidence: CONFIDENCE.minPosePresenceConfidence,
                 }),
               }
             : {
                 kind: "pose",
                 lm: await vision.PoseLandmarker.createFromOptions(files, {
-                  baseOptions: { modelAssetPath: MODELS.pose, delegate },
+                  baseOptions: { modelAssetPath: MODELS.pose[delegate], delegate },
                   runningMode: "VIDEO",
                   numPoses: 1,
+                  ...CONFIDENCE,
                 }),
               };
         let delegate: "GPU" | "CPU" = "GPU";
@@ -153,7 +170,7 @@ export default function DemoClient() {
         }
         smootherRef.current.reset();
         landmarkerRef.current = created;
-        setStatus({ kind: "ready", delegate });
+        setStatus({ kind: "ready", delegate, model: mode === "holistic" ? MODEL_NAME.holistic : MODEL_NAME[delegate] });
       } catch (e) {
         if (!cancelled) setStatus({ kind: "error", message: e instanceof Error ? e.message : String(e) });
       }
@@ -175,6 +192,8 @@ export default function DemoClient() {
     let fpsStart = performance.now();
     let fps = 0;
     let lastUi = 0;
+    let clock = 0;
+    let rawPrev: number | null = null;
 
     const loop = () => {
       raf = requestAnimationFrame(loop);
@@ -192,7 +211,14 @@ export default function DemoClient() {
       let ts = performance.now();
       if (ts <= lastTs) ts = lastTs + 1;
       lastTs = ts;
-      const tSec = ts / 1000;
+      // Analysis clock: a file advances by its own media time (a slow or stalled
+      // page then does not stretch the reps), the camera by wall time. Loops,
+      // seeks and source switches step one frame, so the clock never runs back.
+      const raw = video.srcObject ? ts / 1000 : video.currentTime;
+      const step = rawPrev === null ? 0 : raw - rawPrev;
+      clock += step > 0 && step < 1 ? step : 1 / 30;
+      rawPrev = raw;
+      const tSec = clock;
 
       let pose: Pt[] | undefined;
       let world: Pt[] | undefined;
@@ -226,6 +252,15 @@ export default function DemoClient() {
       let handPoints = 0;
 
       if (pose?.length && world?.length) {
+        // Squat: MediaPipe sometimes reads the person, who faces the camera, as facing
+        // away (left/right labels swapped). Turn such frames back before smoothing and
+        // scoring, so the filters never blend a left point into a right one and the
+        // analyzer keeps the real standing leg instead of cancelling the rep.
+        if (exerciseRef.current === "squat") {
+          const facing = facingRef.current;
+          world = facing.update(world);
+          if (facing.away) pose = relabel(pose);
+        }
         const img = smoother.smooth("img", pose, tSec);
         const wld = smoother.smooth("world", world, tSec);
         for (const k of ["lh", "rh"]) if (!rawHands.some((h) => h.key === k)) smoother.drop(k);
@@ -280,6 +315,7 @@ export default function DemoClient() {
       } else {
         liveRef.current = null;
         smoother.reset();
+        facingRef.current.reset();
         ctx?.clearRect(0, 0, canvas.width, canvas.height);
       }
 
@@ -355,6 +391,8 @@ export default function DemoClient() {
     exerciseRef.current = next;
     setExercise(next);
     recorderRef.current.reset();
+    facingRef.current.reset();
+    smootherRef.current.reset();
     eventRef.current = null;
     setLastEvent(null);
   }
@@ -404,7 +442,7 @@ export default function DemoClient() {
         <div className="flex items-center gap-4 text-[#9a9aa1] tabular-nums">
           <span>
             {status.kind === "loading" && "Loading tracking model…"}
-            {status.kind === "ready" && `Model ready · ${status.delegate}`}
+            {status.kind === "ready" && `${status.model} · ${status.delegate}`}
             {status.kind === "error" && "Model failed to load"}
           </span>
           <span>{snap ? `${Math.round(snap.fps)} fps` : "– fps"}</span>
@@ -477,7 +515,7 @@ export default function DemoClient() {
               }}
               options={[
                 { value: "holistic", label: "Body + hands" },
-                { value: "pose", label: "Body only (faster)" },
+                { value: "pose", label: "Body only (most accurate)" },
               ]}
             />
             <div className="ml-auto flex gap-2">

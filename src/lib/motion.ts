@@ -6,7 +6,8 @@
 // (x right, y down); world landmarks are metres around the hip centre
 // (x right, y down, z towards/away from the camera).
 
-export type Pt = { x: number; y: number; z: number; visibility?: number };
+/** visibility: in view and not hidden; presence: in view (MediaPipe probabilities, 0 to 1). */
+export type Pt = { x: number; y: number; z: number; visibility?: number; presence?: number };
 export type Side = "left" | "right";
 
 // MediaPipe pose landmark ids (developers.google.com/edge/mediapipe pose_landmarker).
@@ -134,6 +135,7 @@ export class LandmarkSmoother {
       y: f[i * 3 + 1].filter(p.y, tSec),
       z: f[i * 3 + 2].filter(p.z, tSec),
       visibility: p.visibility,
+      presence: p.presence,
     }));
   }
 
@@ -254,9 +256,24 @@ export const MIN_VISIBILITY = 0.5;
 const SQUAT_JOINTS = [P.lHip, P.rHip, P.lKnee, P.rKnee, P.lAnkle, P.rAnkle];
 const TAP_JOINTS = [P.lShoulder, P.rShoulder, P.lHip, P.rHip];
 
+/** Every joint is visible and present enough (a missing score counts as 1, as in the synthetic tests). */
 export function jointsVisible(pts: Pt[], ids: number[], min = MIN_VISIBILITY): boolean {
-  return ids.every((i) => (pts[i]?.visibility ?? 1) >= min);
+  return ids.every((i) => {
+    const p = pts[i];
+    return !!p && Math.min(p.visibility ?? 1, p.presence ?? 1) >= min;
+  });
 }
+
+/** Standing frames kept per leg for its calibrated length. */
+const LEG_SAMPLES = 30;
+/** Standing frames needed before the calibrated length replaces the per-frame one. */
+const LEG_MIN_SAMPLES = 5;
+
+const median = (v: number[]) => {
+  const s = [...v].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
 
 export const TAP_LIMITS = {
   /** Fingertip within this share of shoulder width from the other shoulder = touch. */
@@ -347,6 +364,14 @@ export class HalfSquatAnalyzer {
   repTravel = 0;
   downSince: number | null = null;
   clock = 0;
+  /**
+   * Leg length (thigh + shin, metres) measured while standing tall, per leg.
+   * MediaPipe's depth is not metric, so a thigh coming towards a front camera
+   * reads shorter at the bottom of the squat; dividing by that per-frame length
+   * moved the depth share with the movement itself. The median of recent
+   * standing frames is used instead, once there are enough of them.
+   */
+  legSamples: Record<Side, number[]> = { left: [], right: [] };
 
   constructor(aspect = 16 / 9) {
     this.aspect = aspect;
@@ -422,10 +447,16 @@ export class HalfSquatAnalyzer {
     const kneeFlexion = 180 - kneeAngle;
 
     // Depth: how far the hip has come towards the standing ankle, against this leg's own length.
-    const legLen = dist3(world[leg.hip], world[leg.knee]) + dist3(world[leg.knee], world[leg.ankle]);
+    const frameLen = dist3(world[leg.hip], world[leg.knee]) + dist3(world[leg.knee], world[leg.ankle]);
     const reach = dist3(world[leg.hip], world[leg.ankle]);
+    const samples = this.legSamples[stance];
+    if (!this.counters[stance].inRep && (100 * reach) / (frameLen || 1e-6) >= this.counters[stance].top) {
+      samples.push(frameLen);
+      if (samples.length > LEG_SAMPLES) samples.shift();
+    }
+    const legLen = samples.length >= LEG_MIN_SAMPLES ? median(samples) : frameLen;
     const left = (100 * reach) / (legLen || 1e-6); // % of the leg still between hip and ankle
-    const travelShare = Math.max(0, 1 - reach / (legLen || 1e-6));
+    const travelShare = Math.min(1, Math.max(0, 1 - reach / (legLen || 1e-6)));
     const travel = travelShare * legLen * 100;
 
     // Knee left/right against its ankle, compared with where it sat while standing tall.
@@ -496,6 +527,7 @@ export class HalfSquatAnalyzer {
     this.repDrift = 0;
     this.repTravel = 0;
     this.downSince = null;
+    this.legSamples = { left: [], right: [] };
     for (const side of ["left", "right"] as const) {
       const c = this.counters[side];
       c.cancel();
