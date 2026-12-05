@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { authApi, type Account } from "@/lib/auth-api";
 import { requestMeetingToken, type MeetingJoin } from "@/lib/meeting/meeting-api";
 import { MEETING_ROLE_LABEL } from "@/lib/meeting/roles";
+import { T, SH } from "@/app/terapeut/_overview/today/tokens";
 import { Conference } from "./conference";
 
 type Phase =
@@ -79,7 +80,8 @@ export function MeetingRoom({ room }: { room: string }) {
           setDeviceError(deviceMessage(failure, undefined));
         }}
         onMediaDeviceFailure={(failure, kind) => setDeviceError(deviceMessage(failure, kind))}
-        className="fixed inset-0 flex flex-col bg-[#12100e] text-white"
+        className="fixed inset-0 flex flex-col"
+        style={{ background: T.page, color: T.ink }}
       >
         <Conference join={phase.join} deviceError={deviceError} onDismissDeviceError={() => setDeviceError(null)} onDeviceError={setDeviceError} />
       </LiveKitRoom>
@@ -90,36 +92,38 @@ export function MeetingRoom({ room }: { room: string }) {
   const loginHref = `/autentificare?next=${encodeURIComponent(`/meeting/${room}`)}`;
 
   return (
-    <main className="fixed inset-0 grid place-items-center bg-[#12100e] p-6 text-white">
-      <div className="w-full max-w-sm rounded-3xl bg-white/[0.06] p-7 ring-1 ring-white/10">
-        <div className="grid size-11 place-items-center rounded-2xl bg-brand">
+    <main className="fixed inset-0 grid place-items-center p-6" style={{ background: T.page, color: T.ink }}>
+      <div className="w-full max-w-sm rounded-3xl bg-white p-7" style={{ boxShadow: SH.card }}>
+        <div className="grid size-11 place-items-center rounded-2xl" style={{ background: T.yellow, boxShadow: SH.control }}>
           <Video className="size-5" aria-hidden />
         </div>
         <h1 className="mt-5 text-[22px] font-bold tracking-tight">Ședință live</h1>
-        <p className="mt-1 font-mono text-[13px] text-white/60">{room}</p>
+        <p className="mt-1 font-mono text-[13px]" style={{ color: T.mute }}>{room}</p>
 
         {account === undefined ? (
-          <div className="mt-6 h-11 animate-pulse rounded-xl bg-white/10" aria-busy />
+          <div className="mt-6 h-11 animate-pulse rounded-xl" style={{ background: T.well }} aria-busy />
         ) : signedOut ? (
           <>
-            <p className="mt-6 text-[14px] leading-relaxed text-white/80">Intră în cont ca să participi. După autentificare te aducem înapoi aici.</p>
-            <Link href={loginHref} className="mt-5 flex h-11 items-center justify-center rounded-xl bg-white text-[14px] font-semibold text-ink hover:bg-white/90">
+            <p className="mt-6 text-[14px] leading-relaxed" style={{ color: T.mute }}>Intră în cont ca să participi. După autentificare te aducem înapoi aici.</p>
+            <Link href={loginHref} className="mt-5 flex h-11 items-center justify-center rounded-xl text-[14px] font-semibold hover:brightness-[0.97]"
+              style={{ background: T.yellow, boxShadow: SH.cta, color: T.ink }}>
               Intră în cont
             </Link>
           </>
         ) : (
           <>
             {account && (
-              <div className="mt-6 flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3">
-                <span className="grid size-9 place-items-center rounded-full bg-white text-[14px] font-bold text-ink">{(account.fullName || account.email).slice(0, 1).toUpperCase()}</span>
+              <div className="mt-6 flex items-center gap-3 rounded-2xl p-3" style={{ background: T.page }}>
+                <span className="grid size-9 place-items-center rounded-full text-[14px] font-bold" style={{ background: T.well }}>{(account.fullName || account.email).slice(0, 1).toUpperCase()}</span>
                 <div className="min-w-0">
                   <div className="truncate text-[14px] font-semibold">{account.fullName || account.email}</div>
-                  <div className="text-[12px] text-white/60">{MEETING_ROLE_LABEL[account.role === "trainer" ? "trainer" : "patient"]}</div>
+                  <div className="text-[12px]" style={{ color: T.mute }}>{MEETING_ROLE_LABEL[account.role === "trainer" ? "trainer" : "patient"]}</div>
                 </div>
               </div>
             )}
             {(phase.kind === "error" || phase.kind === "left") && (
-              <p role={phase.kind === "error" ? "alert" : "status"} className={phase.kind === "error" ? "mt-4 rounded-xl bg-brand/15 px-3 py-2.5 text-[13.5px] text-[#ffb59f]" : "mt-4 text-[13.5px] text-white/70"}>
+              <p role={phase.kind === "error" ? "alert" : "status"} className={phase.kind === "error" ? "mt-4 rounded-xl bg-[#fff1f0] px-3 py-2.5 text-[13.5px] text-[#c42a20]" : "mt-4 text-[13.5px]"}
+                style={phase.kind === "error" ? undefined : { color: T.mute }}>
                 {phase.message}
               </p>
             )}
@@ -127,12 +131,13 @@ export function MeetingRoom({ room }: { room: string }) {
               type="button"
               onClick={join}
               disabled={phase.kind === "joining"}
-              className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[14px] font-semibold hover:bg-brand-ink disabled:opacity-70"
+              className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl text-[14px] font-semibold hover:brightness-[0.97] disabled:opacity-70"
+              style={{ background: T.yellow, boxShadow: SH.cta, color: T.ink }}
             >
               {phase.kind === "joining" && <Loader2 className="size-4 animate-spin" aria-hidden />}
               {phase.kind === "joining" ? "Se conectează…" : phase.kind === "left" ? "Intră din nou" : "Intră în ședință"}
             </button>
-            <p className="mt-3 text-[12px] leading-relaxed text-white/50">Browserul îți va cere voie să folosească camera și microfonul.</p>
+            <p className="mt-3 text-[12px] leading-relaxed" style={{ color: T.mute }}>Browserul îți va cere voie să folosească camera și microfonul.</p>
           </>
         )}
       </div>

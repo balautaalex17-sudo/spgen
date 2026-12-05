@@ -11,7 +11,7 @@ export function generateStaticParams() {
 
 export default function Page({ params }: PageProps<"/meeting/[room]">) {
   return (
-    <Suspense fallback={<div className="fixed inset-0 bg-[#12100e]" aria-busy />}>
+    <Suspense fallback={<div className="fixed inset-0 bg-[#f9f7f8]" aria-busy />}>
       <Content params={params} />
     </Suspense>
   );
