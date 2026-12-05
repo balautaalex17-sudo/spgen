@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { BodyProfileRepository } from "@/server/body/body.repository";
+import { SubscriptionRepository } from "@/server/plans/plan.repository";
 import { errorResponse, unauthorized } from "@/server/http/errors";
 import { readJsonObject, str } from "@/server/http/request";
 import { ProfileRepository } from "@/server/profiles/profile.repository";
@@ -15,7 +16,7 @@ const RESET_WINDOW_S = 15 * 60;
 /** Wires the layers for one request: the Supabase client is bound to this request's cookies. */
 async function service() {
   const db = await createSupabaseServerClient();
-  return new AuthService(new AuthRepository(db), new ProfileRepository(db), new BodyProfileRepository(db));
+  return new AuthService(new AuthRepository(db), new ProfileRepository(db), new BodyProfileRepository(db), new SubscriptionRepository(db));
 }
 
 /** Runs a handler and turns thrown errors into JSON error responses. */

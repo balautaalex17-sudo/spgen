@@ -15,8 +15,9 @@ export function supabaseEnv() {
  * where it can also write the refreshed session cookies.
  */
 export async function createSupabaseServerClient(): Promise<SupabaseClient> {
-  const { url, key } = supabaseEnv();
+  // cookies() first: it marks GET handlers as dynamic, so the build never runs them without a request.
   const store = await cookies();
+  const { url, key } = supabaseEnv();
   return createServerClient(url, key, {
     cookies: {
       getAll: () => store.getAll(),

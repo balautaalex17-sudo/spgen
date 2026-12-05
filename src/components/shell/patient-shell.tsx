@@ -6,12 +6,14 @@ import { remainingLine, usePatient } from "@/lib/store";
 import { AccountMenu } from "./account-menu";
 import { Logo } from "./bits";
 import { NavPill, NavPillStatic, type NavItem } from "./nav-pill";
+import { PlanSync } from "./plan-sync";
 
 export const PATIENT_NAV: NavItem[] = [
   { href: "/program", label: "Program", match: ["/exercitiu", "/start"] },
   { href: "/plan", label: "Plan" },
   { href: "/magazin", label: "Magazin" },
   { href: "/live", label: "Ora live" },
+  { href: "/profil", label: "Profil", match: ["/programari"] },
 ];
 
 function Remaining() {
@@ -28,6 +30,7 @@ function Remaining() {
 export function PatientShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
+      <PlanSync />
       <header className="sticky top-0 z-40 bg-page/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo href="/program" />
