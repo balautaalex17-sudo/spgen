@@ -183,7 +183,7 @@ export function ExerciseDemo({ slug }: { slug: string }) {
                 <Link
                   href={`/exercitiu/${ex.slug}/camera`}
                   data-testid="incepe-exercitiul"
-                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-white transition-colors hover:bg-brand-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-ink transition-colors hover:bg-brand-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <Camera className="size-[18px]" aria-hidden />
                   Începe exercițiul
