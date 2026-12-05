@@ -2,7 +2,7 @@
 
 // Meet ("ședințe live"): December's live sessions with the physio, booking a seat (local only),
 // and the way in to the live room. The centre explains what a live session sends: the skeleton, not the image.
-import { CalendarDays, Check, Video } from "lucide-react";
+import { CalendarDays, Check, Lock, Video } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ro } from "react-day-picker/locale";
@@ -10,7 +10,9 @@ import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { MotionFigure } from "@/components/skeleton/motion-figure";
 import { DEMO_ROOM, PLAN, THERAPIST, type LiveSession } from "@/lib/data/sample";
+import { SESSION_PRICE_RON } from "@/lib/plans";
 import { usePatient } from "@/lib/store";
+import { useActivePlan } from "@/lib/use-plan";
 import { AREA, C, Chips, ContactPill, HeadCard, MetaBoxes, PANEL_RIGHT, Panel, PillRow, SectionLabel, box } from "../frame";
 import type { OverviewModel } from "../model";
 import { MONTH_NAME, NEXT, SESSIONS, TODAY_ISO, WIRE, cap, ddmm, dmy, isPast, longDay, nr, setBooked, useBooked, weekday, zoneExercise, zoneName } from "./meet-live";
@@ -70,6 +72,7 @@ const ZONE_KEYS = [...new Set(SESSIONS.map((l) => l.zone))];
 
 export function MeetTab({ m }: { m: OverviewModel }) {
   const s = usePatient();
+  const plan = useActivePlan();
   const [zone, setZone] = useState<string>("toate");
   const [selId, setSelId] = useState<string>(NEXT?.id ?? SESSIONS[0].id);
   // Seats booked in this demo: in memory until a reload, never sent anywhere.
@@ -144,6 +147,7 @@ export function MeetTab({ m }: { m: OverviewModel }) {
           { key: "toate", label: "Toate", on: zone === "toate", onClick: () => pickZone("toate") },
           ...ZONE_KEYS.map((z) => ({ key: z, label: zoneName(z), on: zone === z, onClick: () => pickZone(z) })),
         ]}
+        add={plan === "pro" ? { href: "/programari", label: `Programează o ședință live cu fizioterapeutul, ${SESSION_PRICE_RON} lei` } : undefined}
       />
       <Panel label="Meet" />
       {NEXT ? (
@@ -364,6 +368,21 @@ export function MeetTab({ m }: { m: OverviewModel }) {
       <p className="absolute text-[14px] leading-[20px]" style={{ left: DETAIL.x, top: HOURS_Y + 92, width: DETAIL.w, color: C.mute }}>
         Abonamentul are {PLAN.liveHours} ore live pe lună. O oră se consumă când intri în ședință.
       </p>
+      {plan === "basic" && (
+        // Basic: the sessions stay visible behind a veil; booking is part of Pro.
+        <div data-ref="meet-pro-lock" className="grid place-items-center rounded-l-[34px]" style={{ ...box(AREA.panel.x, AREA.panel.y, AREA.panel.w, AREA.panel.h), background: "rgb(244 244 242 / 0.86)", zIndex: 20 }}>
+          <div className="w-[520px] rounded-[30px] bg-white px-9 py-8 text-center" style={{ boxShadow: "0 10px 30px -14px rgb(20 24 28 / 0.25)" }}>
+            <Lock className="mx-auto size-6" strokeWidth={1.6} style={{ color: C.mute }} aria-hidden />
+            <h3 className="mt-3 text-[26px] leading-[30px] font-medium">Ședințele live sunt în Pro</h3>
+            <p className="mt-2 text-[16px] leading-[23px]" style={{ color: C.body }}>
+              Cu Pro te programezi la o ședință online cu un fizioterapeut, care îți verifică progresul recuperării. {SESSION_PRICE_RON} lei ședința.
+            </p>
+            <Link href="/alege-plan" className="mt-5 inline-flex h-[52px] items-center rounded-full px-6 text-[16px] font-medium" style={{ background: C.lime, color: C.ink }}>
+              Vezi planul Pro
+            </Link>
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -3,12 +3,14 @@
 // Plan: the patient's exercise plan (Andrei, knee after ACL surgery). The plan is split by the equipment
 // this device says the patient has: "Poți face acum" and the exercises that wait for a missing object.
 // One exercise at a time moves in the centre column, with the camera start as the one lime action.
-import { Camera, Check, ClipboardList, Lock, Pause, Play, PlayCircle, ShoppingBag } from "lucide-react";
+import { Camera, Check, ClipboardList, Lock, Pause, Play, PlayCircle, ShoppingBag, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { equipmentByKey, exercitii, groupByEquipment, zoneByKey, type Exercise } from "@/lib/data/catalog";
 import { THERAPIST } from "@/lib/data/sample";
 import { usePatient } from "@/lib/store";
+import { usePlanProgram } from "@/lib/use-plan-program";
+import { TrackingWindow } from "@/app/(pacient)/exercitiu/_components/tracking-window";
 import { AREA, AppLink, C, Chips, ContactPill, HeadCard, MetaBoxes, Panel, PillRow, ScrollBox } from "../frame";
 import type { OverviewModel } from "../model";
 import { ExerciseCard, sourceShort } from "./plan-cards";
@@ -32,7 +34,10 @@ const BODY_B = 865;
 
 export function PlanTab({ m }: { m: OverviewModel }) {
   const owned = usePatient().equipment;
-  const { now, locked } = groupByEquipment(m.program, owned);
+  // The account's plan picks the program (Pro: the diagnosis's 8, Basic: the zone's 6); visitors see the sample.
+  const { program, plan, diagnosisName } = usePlanProgram(m.program);
+  const [tracking, setTracking] = useState(false);
+  const { now, locked } = groupByEquipment(program, owned);
   const lockedList = locked.flatMap((g) => g.exercises);
   const all = [...now, ...lockedList];
   const missing = new Map(locked.flatMap((g) => g.exercises.map((e) => [e.slug, g.equipment] as const)));
@@ -43,8 +48,8 @@ export function PlanTab({ m }: { m: OverviewModel }) {
   // Derived every render: the stored equipment arrives after the first paint and can move exercises.
   const ex: Exercise = all.find((e) => e.slug === picked) ?? now[0] ?? all[0];
   const need = missing.get(ex.slug);
-  const order = m.program.exercises.indexOf(ex.slug) + 1;
-  const zone = zoneByKey(m.program.zone);
+  const order = program.exercises.indexOf(ex.slug) + 1;
+  const zone = zoneByKey(program.zone);
 
   const showNow = filter !== "echipament";
   const showLocked = filter !== "acum";
@@ -88,7 +93,7 @@ export function PlanTab({ m }: { m: OverviewModel }) {
       {/* ---- Centre: the picked exercise ---- */}
       <div data-ref="plan-caption" className="absolute" style={{ left: 364, top: 92, width: 318 }}>
         <div className="text-[14px] tnum" style={{ color: C.mute }}>
-          {order} din {m.program.exercises.length} · {need ? `îți trebuie ${need.short}` : "poți face acum"}
+          {order} din {program.exercises.length} · {need ? `îți trebuie ${need.short}` : "poți face acum"}
         </div>
         <h3 className="mt-1.5 text-[28px] leading-[32px] font-normal tracking-[-0.01em] text-balance">{ex.name}</h3>
         <div className="mt-2 text-[15px]" style={{ color: C.body }}>
@@ -109,15 +114,29 @@ export function PlanTab({ m }: { m: OverviewModel }) {
             Vezi în Marketplace
           </AppLink>
         ) : (
-          <Link
-            href={`/exercitiu/${ex.slug}/camera`}
-            data-ref="plan-primary"
-            className="flex h-[56px] items-center gap-2 rounded-full px-5 text-[15px] font-medium whitespace-nowrap"
-            style={{ background: C.lime }}
-          >
-            <Camera className="size-[18px]" strokeWidth={1.6} aria-hidden />
-            Începe cu camera
-          </Link>
+          plan === "pro" ? (
+            <button
+              type="button"
+              onClick={() => setTracking(true)}
+              data-ref="plan-primary"
+              className="flex h-[56px] items-center gap-2 rounded-full px-5 text-[15px] font-medium whitespace-nowrap"
+              style={{ background: C.lime }}
+            >
+              <Camera className="size-[18px]" strokeWidth={1.6} aria-hidden />
+              Începe cu camera
+            </button>
+          ) : (
+            <Link
+              href="/alege-plan"
+              data-ref="plan-primary"
+              aria-label="Verificarea cu camera e în Pro: vezi planul Pro"
+              className="flex h-[56px] items-center gap-2 rounded-full px-5 text-[15px] font-medium whitespace-nowrap"
+              style={{ background: C.lime }}
+            >
+              <Lock className="size-[18px]" strokeWidth={1.6} aria-hidden />
+              Camera e în Pro
+            </Link>
+          )
         )}
         <Link
           href={`/exercitiu/${ex.slug}`}
@@ -136,14 +155,19 @@ export function PlanTab({ m }: { m: OverviewModel }) {
           { key: "toate", label: "Tot planul", icon: <ClipboardList className="size-4" strokeWidth={1.5} aria-hidden />, on: filter === "toate", onClick: () => applyFilter("toate") },
           { key: "acum", label: "Poți face acum", icon: <Check className="size-4" strokeWidth={1.5} aria-hidden />, on: filter === "acum", onClick: () => applyFilter("acum") },
           { key: "echipament", label: "Cu echipament", icon: <ShoppingBag className="size-4" strokeWidth={1.5} aria-hidden />, on: filter === "echipament", onClick: () => applyFilter("echipament") },
+          ...(plan === "pro"
+            ? [{ key: "diagnostic", label: diagnosisName ? "Schimbă diagnosticul" : "Introdu diagnosticul", icon: <Stethoscope className="size-4" strokeWidth={1.5} aria-hidden />, href: "/start" }]
+            : plan === "basic"
+              ? [{ key: "pro", label: "Diagnostic și cameră: Pro", icon: <Lock className="size-4" strokeWidth={1.5} aria-hidden />, href: "/alege-plan" }]
+              : []),
         ]}
         add={{ href: "#marketplace", label: "Adaugă echipament din Marketplace" }}
       />
       <Panel label="Planul tău" />
       <HeadCard
         line={`Săptămâna ${m.patient.week} din ${WEEKS}`}
-        title="Planul tău:"
-        sub={zone.name}
+        title={plan ? `Planul ${plan === "pro" ? "Pro" : "Basic"}:` : "Planul tău:"}
+        sub={diagnosisName ?? zone.name}
         badge={{
           icon: paused ? <Play className="size-5" strokeWidth={1.5} /> : <Pause className="size-5" strokeWidth={1.5} />,
           label: paused ? "Pornește animația" : "Oprește animația",
@@ -156,7 +180,7 @@ export function PlanTab({ m }: { m: OverviewModel }) {
           <>
             Program
             <br />
-            după {sourceShort(m.program.source)}
+            după {sourceShort(program.source)}
           </>
         }
       />
@@ -275,6 +299,7 @@ export function PlanTab({ m }: { m: OverviewModel }) {
           </div>
         </div>
       </ScrollBox>
+      {tracking && plan === "pro" && <TrackingWindow ex={ex} onClose={() => setTracking(false)} />}
     </>
   );
 }

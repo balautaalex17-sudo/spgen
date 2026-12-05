@@ -3,6 +3,7 @@
 import { Maximize2, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { SkeletonCanvas } from "@/components/skeleton/skeleton-canvas";
 import type { Exercise } from "@/lib/data/catalog";
 import { createCoach } from "@/lib/pose/coach";
@@ -106,7 +107,8 @@ export function TrackingWindow({ ex, onClose }: { ex: Exercise; onClose: () => v
 
   const kind = ex.hold ? "hold" : "reps";
 
-  return (
+  // Portal: inside /app's transformed stage a fixed box would be placed and scaled with the stage.
+  return createPortal(
     <div
       role="dialog"
       aria-label={`Verificare cu camera: ${ex.name}`}
@@ -176,6 +178,7 @@ export function TrackingWindow({ ex, onClose }: { ex: Exercise; onClose: () => v
         )}
         <p className="text-[11px] text-white/50">imaginea rămâne pe dispozitiv</p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
