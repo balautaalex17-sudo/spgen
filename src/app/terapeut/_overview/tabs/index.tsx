@@ -8,7 +8,6 @@ import { HelpTab } from "./help";
 import { MarketplaceTab } from "./marketplace";
 import { MeetTab } from "./meet";
 import { PlanTab } from "./plan";
-import { PreventionTab } from "./prevention";
 
 export function TabView({ view, m }: { view: Exclude<View, "overview">; m: OverviewModel }) {
   switch (view) {
@@ -16,8 +15,6 @@ export function TabView({ view, m }: { view: Exclude<View, "overview">; m: Overv
       return <PlanTab m={m} />;
     case "marketplace":
       return <MarketplaceTab m={m} />;
-    case "prevention":
-      return <PreventionTab m={m} />;
     case "help":
       return <HelpTab m={m} />;
     case "meet":

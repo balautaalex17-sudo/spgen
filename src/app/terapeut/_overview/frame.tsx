@@ -72,8 +72,9 @@ export function AppLink({ href, ...rest }: React.ComponentProps<typeof Link> & {
   return <Link href={href} {...rest} />;
 }
 
-// ---- The patient app's tabs (the copied nav pill holds six) ----
-export const VIEWS = ["overview", "plan", "marketplace", "prevention", "help", "meet"] as const;
+// ---- The patient app's tabs ----
+// Prevention is hidden for now (Alex, 2026-12-05): #prevention opens Overview. Its code stays in tabs/prevention.tsx.
+export const VIEWS = ["overview", "plan", "marketplace", "help", "meet"] as const;
 export type View = (typeof VIEWS)[number];
 
 function subscribeHash(cb: () => void) {
