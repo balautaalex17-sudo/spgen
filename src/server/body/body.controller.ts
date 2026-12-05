@@ -28,10 +28,10 @@ export const bodyController = {
     return Response.json({ body });
   }),
 
-  /** PUT { sex: "female" | "male", ageYears, weightKg, heightCm } → { body }. */
+  /** PUT { sex: "female" | "male", birthDate: "YYYY-MM-DD", weightKg, heightCm, injuryZone } → { body }. */
   save: handle(async (req) => {
     const b = await readJsonObject(req);
-    const body = await (await service()).save({ sex: b.sex, ageYears: b.ageYears, weightKg: b.weightKg, heightCm: b.heightCm });
+    const body = await (await service()).save({ sex: b.sex, birthDate: b.birthDate, weightKg: b.weightKg, heightCm: b.heightCm, injuryZone: b.injuryZone });
     return Response.json({ body });
   }),
 };

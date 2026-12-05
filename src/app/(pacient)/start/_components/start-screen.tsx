@@ -275,7 +275,7 @@ function ProLocked() {
         Scrii diagnosticul primit la consult și primești {PRO_EXERCISE_COUNT} exerciții țintite pentru recuperare, fiecare cu animație și verificare cu camera.
         Cu Basic alegi zona din tabul „Prevenție”.
       </p>
-      <Link href="/alege-plan" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand px-4 text-[14px] font-bold text-ink hover:bg-brand-ink">
+      <Link href="/upgrade" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand px-4 text-[14px] font-bold text-ink hover:bg-brand-ink">
         Vezi planul Pro
       </Link>
     </section>

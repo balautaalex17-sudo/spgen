@@ -44,6 +44,7 @@ import { BandRadial, RepTracker, RepsArea, dayDate, fmtDay } from "./widgets";
 import { RecoveryCard } from "./progress";
 import { Bubble, ELEV, Pill } from "./bubble";
 import { TopBar } from "./today/top-bar";
+import { useLockedViews, usePlanGuard } from "@/lib/plan-access";
 import { TodayOverview } from "./today/today";
 import { PlanWeek } from "./today/plan-week";
 import { MarketScreen } from "./today/market";
@@ -171,6 +172,9 @@ export function PatientOverview({ who = "terapeut", patient = "andrei" }: { who?
   const LW = patientApp ? 300 : 272;
   const hashView = useView();
   const view: View = patientApp ? hashView : "overview";
+  // Basic: Plan, Help and Meet lead to the upgrade page (src/lib/plan-access.ts).
+  const locked = useLockedViews();
+  usePlanGuard(patientApp ? hashView : "overview");
   // Copies of Alex's pictures (2026-12-05). Only Meet still uses the old frame in the patient app.
   const today = patientApp && view === "overview";
   const planCopy = patientApp && view === "plan";
@@ -238,14 +242,14 @@ export function PatientOverview({ who = "terapeut", patient = "andrei" }: { who?
         <div data-lobby={patientApp ? "" : undefined} className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
           {today || planCopy || marketCopy || helpCopy || meetCopy ? (
             <>
-              <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
+              <TopBar view={view} initials={m.patient.initials} name={m.patient.name} locked={locked} />
               {today ? <TodayOverview m={m} /> : marketCopy ? <MarketScreen m={m} /> : helpCopy ? <HelpChat m={m} /> : meetCopy ? <MeetScreen m={m} /> : <PlanWeek m={m} />}
             </>
           ) : (
           <>
           {/* ---- Top bar ---- */}
           {patientApp ? (
-            <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
+            <TopBar view={view} initials={m.patient.initials} name={m.patient.name} locked={locked} />
           ) : (
             <>
           {OVERVIEW_PATIENTS.map((id, i) => {

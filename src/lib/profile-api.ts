@@ -1,11 +1,12 @@
 // Browser side of /api/profile/body (sex, age, weight, height), /api/plan (Basic or Pro) and /api/sessions (Pro live sessions).
 import { apiCall } from "./auth-api";
+import type { InjuryZoneKey } from "./data/injury-zones";
 import type { LiveSession, PlanKind, Subscription } from "./plans";
 
 export type BodySex = "female" | "male";
-export type BodyProfile = { sex: BodySex; ageYears: number; weightKg: number; heightCm: number; updatedAt: string };
-/** Numbers may be sent as typed ("72,5"); the server parses and checks them. */
-export type BodyProfileInput = { sex: BodySex | ""; ageYears: string; weightKg: string; heightCm: string };
+export type BodyProfile = { sex: BodySex; ageYears: number; weightKg: number; heightCm: number; updatedAt: string; birthDate: string | null; injuryZone: InjuryZoneKey | null };
+/** Numbers may be sent as typed ("72,5"); the server parses and checks them. birthDate is "YYYY-MM-DD". */
+export type BodyProfileInput = { sex: BodySex | ""; birthDate: string; weightKg: string; heightCm: string; injuryZone: InjuryZoneKey | "" };
 
 export const SEX_LABEL: Record<BodySex, string> = { female: "Feminin", male: "Masculin" };
 

@@ -33,7 +33,7 @@ export const authController = {
   /** POST { email, password, fullName, role: "user" | "trainer" } → 201 { email }; a PIN is emailed. */
   register: handle(async (req) => {
     const b = await readJsonObject(req);
-    const result = await (await service()).register({ email: str(b.email), password: str(b.password), fullName: str(b.fullName), role: str(b.role) });
+    const result = await (await service()).register({ email: str(b.email), password: str(b.password), fullName: str(b.fullName), role: str(b.role), phone: str(b.phone) });
     return Response.json(result, { status: 201 });
   }),
 

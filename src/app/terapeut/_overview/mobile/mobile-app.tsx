@@ -4,7 +4,8 @@
 // on a phone shrinks 15 px text to 3 px; under 768 px wide /app shows this instead: a slim header with the account,
 // the tab as a scrolling column, and the five sections as a bottom tab bar. The open tab is still the URL hash
 // (useView), so links like #plan and #help work the same on both.
-import { CircleHelp, ClipboardList, LayoutGrid, ShoppingBag, Video } from "lucide-react";
+import { CircleHelp, ClipboardList, LayoutGrid, Lock, ShoppingBag, Video } from "lucide-react";
+import { UPGRADE_PATH, useLockedViews, usePlanGuard } from "@/lib/plan-access";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -29,6 +30,8 @@ const TABS: { view: View; label: string; icon: typeof LayoutGrid }[] = [
 
 export function MobileApp() {
   const view = useView();
+  const locked = useLockedViews();
+  usePlanGuard(view);
   const m = useMemo(() => buildOverview("andrei"), []);
   const signedIn = useSignedInName();
   const name = signedIn?.name ?? m.patient.name;
@@ -92,11 +95,13 @@ export function MobileApp() {
           {TABS.map((t) => {
             const on = t.view === view;
             const Icon = t.icon;
+            const lock = locked.includes(t.view);
             return (
               <li key={t.view}>
-                <AppLink href={`#${t.view}`} aria-current={on ? "page" : undefined} data-ref={on ? "m-nav-on" : `m-nav-${t.view}`} className="flex h-full flex-col items-center justify-center gap-1">
-                  <span className="grid h-[30px] w-[56px] place-items-center rounded-full transition-colors duration-200" style={{ background: on ? T.navOn : "transparent", boxShadow: on ? `inset 0 0 0 1px ${T.yellowEdge}` : undefined }}>
-                    <Icon className="size-[20px]" strokeWidth={on ? 2 : 1.75} aria-hidden />
+                <AppLink href={lock ? UPGRADE_PATH : `#${t.view}`} aria-current={on ? "page" : undefined} data-ref={on ? "m-nav-on" : `m-nav-${t.view}`} className="flex h-full flex-col items-center justify-center gap-1">
+                  <span className="relative grid h-[30px] w-[56px] place-items-center rounded-full transition-colors duration-200" style={{ background: on ? T.navOn : "transparent", boxShadow: on ? `inset 0 0 0 1px ${T.yellowEdge}` : undefined }}>
+                    <Icon className="size-[20px]" strokeWidth={on ? 2 : 1.75} aria-hidden style={lock ? { opacity: 0.45 } : undefined} />
+                    {lock && <Lock className="absolute top-0 right-[10px] size-[12px]" strokeWidth={2.25} aria-label="(Pro)" />}
                   </span>
                   <span className={on ? "text-[12px] font-semibold" : "text-[12px]"} style={{ color: on ? T.ink : T.mute }}>
                     {t.label}

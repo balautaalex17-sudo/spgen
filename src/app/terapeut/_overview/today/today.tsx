@@ -4,9 +4,11 @@
 // patient and the knee on the left, the body in the middle with today's exercise in colour, today's plan,
 // and the picked exercise's card on the right. 1920 x 900 patient-stage px. All values are sample data.
 import NumberFlow from "@number-flow/react";
-import { MessageCircle, Phone, Play } from "lucide-react";
+import { Lock, MessageCircle, Phone, Play } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { UPGRADE_PATH } from "@/lib/plan-access";
+import { cn } from "@/lib/utils";
 import { THERAPIST } from "@/lib/data/sample";
 import { exerciseBySlug } from "@/lib/data/catalog";
 import { AppLink, box } from "../frame";
@@ -22,6 +24,7 @@ const FLOOR = { x: BODY.x + BODY.w / 2, y: BODY.y + 692 };
 /** The camera frame drawn around the body, in area px. */
 const VIEW = { x0: BODY.x + 18, y0: BODY.y + 10, x1: BODY.x + BODY.w - 18, y1: BODY.y + 724 };
 import { SH, T } from "./tokens";
+import { ZONE_MASKS, useZonePlan } from "./zone-plan";
 
 type Model = ReturnType<typeof buildOverview>;
 
@@ -34,7 +37,6 @@ export const PLAN = [
   { slug: "extensie-genunchi-cu-banda", masks: ["quadriceps_r"], works: "Coapsa din față", frame: -1 },
 ].map((p) => ({ ...p, ex: exerciseBySlug(p.slug)!, frame: p.frame >= 0 ? p.frame : bestFrame(p.masks) }));
 export const ALL_MASKS = [...new Set(PLAN.flatMap((p) => p.masks))];
-const FIRST = 2;
 
 /** Pain after the day's exercises (sample), Monday to today. */
 export const WEEK = [
@@ -65,13 +67,32 @@ function Card({ at, children, className, label, refName }: { at: [number, number
   );
 }
 
+/** Every mask the body may colour: the sample plan's and every injured zone's. */
+const BODY_MASKS = [...new Set([...ALL_MASKS, ...ZONE_MASKS])];
+/** Shown blurred behind the lock when the exercise has no camera analysis of its own. */
+const SAMPLE_TARGETS = [
+  { label: "Postura", value: "în cadru, din față" },
+  { label: "Amplitudinea", value: "cât de mult te miști" },
+  { label: "Repetările", value: "numărate de cameră" },
+];
+
 export function TodayOverview({ m }: { m: Model }) {
-  const [sel, setSel] = useState(FIRST);
-  const { frame, set, turnTo } = useTurn(PLAN[FIRST].frame);
-  const p = PLAN[sel];
+  // The patient's injured zone and plan pick the list: Basic sees 4 exercises, Pro all 8 (zone-plan.ts).
+  const zp = useZonePlan();
+  const list = zp.items;
+  const [sel, setSel] = useState(0);
+  const [shownZone, setShownZone] = useState(zp.zone);
+  if (shownZone !== zp.zone) {
+    setShownZone(zp.zone);
+    setSel(0);
+  }
+  const { frame, set, turnTo } = useTurn(list[0].frame);
+  useEffect(() => turnTo(list[0].frame), [zp.zone]); // eslint-disable-line react-hooks/exhaustive-deps
+  const p = list[Math.min(sel, list.length - 1)];
+  const locked = !zp.pro;
   const pick = (i: number) => {
     setSel(i);
-    turnTo(PLAN[i].frame);
+    turnTo(list[i].frame);
   };
   const monday = WEEK[0].v - PAIN;
 
@@ -255,28 +276,38 @@ export function TodayOverview({ m }: { m: Model }) {
       </Card>
 
       {/* ---- Middle: the body, today's exercise in colour ---- */}
-      <TurnBody frame={frame} set={set} show={p.masks} all={ALL_MASKS} label={`Corpul tău: ${p.ex.name} lucrează ${p.works.toLowerCase()}`} />
+      <TurnBody frame={frame} set={set} show={p.masks} all={BODY_MASKS} label={`Corpul tău: ${p.name} lucrează ${p.works.toLowerCase()}`} />
 
       {/* ---- Today's plan ---- */}
       <div data-ref="lead" className="absolute" style={{ left: 831, top: 76 }}>
         <h2 className="text-[41px] leading-[45px] font-semibold tracking-[-0.025em] whitespace-nowrap" style={{ color: T.ink }}>
-          Azi ai {PLAN.length} exerciții,
+          Azi ai {list.length} exerciții,
           <br />
           <span className="text-[41px] font-medium" style={{ color: T.soft }}>
-            cam 20 de minute.
+            cam {list.length * 5} de minute.
           </span>
         </h2>
-        <p className="mt-[12px] text-[17px]" style={{ color: T.mute }}>
-          date demonstrative{"  ·  "}<span style={{ color: "#3d4246" }}>planul de la {THERAPIST.name}</span>
+        <p className="mt-[12px] text-[17px]" style={{ color: T.mute }} data-ref="zone-line">
+          {zp.zoneName}
+          {"  ·  "}
+          <span style={{ color: "#3d4246" }}>planul {zp.pro ? "Pro" : "Basic"}</span>
         </p>
       </div>
 
-      <div role="radiogroup" aria-label="Exercițiul de azi" data-ref="plan" className="absolute" style={box(820, 248, 528, 558)}>
-        {PLAN.map((it, i) => {
+      {/* Basic: 4 shorter rows and "Afișează mai multe" in the same 558 box. Pro: every row at full size, scrolling. */}
+      <div
+        role="radiogroup"
+        aria-label="Exercițiul de azi"
+        data-ref="plan"
+        className={cn("absolute", zp.pro && "overflow-y-auto overscroll-contain [scrollbar-width:thin]")}
+        style={zp.pro ? box(808, 236, 552, 582) : box(820, 248, 528, 558)}
+      >
+        <div className="flex flex-col" style={{ gap: zp.pro ? 30 : 16, padding: zp.pro ? 12 : 0 }}>
+        {list.map((it, i) => {
           const on = i === sel;
           return (
             <button
-              key={it.slug}
+              key={it.key}
               type="button"
               role="radio"
               aria-checked={on}
@@ -286,46 +317,60 @@ export function TodayOverview({ m }: { m: Model }) {
                 const s = { ArrowDown: 1, ArrowUp: -1 }[e.key];
                 if (s === undefined) return;
                 e.preventDefault();
-                const n = (i + s + PLAN.length) % PLAN.length;
+                const n = (i + s + list.length) % list.length;
                 pick(n);
                 (e.currentTarget.parentElement?.children[n] as HTMLElement | undefined)?.focus();
               }}
               tabIndex={on ? 0 : -1}
-              className="absolute left-0 flex w-full items-center rounded-[24px] text-left transition-[box-shadow,transform,background-color] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
-              style={{ top: [0, 147, 294, 441][i], height: 117, background: on ? T.yellowWash : T.card, boxShadow: on ? SH.selected : SH.card }}
+              className="flex w-full shrink-0 items-center rounded-[24px] text-left transition-[box-shadow,transform,background-color] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
+              style={{ height: zp.pro ? 117 : 108, background: on ? T.yellowWash : T.card, boxShadow: on ? SH.selected : SH.card }}
             >
               <span className="ml-[27px] grid size-[48px] shrink-0 place-items-center rounded-full text-[18px] font-semibold tnum" style={{ background: on ? T.yellow : T.well, boxShadow: on ? SH.control : SH.well, color: T.ink }}>
                 {i + 1}
               </span>
               <span className="ml-[25px] min-w-0">
-                <span className="block text-[21px] leading-[26px] font-semibold" style={{ color: T.ink }}>
-                  {it.ex.name}
+                <span className="block truncate pr-4 text-[21px] leading-[26px] font-semibold" style={{ color: T.ink }}>
+                  {it.name}
                 </span>
                 <span className="mt-[3px] block text-[17px] leading-[22px]" style={{ color: T.mute }}>
-                  {it.ex.dose}
+                  {it.dose}
                 </span>
-                <span className="mt-[5px] block text-[17px] leading-[22px]" style={{ color: "#3a3c40" }}>
+                <span className="mt-[5px] block truncate pr-4 text-[17px] leading-[22px]" style={{ color: "#3a3c40" }}>
                   {it.works}
                 </span>
               </span>
             </button>
           );
         })}
+        </div>
+        {!zp.pro && (
+          <Link
+            href={UPGRADE_PATH}
+            data-ref="show-more"
+            className="absolute inset-x-0 bottom-0 flex h-[60px] items-center justify-center gap-3 rounded-full text-[20px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
+            style={{ background: T.card, boxShadow: `${SH.card}, inset 0 0 0 1.5px ${T.ink}`, color: T.ink }}
+          >
+            Afișează mai multe
+            <span className="rounded-full px-3 py-0.5 text-[15px] font-semibold" style={{ background: T.yellow }}>
+              +{zp.hidden} cu Pro
+            </span>
+          </Link>
+        )}
       </div>
 
       {/* ---- Right: the picked exercise ---- */}
-      <Card refName="detail" label={p.ex.name} at={[1396, 96, 603, 707]}>
+      <Card refName="detail" label={p.name} at={[1396, 96, 603, 707]}>
         <p className="absolute text-[15px]" style={{ left: 45, top: 44, color: T.mute }}>
           Ce lucrează, colorat pe corp
         </p>
-        <h2 className="absolute text-[37.5px] leading-[42px] font-medium tracking-[-0.015em] whitespace-nowrap" style={{ left: 44, top: 72, color: T.ink }}>
+        <h2 className="absolute truncate text-[37.5px] leading-[42px] font-medium tracking-[-0.015em] whitespace-nowrap" style={{ left: 44, top: 72, width: 520, color: T.ink }}>
           {p.works}
         </h2>
         <h3 className="absolute text-[20px] font-bold" style={{ left: 45, top: 150, color: T.ink }}>
           Cum se face
         </h3>
         <ol className="absolute flex flex-col gap-[10px]" style={{ left: 42, top: 187, width: 516 }}>
-          {p.ex.steps.map((s, i) => (
+          {p.steps.map((s, i) => (
             <li key={i} className="flex gap-[16px] text-[18px] leading-[22px]" style={{ color: T.ink }}>
               <span className="grid size-[32px] shrink-0 place-items-center rounded-full text-[15px] font-semibold tnum" style={{ background: T.well, boxShadow: SH.well }}>
                 {i + 1}
@@ -334,33 +379,71 @@ export function TodayOverview({ m }: { m: Model }) {
             </li>
           ))}
         </ol>
-        <h3 className="absolute text-[20px] font-semibold" style={{ left: 45, top: 395, color: T.ink }}>
-          Ce urmărește camera
-        </h3>
-        <dl className="absolute" style={{ left: 45, top: 434, width: 510 }}>
-          {p.ex.targets.map((t, i) => (
-            <div key={t.label} className="flex h-[42px] items-center text-[18px]" style={{ borderTop: i ? `1px solid ${T.hair}` : undefined }}>
-              <dt className="w-[180px] shrink-0 pl-[12px]" style={{ color: T.ink }}>
-                {t.label}
-              </dt>
-              <dd className="font-semibold" style={{ color: T.ink }}>
-                {t.value}
-              </dd>
+        {/* Motion tracking: open on Pro; on Basic blurred behind a lock that leads to the upgrade page. */}
+        <div data-ref="camera" className="absolute inset-x-0" style={{ top: 380, height: 327 }}>
+          <div className="absolute inset-0" aria-hidden={locked || undefined} inert={locked} style={locked ? { filter: "blur(7px)", opacity: 0.75 } : undefined}>
+            <h3 className="absolute text-[20px] font-semibold" style={{ left: 45, top: 15, color: T.ink }}>
+              Ce urmărește camera
+            </h3>
+            {p.targets || locked ? (
+              <dl className="absolute" style={{ left: 45, top: 54, width: 510 }}>
+                {(p.targets ?? SAMPLE_TARGETS).map((t, i) => (
+                  <div key={t.label} className="flex h-[42px] items-center text-[18px]" style={{ borderTop: i ? `1px solid ${T.hair}` : undefined }}>
+                    <dt className="w-[180px] shrink-0 pl-[12px]" style={{ color: T.ink }}>
+                      {t.label}
+                    </dt>
+                    <dd className="font-semibold" style={{ color: T.ink }}>
+                      {t.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="absolute text-[18px] leading-[26px]" style={{ left: 45, top: 58, width: 510, color: "#3a3c40" }}>
+                Pentru acest exercițiu camera nu are încă o analiză proprie: fă-l după pașii de mai sus. Analiza vine într-o versiune următoare.
+              </p>
+            )}
+            {p.slug ? (
+              <Link
+                href={`/exercitiu/${p.slug}/camera`}
+                data-ref="start"
+                className="absolute flex items-center justify-center gap-[22px] rounded-full text-[24px] font-semibold transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
+                style={{ left: 42, top: 197, width: 524, height: 61, background: T.yellow, boxShadow: SH.cta, color: T.ink }}
+              >
+                <Play className="size-[22px]" fill={T.ink} strokeWidth={0} aria-hidden />
+                <span className="max-w-[420px] truncate">Începe: {p.name}</span>
+              </Link>
+            ) : (
+              <span className="absolute flex items-center justify-center rounded-full text-[20px] font-semibold" style={{ left: 42, top: 197, width: 524, height: 61, background: T.well, boxShadow: SH.well, color: T.mute }}>
+                Fără cameră, deocamdată
+              </span>
+            )}
+            <p className="absolute w-full text-center text-[16px]" style={{ left: 0, top: 271, color: "#3a3c40" }}>
+              {p.dose}.{p.slug ? " Camera îți urmărește mișcarea." : ""}
+            </p>
+          </div>
+          {locked && (
+            <div data-ref="camera-lock" className="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span className="grid size-[56px] place-items-center rounded-full" style={{ background: T.dark, boxShadow: SH.dark }}>
+                <Lock className="size-[24px] text-white" strokeWidth={2} aria-hidden />
+              </span>
+              <p className="mt-[14px] text-[22px] font-semibold" style={{ color: T.ink }}>
+                Motion tracking e inclus în Pro
+              </p>
+              <p className="mt-[4px] text-[16px]" style={{ color: "#3a3c40" }}>
+                Camera îți urmărește mișcarea și te corectează.
+              </p>
+              <Link
+                href={UPGRADE_PATH}
+                data-ref="unlock"
+                className="mt-[18px] flex h-[56px] items-center justify-center rounded-full px-[34px] text-[21px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
+                style={{ background: T.yellow, boxShadow: SH.cta, color: T.ink }}
+              >
+                Fă upgrade pentru a debloca
+              </Link>
             </div>
-          ))}
-        </dl>
-        <Link
-          href={`/exercitiu/${p.ex.slug}/camera`}
-          data-ref="start"
-          className="absolute flex items-center justify-center gap-[22px] rounded-full text-[24px] font-semibold transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
-          style={{ left: 42, top: 577, width: 524, height: 61, background: T.yellow, boxShadow: SH.cta, color: T.ink }}
-        >
-          <Play className="size-[22px]" fill={T.ink} strokeWidth={0} aria-hidden />
-          Începe: {p.ex.name}
-        </Link>
-        <p className="absolute w-full text-center text-[16px]" style={{ left: 0, top: 651, color: "#3a3c40" }}>
-          {p.ex.dose}. Camera îți urmărește mișcarea.
-        </p>
+          )}
+        </div>
       </Card>
     </div>
   );

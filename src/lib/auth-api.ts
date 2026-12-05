@@ -27,7 +27,7 @@ export async function apiCall<T>(url: string, method: "GET" | "POST" | "PUT", bo
 const call = <T>(path: string, body?: unknown) => apiCall<T>(`/api/auth/${path}`, body === undefined ? "GET" : "POST", body);
 
 export const authApi = {
-  register: (b: { email: string; password: string; fullName: string; role: AccountRole }) => call<{ email: string }>("register", b),
+  register: (b: { email: string; password: string; fullName: string; role: AccountRole; phone: string }) => call<{ email: string }>("register", b),
   confirm: (b: { email: string; pin: string }) => call<{ account: Account }>("confirm", b),
   resend: (email: string) => call<{ ok: true }>("resend", { email }),
   login: (b: { email: string; password: string }) => call<{ account: Account }>("login", b),

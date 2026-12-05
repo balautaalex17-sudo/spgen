@@ -8,6 +8,8 @@ import { SectionTitle } from "@/components/shell/bits";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { authApi, type Account } from "@/lib/auth-api";
 import { DIAGNOSES } from "@/lib/data/catalog";
+import { INJURY_ZONES, isInjuryZone, type InjuryZoneKey } from "@/lib/data/injury-zones";
+import { UPGRADE_PATH, setZoneState } from "@/lib/plan-access";
 import { PLAN_INFO, SESSION_PRICE_RON, priceLine } from "@/lib/plans";
 import { planApi, profileApi, SEX_LABEL, type BodyProfile } from "@/lib/profile-api";
 import { setPlanState, usePlanState } from "@/lib/use-plan";
@@ -67,7 +69,7 @@ export function Profile() {
             <dl className="mt-3 grid grid-cols-2 gap-3">
               {[
                 ["Sex", SEX_LABEL[body.sex]],
-                ["Vârsta", `${body.ageYears} ani`],
+                ["Vârsta", body.birthDate ? `${body.ageYears} ani · ${fmtDate(body.birthDate)}` : `${body.ageYears} ani`],
                 ["Masa corporală", `${num(body.weightKg)} kg`],
                 ["Înălțimea", `${num(body.heightCm)} cm`],
               ].map(([k, v]) => (
@@ -76,6 +78,7 @@ export function Profile() {
                   <dd className="mt-0.5 text-[17px] font-bold text-ink tnum">{v}</dd>
                 </div>
               ))}
+              <ZonePicker body={body} onSaved={setBody} />
             </dl>
           )}
         </section>
@@ -106,7 +109,7 @@ function PlanCard() {
   }
 
   return (
-    <section className={card} aria-labelledby="plan-titlu" data-testid="profil-plan">
+    <section id="plan" className={cn(card, "scroll-mt-24")} aria-labelledby="plan-titlu" data-testid="profil-plan">
       <SectionTitle>
         <span id="plan-titlu">Planul tău</span>
       </SectionTitle>
@@ -147,6 +150,11 @@ function PlanCard() {
           )}
 
           <div className="mt-5 flex flex-wrap gap-2 border-t border-hair pt-4">
+            {active.plan === "basic" && (
+              <Link href={UPGRADE_PATH} className={cn(linkBtn, "border-0 bg-brand text-ink hover:bg-brand-ink")} data-testid="upgrade-pro">
+                Fă upgrade la Pro
+              </Link>
+            )}
             <Link href="/alege-plan" className={cn(linkBtn, "bg-ink text-white hover:bg-ink/85")} data-testid="schimba-planul">
               Schimbă planul
             </Link>
@@ -158,9 +166,15 @@ function PlanCard() {
       ) : (
         <>
           <p className="mt-3 text-[15px] text-ink">{sub ? `Planul ${PLAN_INFO[sub.plan].name} e anulat din ${fmtDate(sub.canceledAt ?? sub.startedAt)}.` : "Nu ai ales încă un plan."}</p>
-          <button type="button" onClick={() => router.push("/alege-plan")} className={cn(linkBtn, "mt-4 border-0 bg-brand text-ink hover:bg-brand-ink")}>
-            Alege un plan
-          </button>
+          <p className="mt-1 text-[13px] text-ink-2">Până alegi, folosești planul Basic.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" onClick={() => router.push(UPGRADE_PATH)} className={cn(linkBtn, "border-0 bg-brand text-ink hover:bg-brand-ink")}>
+              Fă upgrade la Pro
+            </button>
+            <button type="button" onClick={() => router.push("/alege-plan")} className={linkBtn}>
+              Vezi planurile
+            </button>
+          </div>
         </>
       )}
 
@@ -185,5 +199,56 @@ function PlanCard() {
         </DialogContent>
       </Dialog>
     </section>
+  );
+}
+
+/** The injured zone as a dropdown inside "Datele tale": picking one saves it at once (with the other saved data). */
+function ZonePicker({ body, onSaved }: { body: BodyProfile; onSaved: (b: BodyProfile) => void }) {
+  const [busy, setBusy] = useState(false);
+
+  async function pick(zone: InjuryZoneKey) {
+    if (!body.birthDate) return; // older rows: the full form asks for the birth date first
+    setBusy(true);
+    const r = await profileApi.saveBody({ sex: body.sex, birthDate: body.birthDate, weightKg: String(body.weightKg), heightCm: String(body.heightCm), injuryZone: zone });
+    setBusy(false);
+    if (!r.ok) return toast(r.error.message);
+    if (r.data.body) onSaved(r.data.body);
+    setZoneState(zone);
+    toast("Zona accidentată a fost salvată. Exercițiile din Overview s-au schimbat.");
+  }
+
+  return (
+    <div className="col-span-2 rounded-2xl bg-page px-3.5 py-2.5">
+      <label htmlFor="profil-zona" className="text-[12.5px] font-semibold text-ink-2">
+        Zona accidentată
+      </label>
+      {body.birthDate ? (
+        <select
+          id="profil-zona"
+          value={body.injuryZone ?? ""}
+          disabled={busy}
+          onChange={(e) => isInjuryZone(e.target.value) && pick(e.target.value)}
+          className="mt-1 h-10 w-full rounded-xl border border-hair bg-white px-2.5 text-[15px] font-bold text-ink outline-none focus:border-ink/40 focus:ring-3 focus:ring-ink/10 disabled:opacity-60"
+          data-testid="profil-zona"
+        >
+          {!body.injuryZone && (
+            <option value="" disabled>
+              Alege zona
+            </option>
+          )}
+          {INJURY_ZONES.map((z) => (
+            <option key={z.key} value={z.key}>
+              {z.name}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <p className="mt-0.5 text-[14px] text-ink">
+          <Link href="/date-corporale" className="font-semibold underline decoration-hair underline-offset-4">
+            Completează data nașterii și zona
+          </Link>
+        </p>
+      )}
+    </div>
   );
 }

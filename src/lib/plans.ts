@@ -1,11 +1,13 @@
 // The two plans a patient picks from after sign-up, shared by the server and the screens.
 // Prices are shown only: no payment is taken yet.
 
+import { BASIC_ZONE_EXERCISES } from "./data/injury-zones";
+
 export const PLAN_KINDS = ["basic", "pro"] as const;
 export type PlanKind = (typeof PLAN_KINDS)[number];
 
 /** Monthly price in lei. */
-export const PLAN_PRICE_RON: Record<PlanKind, number> = { basic: 0, pro: 59 };
+export const PLAN_PRICE_RON: Record<PlanKind, number> = { basic: 0, pro: 79 };
 /** Each online session with a physiotherapist, on top of Pro. */
 export const SESSION_PRICE_RON = 69;
 export const SESSION_MINUTES = 60;
@@ -19,20 +21,19 @@ export const PLAN_INFO: Record<PlanKind, { name: string; tagline: string; featur
     name: "Basic",
     tagline: "Alegi zona care te deranjează și primești exercițiile.",
     features: [
-      "Alegi zona: genunchi, umăr, spate sau gleznă",
-      `${BASIC_EXERCISE_COUNT} exerciții pentru zona aleasă`,
-      "Animație pentru fiecare exercițiu, ca să vezi cum se face corect",
-      "Magazinul și restul aplicației",
+      "Alegi zona accidentată, una din cele 8",
+      `${BASIC_ZONE_EXERCISES} exerciții pentru zona aleasă, în Overview`,
+      "Magazinul, la fel ca în Pro",
     ],
   },
   pro: {
     name: "Pro",
-    tagline: "Tot din Basic, plus verificare cu camera și program după diagnostic.",
+    tagline: "Toată aplicația: camera care îți corectează mișcarea, toate exercițiile și terapeutul.",
     features: [
-      "Tot ce include Basic",
-      "Verificare cu camera (motion tracking) într-o fereastră mică, la începutul fiecărui exercițiu",
-      `Introduci diagnosticul medicului și primești ${PRO_EXERCISE_COUNT} exerciții țintite pentru recuperare`,
-      `Ședințe live online cu un fizioterapeut, ${SESSION_PRICE_RON} lei ședința`,
+      "O ședință gratuită de consult live cu un terapeut",
+      "Motion tracking: camera îți urmărește și îți corectează mișcarea",
+      "Numărul maxim de exerciții în Overview și în program, pentru fiecare zonă",
+      `Plan, Help și Meet, plus ședințe live în plus la ${SESSION_PRICE_RON} lei ședința`,
     ],
   },
 };

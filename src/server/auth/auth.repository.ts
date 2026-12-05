@@ -13,7 +13,7 @@ export class AuthRepository {
   constructor(private readonly db: SupabaseClient) {}
 
   /** Creates an unconfirmed user and makes Supabase email the confirmation PIN. */
-  async signUp(email: string, password: string, meta: { full_name: string; role: AccountRole }): Promise<AuthResult<{ user: User | null }>> {
+  async signUp(email: string, password: string, meta: { full_name: string; role: AccountRole; phone: string }): Promise<AuthResult<{ user: User | null }>> {
     const { data, error } = await this.db.auth.signUp({ email, password, options: { data: meta } });
     return error ? fail(error) : ok({ user: data.user });
   }
@@ -42,6 +42,12 @@ export class AuthRepository {
   async updatePassword(password: string): Promise<AuthResult<null>> {
     const { error } = await this.db.auth.updateUser({ password });
     return error ? fail(error) : ok(null);
+  }
+
+  /** Merges keys into the signed-in user's user_metadata (patient details kept beside the profile row). */
+  async updateMetadata(data: Record<string, unknown>): Promise<AuthResult<{ user: User }>> {
+    const { data: d, error } = await this.db.auth.updateUser({ data });
+    return error ? fail(error) : ok({ user: d.user });
   }
 
   async signOut(): Promise<AuthResult<null>> {

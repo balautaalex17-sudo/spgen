@@ -209,7 +209,7 @@ export function ExerciseDemo({ slug }: { slug: string }) {
                 <p className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-ink-2">
                   <Lock className="size-3.5 shrink-0" aria-hidden />
                   Verificarea cu camera e inclusă în Pro.
-                  <Link href="/alege-plan" className="font-semibold text-ink underline decoration-hair underline-offset-4 hover:decoration-ink">
+                  <Link href="/upgrade" className="font-semibold text-ink underline decoration-hair underline-offset-4 hover:decoration-ink">
                     Vezi Pro
                   </Link>
                 </p>

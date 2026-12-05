@@ -4,48 +4,66 @@
 // stacked in the order a patient uses them: today's plan and the body first, the picked exercise with its start
 // button, then the knee and the therapist. Same sample data as today/today.tsx.
 import NumberFlow from "@number-flow/react";
-import { MessageCircle, Phone, Play } from "lucide-react";
+import { Lock, MessageCircle, Phone, Play } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { UPGRADE_PATH } from "@/lib/plan-access";
 import { THERAPIST } from "@/lib/data/sample";
 import { AppLink } from "../frame";
 import type { buildOverview } from "../model";
 import { useTurn } from "../today/body";
-import { ALL_MASKS, BEND, PAIN, PLAN, WEEK, painWord } from "../today/today";
+import { ALL_MASKS, BEND, PAIN, WEEK, painWord } from "../today/today";
+import { ZONE_MASKS, useZonePlan } from "../today/zone-plan";
 import { SH, T } from "../today/tokens";
 import { MBody } from "./m-body";
 import { GRID_BG, MCard, MHead, MTitle, PRIMARY, PRIMARY_STYLE, ROUND, ROUND_STYLE } from "./ui";
 
 type Model = ReturnType<typeof buildOverview>;
-const FIRST = 2;
+/** Shown blurred behind the lock when the exercise has no camera analysis of its own. */
+const SAMPLE_TARGETS = [
+  { label: "Postura", value: "în cadru, din față" },
+  { label: "Amplitudinea", value: "cât de mult te miști" },
+  { label: "Repetările", value: "numărate de cameră" },
+];
+const BODY_MASKS = [...new Set([...ALL_MASKS, ...ZONE_MASKS])];
 
 export function MOverview({ m }: { m: Model }) {
-  const [sel, setSel] = useState(FIRST);
-  const { frame, set, turnTo } = useTurn(PLAN[FIRST].frame);
-  const p = PLAN[sel];
+  // Same rules as the desktop (today/zone-plan.ts): Basic 4 exercises + "Afișează mai multe", camera locked.
+  const zp = useZonePlan();
+  const list = zp.items;
+  const [sel, setSel] = useState(0);
+  const [shownZone, setShownZone] = useState(zp.zone);
+  if (shownZone !== zp.zone) {
+    setShownZone(zp.zone);
+    setSel(0);
+  }
+  const { frame, set, turnTo } = useTurn(list[0].frame);
+  useEffect(() => turnTo(list[0].frame), [zp.zone]); // eslint-disable-line react-hooks/exhaustive-deps
+  const p = list[Math.min(sel, list.length - 1)];
+  const locked = !zp.pro;
   const pick = (i: number) => {
     setSel(i);
-    turnTo(PLAN[i].frame);
+    turnTo(list[i].frame);
   };
   const monday = WEEK[0].v - PAIN;
 
   return (
     <div data-ref="m-overview">
-      <MTitle first={`Azi ai ${PLAN.length} exerciții,`} second="cam 20 de minute." sub={<>date demonstrative · <span style={{ color: "#3d4246" }}>planul de la {THERAPIST.name}</span></>} />
+      <MTitle first={`Azi ai ${list.length} exerciții,`} second={`cam ${list.length * 5} de minute.`} sub={<>{zp.zoneName} · <span style={{ color: "#3d4246" }}>planul {zp.pro ? "Pro" : "Basic"}</span></>} />
 
       {/* The body with the picked exercise's muscles, on the Overview's posture grid. */}
       <div className="relative flex justify-center pb-3">
         <div aria-hidden className="pointer-events-none absolute inset-x-[-16px] inset-y-0" style={{ ...GRID_BG, maskImage: "radial-gradient(ellipse 60% 70% at 50% 45%, #000 0%, rgb(0 0 0 / 0.5) 50%, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse 60% 70% at 50% 45%, #000 0%, rgb(0 0 0 / 0.5) 50%, transparent 100%)" }} />
-        <MBody frame={frame} set={set} show={p.masks} all={ALL_MASKS} label={`Corpul tău: ${p.ex.name} lucrează ${p.works.toLowerCase()}`} height={320} />
+        <MBody frame={frame} set={set} show={p.masks} all={BODY_MASKS} label={`Corpul tău: ${p.name} lucrează ${p.works.toLowerCase()}`} height={320} />
       </div>
 
       {/* Today's plan */}
       <div role="radiogroup" aria-label="Exercițiul de azi" className="flex flex-col gap-3">
-        {PLAN.map((it, i) => {
+        {list.map((it, i) => {
           const on = i === sel;
           return (
             <button
-              key={it.slug}
+              key={it.key}
               type="button"
               role="radio"
               aria-checked={on}
@@ -59,10 +77,10 @@ export function MOverview({ m }: { m: Model }) {
               </span>
               <span className="min-w-0">
                 <span className="block text-[17px] leading-[22px] font-semibold" style={{ color: T.ink }}>
-                  {it.ex.name}
+                  {it.name}
                 </span>
                 <span className="mt-0.5 block text-[14px] leading-[19px]" style={{ color: T.mute }}>
-                  {it.ex.dose}
+                  {it.dose}
                 </span>
                 <span className="block text-[14px] leading-[19px]" style={{ color: "#3a3c40" }}>
                   {it.works}
@@ -71,10 +89,23 @@ export function MOverview({ m }: { m: Model }) {
             </button>
           );
         })}
+        {!zp.pro && (
+          <Link
+            href={UPGRADE_PATH}
+            data-ref="m-show-more"
+            className="flex h-[52px] items-center justify-center gap-2.5 rounded-full text-[16px] font-semibold"
+            style={{ background: T.card, boxShadow: `${SH.card}, inset 0 0 0 1.5px ${T.ink}`, color: T.ink }}
+          >
+            Afișează mai multe
+            <span className="rounded-full px-2.5 py-0.5 text-[13px] font-semibold" style={{ background: T.yellow }}>
+              +{zp.hidden} cu Pro
+            </span>
+          </Link>
+        )}
       </div>
 
       {/* The picked exercise */}
-      <MCard label={p.ex.name} className="mt-6 p-5">
+      <MCard label={p.name} className="mt-6 p-5">
         <p className="text-[13px]" style={{ color: T.mute }}>
           Ce lucrează, colorat pe corp
         </p>
@@ -83,7 +114,7 @@ export function MOverview({ m }: { m: Model }) {
         </h2>
         <MHead className="mt-5">Cum se face</MHead>
         <ol className="mt-3 flex flex-col gap-2.5">
-          {p.ex.steps.map((s, i) => (
+          {p.steps.map((s, i) => (
             <li key={i} className="flex gap-3 text-[15px] leading-[21px]" style={{ color: T.ink }}>
               <span className="grid size-[26px] shrink-0 place-items-center rounded-full text-[13px] font-semibold tnum" style={{ background: T.well, boxShadow: SH.well }}>
                 {i + 1}
@@ -92,26 +123,56 @@ export function MOverview({ m }: { m: Model }) {
             </li>
           ))}
         </ol>
-        <MHead className="mt-5">Ce urmărește camera</MHead>
-        <dl className="mt-2">
-          {p.ex.targets.map((t, i) => (
-            <div key={t.label} className="flex min-h-[40px] items-center gap-3 text-[15px]" style={{ borderTop: i ? `1px solid ${T.hair}` : undefined }}>
-              <dt className="w-[45%] shrink-0" style={{ color: T.ink }}>
-                {t.label}
-              </dt>
-              <dd className="font-semibold" style={{ color: T.ink }}>
-                {t.value}
-              </dd>
+        {/* Motion tracking: open on Pro, blurred behind a lock on Basic. */}
+        <div data-ref="m-camera" className="relative mt-5">
+          <div aria-hidden={locked || undefined} inert={locked} style={locked ? { filter: "blur(6px)", opacity: 0.75 } : undefined}>
+            <MHead>Ce urmărește camera</MHead>
+            {p.targets || locked ? (
+              <dl className="mt-2">
+                {(p.targets ?? SAMPLE_TARGETS).map((t, i) => (
+                  <div key={t.label} className="flex min-h-[40px] items-center gap-3 text-[15px]" style={{ borderTop: i ? `1px solid ${T.hair}` : undefined }}>
+                    <dt className="w-[45%] shrink-0" style={{ color: T.ink }}>
+                      {t.label}
+                    </dt>
+                    <dd className="font-semibold" style={{ color: T.ink }}>
+                      {t.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="mt-2 text-[15px] leading-[21px]" style={{ color: "#3a3c40" }}>
+                Pentru acest exercițiu camera nu are încă o analiză proprie: fă-l după pașii de mai sus.
+              </p>
+            )}
+            {p.slug ? (
+              <Link href={`/exercitiu/${p.slug}/camera`} data-ref="m-start" className={`${PRIMARY} mt-5`} style={PRIMARY_STYLE}>
+                <Play className="size-[18px]" fill={T.ink} strokeWidth={0} aria-hidden />
+                <span className="truncate">Începe: {p.name}</span>
+              </Link>
+            ) : (
+              <span className="mt-5 flex h-[52px] items-center justify-center rounded-full text-[16px] font-semibold" style={{ background: T.well, boxShadow: SH.well, color: T.mute }}>
+                Fără cameră, deocamdată
+              </span>
+            )}
+            <p className="mt-2.5 text-center text-[13px]" style={{ color: "#3a3c40" }}>
+              {p.dose}.{p.slug ? " Camera îți urmărește mișcarea." : ""}
+            </p>
+          </div>
+          {locked && (
+            <div data-ref="m-camera-lock" className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+              <span className="grid size-[44px] place-items-center rounded-full" style={{ background: T.dark, boxShadow: SH.dark }}>
+                <Lock className="size-[20px] text-white" strokeWidth={2} aria-hidden />
+              </span>
+              <p className="mt-2.5 text-[17px] font-semibold" style={{ color: T.ink }}>
+                Motion tracking e inclus în Pro
+              </p>
+              <Link href={UPGRADE_PATH} data-ref="m-unlock" className="mt-3 flex h-[48px] items-center justify-center rounded-full px-6 text-[16px] font-semibold" style={{ background: T.yellow, boxShadow: SH.cta, color: T.ink }}>
+                Fă upgrade pentru a debloca
+              </Link>
             </div>
-          ))}
-        </dl>
-        <Link href={`/exercitiu/${p.ex.slug}/camera`} data-ref="m-start" className={`${PRIMARY} mt-5`} style={PRIMARY_STYLE}>
-          <Play className="size-[18px]" fill={T.ink} strokeWidth={0} aria-hidden />
-          Începe: {p.ex.name}
-        </Link>
-        <p className="mt-2.5 text-center text-[13px]" style={{ color: "#3a3c40" }}>
-          {p.ex.dose}. Camera îți urmărește mișcarea.
-        </p>
+          )}
+        </div>
       </MCard>
 
       {/* The knee */}
