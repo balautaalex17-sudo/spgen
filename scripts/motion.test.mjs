@@ -9,11 +9,10 @@ const blank = () => Array.from({ length: 33 }, () => ({ x: 0, y: 0, z: 0, visibi
 // A person facing the camera, standing on one leg, knee bent by `flex` degrees.
 // World: metres around the hips, x right in the image, y down. The person's
 // left side appears on the image right (x > 0).
-function squatPose({ flex, stance = "left", kneeIn = 0, pelvisDrop = 0, lean = 0, freeLift = null, legVis = 1 }) {
+function squatPose({ flex, stance = "left", kneeIn = 0, pelvisDrop = 0, lean = 0, freeLift = null, legVis = 1, L = 0.45, freeSwing = 0 }) {
   const w = blank();
   const s = stance === "left" ? 1 : -1; // image side of the standing leg
   const a = (flex / 2) * (Math.PI / 180);
-  const L = 0.45;
   const sHip = stance === "left" ? P.lHip : P.rHip;
   const fHip = stance === "left" ? P.rHip : P.lHip;
   w[sHip] = { x: 0.1 * s, y: 0, z: 0 };
@@ -26,7 +25,8 @@ function squatPose({ flex, stance = "left", kneeIn = 0, pelvisDrop = 0, lean = 0
   w[leg[0]] = { x: 0.1 * s - shift * s, y: L * Math.cos(a), z: -L * Math.sin(a) };
   w[leg[1]] = { x: 0.1 * s, y: 2 * L * Math.cos(a), z: 0 };
   // Lifted leg: foot clearly off the floor.
-  w[free[0]] = { x: -0.1 * s, y: 0.35, z: -0.25 };
+  // freeSwing moves the lifted knee sideways and forward (it must not be scored).
+  w[free[0]] = { x: -0.1 * s - freeSwing * s, y: 0.35, z: -0.25 - freeSwing };
   // freeLift: height of the lifted ankle above the standing ankle, as a share of leg length.
   const standY = 2 * L * Math.cos(a);
   w[free[1]] = { x: -0.1 * s, y: freeLift === null ? 0.45 : standY - freeLift * 2 * L, z: 0.1 };
@@ -95,31 +95,55 @@ test("shallow squat is reported but not counted", () => {
 
 test("jitter around the thresholds counts once", () => {
   const an = new HalfSquatAnalyzer(1);
-  const jitterBottom = [54, 57, 53, 58, 54, 57, 56, 53];
-  const jitterTop = [14, 18, 13, 19, 12, 17];
-  const ev = runSquat(an, [...ramp(5, 52, 10), ...jitterBottom, ...ramp(56, 16, 10), ...jitterTop, 5, 5]);
+  const jitterBottom = [64, 61, 65, 60, 66, 62];
+  const jitterTop = [21, 26, 20, 28, 19, 25];
+  const ev = runSquat(an, [...ramp(5, 62, 10), ...jitterBottom, ...ramp(63, 22, 10), ...jitterTop, 5, 5]);
   const reps = ev.filter((e) => e.result.kind === "rep");
   assert.equal(reps.length, 1);
 });
 
-test("knee falling inward makes the rep not clean", () => {
+test("standing knee moving 9 cm sideways makes the rep not clean", () => {
   const an = new HalfSquatAnalyzer(1);
   const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: 0.09 });
   assert.equal(ev.length, 1);
   assert.equal(ev[0].result.clean, false);
-  assert.ok(ev[0].result.faults.includes("knee-in"));
-  assert.ok(an.stats.left.worstKneeIn > 10);
+  assert.ok(ev[0].result.faults.includes("knee-drift"));
+  assert.ok(an.stats.left.worstDrift > 5);
 });
 
-test("knee pushed outward is not flagged", () => {
+test("knee moving 9 cm the other way is flagged too", () => {
   const an = new HalfSquatAnalyzer(1);
   const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: -0.09 });
+  assert.ok(ev[0].result.faults.includes("knee-drift"));
+});
+
+test("knee moving 3 cm sideways stays clean", () => {
+  const an = new HalfSquatAnalyzer(1);
+  const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: 0.03 });
+  assert.equal(ev[0].result.clean, true);
+  assert.ok(an.stats.left.worstDrift < 5);
+});
+
+test("the lifted leg is not scored", () => {
+  const an = new HalfSquatAnalyzer(1);
+  const ev = runFrames(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)].map((flex, i) => ({ flex, freeSwing: 0.15 * Math.sin(i / 3) }))).events;
+  assert.equal(ev.length, 1);
   assert.equal(ev[0].result.clean, true);
 });
 
-test("pelvis drop and trunk lean are flagged", () => {
+test("depth scales with leg length: the same bend is the same share, more cm on a longer leg", () => {
+  const short = new HalfSquatAnalyzer(1);
+  const long = new HalfSquatAnalyzer(1);
+  const a = runFrames(short, [{ flex: 5 }, { flex: 65 }], { L: 0.4 }).frames.at(-1);
+  const b = runFrames(long, [{ flex: 5 }, { flex: 65 }], { L: 0.5 }).frames.at(-1);
+  assert.ok(Math.abs(a.travelShare - b.travelShare) < 1e-6);
+  assert.ok(Math.abs(a.legLength - 80) < 0.01 && Math.abs(b.legLength - 100) < 0.01);
+  assert.ok(b.travel > a.travel + 2, `${a.travel} vs ${b.travel}`);
+});
+
+test("hip tilt over 15° and trunk lean are flagged", () => {
   const an = new HalfSquatAnalyzer(1);
-  const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { pelvisDrop: 0.04, lean: 0.2 });
+  const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { pelvisDrop: 0.07, lean: 0.2 });
   assert.ok(ev[0].result.faults.includes("pelvis-drop"));
   assert.ok(ev[0].result.faults.includes("trunk-lean"));
 });

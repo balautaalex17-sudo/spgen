@@ -74,9 +74,11 @@ declare global {
 
 const EXERCISES: Record<Exercise, { name: string; area: string; camera: string }> = {
   squat: {
-    name: "Single-leg half squat",
+    name: "Pistol squat",
     area: "Knee · return to sport after ACL surgery",
-    camera: "Camera in front, whole body in view. Lift one foot and bend the standing knee to about 60°.",
+    camera: `Camera in front, whole body in view. Lift one foot and lower your hips at least ${Math.round(
+      SQUAT_LIMITS.travel * 100,
+    )}% of your leg length, keeping the standing knee over the foot.`,
   },
   taps: {
     name: "Plank shoulder taps",
@@ -87,6 +89,7 @@ const EXERCISES: Record<Exercise, { name: string; area: string; camera: string }
 
 const cap = (s: Side) => (s === "left" ? "Left" : "Right");
 const deg = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v)}°`);
+const cm = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v)} cm`);
 
 export default function DemoClient() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -245,7 +248,7 @@ export default function DemoClient() {
             const { side, result } = out.event;
             eventRef.current =
               result.kind === "shallow"
-                ? `${cap(side)} leg: not deep enough, bend to about 60°`
+                ? `${cap(side)} leg: not deep enough, lower the hips further`
                 : `${cap(side)} leg rep ${an.stats[side].reps}: ${
                     result.clean ? "clean" : result.faults.map((f) => SHORT[f]).join(", ")
                   }`;
@@ -385,7 +388,7 @@ export default function DemoClient() {
     ? FAULT_TEXT[faults[0]]
     : exercise === "squat"
       ? snap?.squat?.stance
-        ? "Good. Bend the standing knee to about 60°, then stand tall."
+        ? "Good. Lower your hips on the standing leg, then stand tall."
         : "Lift one foot off the floor to start."
       : snap?.taps?.inPlank
         ? "Good. Tap the opposite shoulder, one hand at a time."
@@ -410,7 +413,7 @@ export default function DemoClient() {
 
       <main className="grid flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="flex min-w-0 flex-col gap-3">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-start">
             <div
               className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#232326] bg-black"
               onClick={togglePause}
@@ -572,15 +575,25 @@ function SquatPanel({ snap }: { snap: Snapshot | null }) {
       <Readings
         rows={[
           { label: "Standing leg", value: f?.inView === false ? "Not in view" : f?.stance ? cap(f.stance) : "Both feet down" },
-          { label: "Knee bend", value: deg(f?.kneeFlexion), limit: `rep at ${SQUAT_LIMITS.targetFlexion}°` },
           {
-            label: "Knee inward",
-            value: deg(f?.kneeIn != null ? Math.max(0, f.kneeIn) : null),
-            limit: `limit ${SQUAT_LIMITS.kneeIn}°`,
-            bad: f?.faults.includes("knee-in"),
+            label: "Hip travel",
+            value:
+              f?.travel != null && f.travelShare != null
+                ? `${cm(f.travel)} · ${Math.round(f.travelShare * 100)}%`
+                : "–",
+            limit:
+              f?.legLength != null
+                ? `rep at ${cm(SQUAT_LIMITS.travel * f.legLength)} (${Math.round(SQUAT_LIMITS.travel * 100)}% of ${cm(f.legLength)} leg)`
+                : `rep at ${Math.round(SQUAT_LIMITS.travel * 100)}% of leg`,
           },
           {
-            label: "Hip drop",
+            label: "Knee left/right",
+            value: f?.kneeDrift != null ? cm(Math.abs(f.kneeDrift)) : "–",
+            limit: `limit ${SQUAT_LIMITS.kneeDrift * 100} cm`,
+            bad: f?.faults.includes("knee-drift"),
+          },
+          {
+            label: "Hip tilt",
             value: deg(f?.pelvisDrop != null ? Math.max(0, f.pelvisDrop) : null),
             limit: `limit ${SQUAT_LIMITS.pelvisDrop}°`,
             bad: f?.faults.includes("pelvis-drop"),
@@ -610,14 +623,14 @@ function SquatPanel({ snap }: { snap: Snapshot | null }) {
               <td className="text-right">{R ? `${R.clean} / ${R.reps}` : "0 / 0"}</td>
             </tr>
             <tr className="border-t border-[#1f1f22]">
-              <td className="py-1.5">Deepest bend</td>
-              <td className="text-right">{L?.reps ? `${Math.round(L.deepest)}°` : "–"}</td>
-              <td className="text-right">{R?.reps ? `${Math.round(R.deepest)}°` : "–"}</td>
+              <td className="py-1.5">Deepest hip travel</td>
+              <td className="text-right">{L?.reps ? cm(L.deepest) : "–"}</td>
+              <td className="text-right">{R?.reps ? cm(R.deepest) : "–"}</td>
             </tr>
             <tr className="border-t border-[#1f1f22]">
-              <td className="py-1.5">Worst knee inward</td>
-              <td className="text-right">{L?.reps ? `${Math.round(Math.max(0, L.worstKneeIn))}°` : "–"}</td>
-              <td className="text-right">{R?.reps ? `${Math.round(Math.max(0, R.worstKneeIn))}°` : "–"}</td>
+              <td className="py-1.5">Worst knee left/right</td>
+              <td className="text-right">{L?.reps ? cm(L.worstDrift) : "–"}</td>
+              <td className="text-right">{R?.reps ? cm(R.worstDrift) : "–"}</td>
             </tr>
           </tbody>
         </table>

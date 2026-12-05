@@ -17,7 +17,7 @@ import {
 } from "./motion.ts"; // explicit extension so Node can run it in tests
 
 export type Exercise = "squat" | "taps";
-export type Metric = "kneeFlexion" | "kneeIn" | "pelvisDrop" | "trunkLean" | "hipTilt" | "bodyLine";
+export type Metric = "kneeFlexion" | "travel" | "kneeDrift" | "pelvisDrop" | "trunkLean" | "hipTilt" | "bodyLine";
 
 export type RecFrame = {
   /** Seconds from the first frame of the rep. */
@@ -140,7 +140,13 @@ export class RepRecorder {
       t,
       world: facing,
       faults: f.faults,
-      values: { kneeFlexion: f.kneeFlexion, kneeIn: f.kneeIn, pelvisDrop: f.pelvisDrop, trunkLean: f.trunkLean },
+      values: {
+        kneeFlexion: f.kneeFlexion,
+        travel: f.travel,
+        kneeDrift: f.kneeDrift,
+        pelvisDrop: f.pelvisDrop,
+        trunkLean: f.trunkLean,
+      },
       ...(this.facing.away ? { turned: true } : {}),
     });
     let done: RecordedRep | null = null;
@@ -483,6 +489,7 @@ export class StanceFix {
 
 /** Short fault names for rep lists. */
 export const FAULT_SHORT: Record<Fault, string> = {
+  "knee-drift": "knee moved sideways",
   "knee-in": "knee fell inward",
   "pelvis-drop": "hip dropped",
   "trunk-lean": "trunk leaned",

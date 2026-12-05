@@ -207,6 +207,7 @@ export class RepCounter {
 // Faults and the text the app shows for them.
 
 export type Fault =
+  | "knee-drift"
   | "knee-in"
   | "pelvis-drop"
   | "trunk-lean"
@@ -216,6 +217,7 @@ export type Fault =
   | "hips-high";
 
 export const FAULT_TEXT: Record<Fault, string> = {
+  "knee-drift": "Knee is moving sideways. Keep it over the foot.",
   "knee-in": "Knee is falling inward. Push it out over the toes.",
   "pelvis-drop": "Hip is dropping on the lifted side. Keep the hips level.",
   "trunk-lean": "Trunk is leaning. Stay tall.",
@@ -228,14 +230,17 @@ export const FAULT_TEXT: Record<Fault, string> = {
 // Starting values from common rehab practice, not validated. A therapist
 // should set them per patient; they live here so the UI can show them.
 export const SQUAT_LIMITS = {
-  /** Knee bend needed for a rep (degrees of flexion). */
-  targetFlexion: 55,
-  /** Bend past this is outside a half squat. */
-  maxFlexion: 90,
-  /** Knee deviation inward (frontal plane projection angle). */
-  kneeIn: 10,
-  /** Hip on the lifted side lower than the standing side. */
-  pelvisDrop: 6,
+  /**
+   * Depth for a rep: the hip must come this far towards the standing ankle, as
+   * a share of that leg's length (thigh + shin, measured on the person's own
+   * skeleton), so taller people travel more centimetres. 0.14 of an 85 cm leg
+   * is about 12 cm, a knee bend near 60 degrees.
+   */
+  travel: 0.14,
+  /** Standing knee may move left or right of where it was when standing by at most this (metres). */
+  kneeDrift: 0.05,
+  /** Hip tilt: the lifted side's hip lower than the standing side's (degrees). */
+  pelvisDrop: 15,
   /** Trunk away from vertical. */
   trunkLean: 15,
   /** Lifted ankle must be this much higher, as a share of leg length. */
@@ -272,8 +277,8 @@ export const TAP_LIMITS = {
 export type SideStats = {
   reps: number;
   clean: number;
-  deepest: number; // most knee flexion reached in a counted rep
-  worstKneeIn: number; // largest inward knee angle seen during reps
+  deepest: number; // most hip travel (cm) reached in a counted rep
+  worstDrift: number; // largest sideways knee movement (cm) seen during reps
 };
 
 export type SquatFrame = {
@@ -281,7 +286,13 @@ export type SquatFrame = {
   inView: boolean;
   stance: Side | null;
   kneeFlexion: number | null;
-  kneeIn: number | null;
+  /** Standing leg length, thigh + shin (cm). */
+  legLength: number | null;
+  /** How far the hip has come towards the standing ankle (cm), and as a share of leg length. */
+  travel: number | null;
+  travelShare: number | null;
+  /** Standing knee left (-) or right (+) of where it was when standing (cm), measured against its ankle. */
+  kneeDrift: number | null;
   pelvisDrop: number | null;
   trunkLean: number | null;
   faults: Fault[];
@@ -290,7 +301,7 @@ export type SquatFrame = {
 export type SquatEvent = { side: Side; result: RepResult };
 
 function emptyStats(): SideStats {
-  return { reps: 0, clean: 0, deepest: 0, worstKneeIn: 0 };
+  return { reps: 0, clean: 0, deepest: 0, worstDrift: 0 };
 }
 
 const LEG: Record<Side, { hip: number; knee: number; ankle: number }> = {
@@ -298,22 +309,51 @@ const LEG: Record<Side, { hip: number; knee: number; ankle: number }> = {
   right: { hip: P.rHip, knee: P.rKnee, ankle: P.rAnkle },
 };
 
-const NO_SQUAT = { stance: null, kneeFlexion: null, kneeIn: null, pelvisDrop: null, trunkLean: null, faults: [] };
+const NO_SQUAT = {
+  stance: null,
+  kneeFlexion: null,
+  legLength: null,
+  travel: null,
+  travelShare: null,
+  kneeDrift: null,
+  pelvisDrop: null,
+  trunkLean: null,
+  faults: [],
+};
 
+/** Knee position left/right of its ankle (metres), along the hip line flattened to the floor. */
+function kneeSideways(world: Pt[], leg: { knee: number; ankle: number }): number {
+  const l = world[P.lHip], r = world[P.rHip];
+  const ax = l.x - r.x, az = l.z - r.z;
+  const n = Math.hypot(ax, az) || 1e-6;
+  const k = world[leg.knee], a = world[leg.ankle];
+  return ((k.x - a.x) * ax + (k.z - a.z) * az) / n;
+}
+
+/**
+ * Single-leg (pistol) squat. Only the standing leg is scored: the hip must
+ * travel a share of the leg's length towards the ankle, and the knee may move
+ * only a little left or right. The lifted leg only tells which leg stands; it
+ * is never measured. Knee angle is kept for the 3D views, not for scoring.
+ */
 export class HalfSquatAnalyzer {
   aspect: number;
   stance: Side | null = null;
   counters: Record<Side, RepCounter>;
   stats: Record<Side, SideStats> = { left: emptyStats(), right: emptyStats() };
-  repKneeIn = 0;
+  /** Knee sideways position while standing tall (metres), the reference for drift. */
+  kneeBase: number | null = null;
+  repDrift = 0;
+  repTravel = 0;
   downSince: number | null = null;
   clock = 0;
 
   constructor(aspect = 16 / 9) {
     this.aspect = aspect;
-    const top = 180 - 15; // nearly straight again
-    const start = 180 - 25; // a real bend has begun
-    const target = 180 - SQUAT_LIMITS.targetFlexion;
+    // The counter watches how much of the leg is left between hip and ankle (% of its length).
+    const top = 98; // standing tall again
+    const start = 96; // a real descent has begun
+    const target = 100 * (1 - SQUAT_LIMITS.travel);
     this.counters = {
       left: new RepCounter(target, top, start),
       right: new RepCounter(target, top, start),
@@ -336,7 +376,9 @@ export class HalfSquatAnalyzer {
   setStance(side: Side | null) {
     if (this.stance && side !== this.stance) this.counters[this.stance].cancel();
     this.stance = side;
-    this.repKneeIn = 0;
+    this.kneeBase = null;
+    this.repDrift = 0;
+    this.repTravel = 0;
     this.downSince = null;
   }
 
@@ -375,18 +417,26 @@ export class HalfSquatAnalyzer {
     const free: Side = stance === "left" ? "right" : "left";
     const leg = LEG[stance];
 
-    // Knee bend from the 3D world skeleton, so it holds when the knee points at the camera.
+    // Knee bend from the 3D world skeleton (for the 3D views; not scored).
     const kneeAngle = angle3(world[leg.hip], world[leg.knee], world[leg.ankle]);
     const kneeFlexion = 180 - kneeAngle;
 
-    // Knee inward: frontal plane projection angle in the image, signed + towards the midline.
-    const hip = sq[leg.hip], knee = sq[leg.knee], ankle = sq[leg.ankle];
-    const fppa = 180 - angle2(hip, knee, ankle);
-    const along = (knee.y - hip.y) / (ankle.y - hip.y || 1e-6);
-    const lineX = hip.x + along * (ankle.x - hip.x);
-    const midX = (sq[P.lHip].x + sq[P.rHip].x) / 2;
-    const inward = (knee.x - lineX) * Math.sign(midX - hip.x) > 0;
-    const kneeIn = inward ? fppa : -fppa;
+    // Depth: how far the hip has come towards the standing ankle, against this leg's own length.
+    const legLen = dist3(world[leg.hip], world[leg.knee]) + dist3(world[leg.knee], world[leg.ankle]);
+    const reach = dist3(world[leg.hip], world[leg.ankle]);
+    const left = (100 * reach) / (legLen || 1e-6); // % of the leg still between hip and ankle
+    const travelShare = Math.max(0, 1 - reach / (legLen || 1e-6));
+    const travel = travelShare * legLen * 100;
+
+    // Knee left/right against its ankle, compared with where it sat while standing tall.
+    const counter = this.counters[stance];
+    const side = kneeSideways(world, leg);
+    if (!counter.inRep && left >= counter.start) {
+      this.kneeBase = this.kneeBase === null ? side : this.kneeBase + (side - this.kneeBase) * 0.2;
+    } else if (this.kneeBase === null) {
+      this.kneeBase = side;
+    }
+    const kneeDrift = (side - this.kneeBase) * 100;
 
     // Pelvis drop: the lifted side's hip lower than the standing side's (y grows downwards).
     const sHip = sq[LEG[stance].hip], fHip = sq[LEG[free].hip];
@@ -398,15 +448,16 @@ export class HalfSquatAnalyzer {
     const trunkLean = Math.atan2(Math.abs(ms.x - mh.x), mh.y - ms.y) * DEG;
 
     const faults: Fault[] = [];
-    const moving = kneeFlexion > 20;
-    if (moving && kneeIn > SQUAT_LIMITS.kneeIn) faults.push("knee-in");
+    const moving = left < counter.start;
+    if (moving && Math.abs(kneeDrift) > SQUAT_LIMITS.kneeDrift * 100) faults.push("knee-drift");
     if (moving && pelvisDrop > SQUAT_LIMITS.pelvisDrop) faults.push("pelvis-drop");
     if (moving && trunkLean > SQUAT_LIMITS.trunkLean) faults.push("trunk-lean");
-    if (kneeFlexion > SQUAT_LIMITS.maxFlexion) faults.push("too-deep");
 
-    const counter = this.counters[stance];
-    if (counter.inRep || kneeAngle < counter.start) this.repKneeIn = Math.max(this.repKneeIn, kneeIn);
-    const result = counter.update(kneeAngle, faults);
+    if (counter.inRep || moving) {
+      this.repDrift = Math.max(this.repDrift, Math.abs(kneeDrift));
+      this.repTravel = Math.max(this.repTravel, travel);
+    }
+    const result = counter.update(left, faults);
 
     let event: SquatEvent | null = null;
     if (result) {
@@ -415,18 +466,35 @@ export class HalfSquatAnalyzer {
         const s = this.stats[stance];
         s.reps = counter.reps;
         s.clean = counter.clean;
-        s.deepest = Math.max(s.deepest, 180 - result.peak);
-        s.worstKneeIn = Math.max(s.worstKneeIn, this.repKneeIn);
+        s.deepest = Math.max(s.deepest, this.repTravel);
+        s.worstDrift = Math.max(s.worstDrift, this.repDrift);
       }
-      this.repKneeIn = 0;
+      this.repDrift = 0;
+      this.repTravel = 0;
     }
 
-    return { frame: { inView: true, stance, kneeFlexion, kneeIn, pelvisDrop, trunkLean, faults }, event };
+    return {
+      frame: {
+        inView: true,
+        stance,
+        kneeFlexion,
+        legLength: legLen * 100,
+        travel,
+        travelShare,
+        kneeDrift,
+        pelvisDrop,
+        trunkLean,
+        faults,
+      },
+      event,
+    };
   }
 
   reset() {
     this.stance = null;
-    this.repKneeIn = 0;
+    this.kneeBase = null;
+    this.repDrift = 0;
+    this.repTravel = 0;
     this.downSince = null;
     for (const side of ["left", "right"] as const) {
       const c = this.counters[side];

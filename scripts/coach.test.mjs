@@ -15,15 +15,15 @@ test("coach squat: one clean rep on the right leg, no fault on any frame", () =>
   const events = [];
   const faults = new Set();
   let deepest = 0;
-  let worst = { kneeIn: -Infinity, pelvisDrop: -Infinity, trunkLean: 0 };
+  let worst = { drift: 0, pelvisDrop: -Infinity, trunkLean: 0 };
   clip.frames.forEach((f, i) => {
     const { frame, event } = a.update(pts(f.image), pts(f.world), i / data.fps);
     assert.equal(frame.inView, true);
     assert.equal(frame.stance, clip.stance, `stance lost at frame ${i}`);
     for (const x of frame.faults) faults.add(x);
-    deepest = Math.max(deepest, frame.kneeFlexion);
+    deepest = Math.max(deepest, frame.travelShare);
     worst = {
-      kneeIn: Math.max(worst.kneeIn, frame.kneeIn),
+      drift: Math.max(worst.drift, Math.abs(frame.kneeDrift)),
       pelvisDrop: Math.max(worst.pelvisDrop, frame.pelvisDrop),
       trunkLean: Math.max(worst.trunkLean, frame.trunkLean),
     };
@@ -34,8 +34,8 @@ test("coach squat: one clean rep on the right leg, no fault on any frame", () =>
   assert.equal(events[0].side, "right");
   assert.equal(events[0].result.kind, "rep");
   assert.equal(events[0].result.clean, true);
-  assert.ok(deepest >= SQUAT_LIMITS.targetFlexion && deepest <= SQUAT_LIMITS.maxFlexion, `deepest ${deepest}`);
-  assert.ok(worst.kneeIn < SQUAT_LIMITS.kneeIn, `knee in ${worst.kneeIn}`);
+  assert.ok(deepest >= SQUAT_LIMITS.travel, `deepest ${deepest}`);
+  assert.ok(worst.drift < SQUAT_LIMITS.kneeDrift * 100, `knee drift ${worst.drift} cm`);
   assert.ok(worst.pelvisDrop < SQUAT_LIMITS.pelvisDrop, `pelvis drop ${worst.pelvisDrop}`);
   assert.ok(worst.trunkLean < SQUAT_LIMITS.trunkLean, `trunk lean ${worst.trunkLean}`);
 });

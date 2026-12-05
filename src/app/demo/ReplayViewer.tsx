@@ -65,12 +65,25 @@ function RepOption({ rep, active, onPick }: { rep: RecordedRep; active: boolean;
   );
 }
 
-type Row = { label: string; metric: Metric; limit: string; faults: Fault[]; abs?: boolean };
+type Row = { label: string; metric: Metric; limit: string; faults: Fault[]; abs?: boolean; unit?: "cm" };
 const ROWS: Record<Exercise, Row[]> = {
   squat: [
-    { label: "Knee bend", metric: "kneeFlexion", limit: `rep at ${SQUAT_LIMITS.targetFlexion}°`, faults: ["too-deep"] },
-    { label: "Knee inward", metric: "kneeIn", limit: `limit ${SQUAT_LIMITS.kneeIn}°`, faults: ["knee-in"] },
-    { label: "Hip drop", metric: "pelvisDrop", limit: `limit ${SQUAT_LIMITS.pelvisDrop}°`, faults: ["pelvis-drop"] },
+    {
+      label: "Hip travel",
+      metric: "travel",
+      limit: `rep at ${Math.round(SQUAT_LIMITS.travel * 100)}% of leg`,
+      faults: [],
+      unit: "cm",
+    },
+    {
+      label: "Knee left/right",
+      metric: "kneeDrift",
+      limit: `limit ${SQUAT_LIMITS.kneeDrift * 100} cm`,
+      faults: ["knee-drift"],
+      abs: true,
+      unit: "cm",
+    },
+    { label: "Hip tilt", metric: "pelvisDrop", limit: `limit ${SQUAT_LIMITS.pelvisDrop}°`, faults: ["pelvis-drop"] },
     { label: "Trunk lean", metric: "trunkLean", limit: `limit ${SQUAT_LIMITS.trunkLean}°`, faults: ["trunk-lean"] },
   ],
   taps: [
@@ -84,11 +97,12 @@ const ROWS: Record<Exercise, Row[]> = {
   ],
 };
 
-/** Inward knee and hip drop read 0 when they go the other (harmless) way. */
-const fmt = (v: number | null | undefined, row: Row) =>
-  v == null
-    ? "–"
-    : deg(row.abs ? Math.abs(v) : row.metric === "kneeIn" || row.metric === "pelvisDrop" ? Math.max(0, v) : v);
+/** Hip drop reads 0 when it goes the other (harmless) way. */
+const fmt = (v: number | null | undefined, row: Row) => {
+  if (v == null) return "–";
+  const x = row.abs ? Math.abs(v) : row.metric === "pelvisDrop" ? Math.max(0, v) : v;
+  return row.unit === "cm" ? `${Math.round(x)} cm` : deg(x);
+};
 
 export default function ReplayViewer({ reps, exercise }: { reps: RecordedRep[]; exercise: Exercise }) {
   const hostRef = useRef<HTMLDivElement>(null);

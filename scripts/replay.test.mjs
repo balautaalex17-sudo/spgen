@@ -51,7 +51,9 @@ test("recorder: coach taps give a clean right tap then a clean left tap", () => 
 test("recorder: sample reps carry their faults", () => {
   const [sq] = recordClip(sample.clips.single_leg_half_squat.frames, "squat", sample.fps);
   assert.equal(sq.clean, false);
-  for (const f of ["knee-in", "pelvis-drop", "trunk-lean"]) assert.ok(sq.faults.includes(f), f);
+  // The sample's hip tilts about 9°, inside the 15° limit, so only these two show.
+  for (const f of ["knee-drift", "trunk-lean"]) assert.ok(sq.faults.includes(f), f);
+  assert.ok(!sq.faults.includes("pelvis-drop"));
   assert.ok(faultSpans(sq).length > 0);
   const taps = recordClip(sample.clips.plank_shoulder_taps.frames, "taps", sample.fps);
   assert.equal(taps.length, 2);
@@ -180,7 +182,7 @@ test("recorder names the leg in the labels of the frame where the analyzer picke
   const front = coach.clips.single_leg_half_squat.frames[0].world.map(([x, y, z]) => ({ x, y, z, visibility: 1 }));
   const misread = MIRROR.map((i) => ({ ...front[i], z: -front[i].z }));
   const analyzer = { stance: "left", counters: { left: { inRep: false }, right: { inRep: false } } };
-  const frame = { inView: true, stance: "left", kneeFlexion: 10, kneeIn: 0, pelvisDrop: 0, trunkLean: 0, faults: [] };
+  const frame = { inView: true, stance: "left", kneeFlexion: 10, travel: 0, kneeDrift: 0, pelvisDrop: 0, trunkLean: 0, faults: [] };
   let t = 0;
   let rep = null;
   const push = (world, inRep, event = null) => {

@@ -40,6 +40,7 @@ function faultJoints(f: Fault, side: Side): string[] {
   const s = side === "left" ? "L" : "R";
   const o = side === "left" ? "R" : "L";
   switch (f) {
+    case "knee-drift":
     case "knee-in":
     case "too-deep":
       return [`shin_${s}`];

@@ -39,7 +39,7 @@ export function highlightFor(faults: Fault[], stance: Side | null): Highlight {
   const hip = stance === "right" ? P.rHip : P.lHip;
   const ankle = stance === "right" ? P.rAnkle : P.lAnkle;
   for (const f of faults) {
-    if (f === "knee-in" || f === "too-deep") {
+    if (f === "knee-drift" || f === "knee-in" || f === "too-deep") {
       if (!stance) continue;
       h.points.add(knee);
       h.segments.add(key(hip, knee)).add(key(knee, ankle));
