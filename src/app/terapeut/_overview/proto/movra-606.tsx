@@ -1,107 +1,90 @@
 "use client";
 
-// 606 "Today's plan on the body": the big card lists today's exercises; pick one and the body turns to show
-// the muscles it works, in their real colour, with the rest of the body pale. The knee card stays on the
-// left with its line to the knee (it fades when the body turns its back).
+// 606 "The muscles around the knee": four 466 morphing cards, one per muscle group, each with its strength
+// against the healthy leg and its trend (412 Bklit line, compact). Pointing at a card turns the body to that muscle and colours
+// it; opening it grows the card into its history as a 412 Bklit projection line toward Irina's 90% goal and
+// the exercises that work it (information only: exercises run in the Plan tab). Sample data.
+import NumberFlow from "@number-flow/react";
 import { useState } from "react";
 import { exerciseBySlug } from "@/lib/data/catalog";
-import { Body, Connector, DAYS, KneeCard, Lead, PrimaryButton, bestFrame, trendVsMonday, useTurn } from "./movra-shared";
+import { Body, Connector, DAYS, KneeCard, Lead, bestFrame, trendVsMonday, useTurn } from "./movra-shared";
+import { ProjectionChart } from "./movra-charts";
+import { CheckInDialog } from "./movra-checkin";
+import { MorphCard } from "./movra-morph";
 import { IN, PanelBubble, TOP } from "./health-shared";
 import type { ProtoProps } from "./shared";
-import { C, box } from "../frame";
-import { ELEV, LAYER } from "../bubble";
+import { C } from "../frame";
 
-const PLAN = [
-  { slug: "genuflexiune-pe-un-picior", masks: ["quadriceps_r", "gluteal_r"], works: "Coapsa din față și fesierii" },
-  { slug: "echilibru-pe-un-picior", masks: ["calf_r", "gluteal_r"], works: "Gamba și fesierii" },
-  { slug: "pod-fesier", masks: ["gluteal_r", "hamstrings_r"], works: "Fesierii și coapsa din spate" },
-  { slug: "extensie-genunchi-cu-banda", masks: ["quadriceps_r"], works: "Coapsa din față" },
-].map((p) => ({ ...p, ex: exerciseBySlug(p.slug)!, frame: bestFrame(p.masks) }));
-const ALL_MASKS = [...new Set(PLAN.flatMap((p) => p.masks))];
+/** Strength of the operated leg as % of the healthy one, weeks 1-6 (sample, "measured by Irina"). */
+const MUSCLES = [
+  { mask: "quadriceps_r", name: "Coapsa din față", sub: "cvadricepsul, îndreaptă genunchiul", vals: [38, 42, 47, 52, 57, 62], ex: ["genuflexiune-pe-un-picior", "extensie-genunchi-cu-banda"] },
+  { mask: "hamstrings_r", name: "Coapsa din spate", sub: "ischiogambierii, frânează genunchiul", vals: [55, 60, 64, 69, 74, 78], ex: ["pod-fesier"] },
+  { mask: "gluteal_r", name: "Fesierii", sub: "țin genunchiul să nu cadă înăuntru", vals: [60, 65, 70, 75, 80, 84], ex: ["pod-fesier", "pasi-laterali-cu-banda"] },
+  { mask: "calf_r", name: "Gamba", sub: "te ține în echilibru", vals: [70, 73, 77, 81, 85, 88], ex: ["echilibru-pe-un-picior", "ridicari-pe-varfuri"] },
+].map((m) => ({ ...m, frame: bestFrame([m.mask]), exNames: m.ex.map((s) => exerciseBySlug(s)?.name ?? s) }));
+const MASKS = MUSCLES.map((m) => m.mask);
+const GOAL = 90;
+const CW = (1098 - 12) / 2;
+const CH = (576 - 12) / 2;
 
 export function Movra606(_props: ProtoProps) {
   const [sel, setSel] = useState(0);
-  const { frame, set, turnTo } = useTurn(PLAN[0].frame);
-  const p = PLAN[sel];
-  const pick = (i: number) => {
+  const [sent, setSent] = useState(false);
+  const { frame, set, turnTo } = useTurn(MUSCLES[0].frame);
+  const m = MUSCLES[sel];
+  const preview = (i: number) => {
+    if (i === sel) return;
     setSel(i);
-    turnTo(PLAN[i].frame);
+    turnTo(MUSCLES[i].frame);
   };
   return (
     <div className="pointer-events-none absolute inset-0" style={{ zIndex: 40 }}>
-      <Body frame={frame} set={set} pale reveal={ALL_MASKS.map((m) => ({ mask: m, strength: p.masks.includes(m) ? 1 : 0 }))} preload={ALL_MASKS} label={`Corpul tău: ${p.ex.name} lucrează ${p.works.toLowerCase()}`} />
-      <KneeCard pain={3} sub="După genuflexiuni · azi, 18:40" barsTitle="Ultimele 7 zile" bars={[...DAYS, { d: "Azi", v: 3 }]} trend={trendVsMonday(3)} />
+      <Body frame={frame} set={set} pale reveal={MASKS.map((k) => ({ mask: k, strength: k === m.mask ? 1 : 0 }))} preload={MASKS} label={`Corpul tău: ${m.name.toLowerCase()} colorată, ${m.vals[5]}% din forța piciorului sănătos`} />
+      <KneeCard pain={3} sub="După genuflexiuni · azi, 18:40" barsTitle="Ultimele 7 zile" bars={[...DAYS, { d: "Azi", v: 3 }]} trend={trendVsMonday(3)} footer={<CheckInDialog pain={3} sent={sent} onSend={() => setSent(true)} />} />
       <Connector fromX={332} frame={frame} />
 
       <div className="pointer-events-auto">
-        <PanelBubble label="Planul de azi" />
-        <Lead x={IN} y={TOP} lines={["Azi ai 4 exerciții,", "cam 20 de minute."]} note="date demonstrative · planul de la Irina Pavel" />
+        <PanelBubble label="Mușchii din jurul genunchiului" />
+        <Lead x={IN} y={TOP} lines={["Coapsa din față e cea mai slabă:", "62% din forța piciorului sănătos."]} note="date demonstrative · forța măsurată de Irina la ședințe, față de piciorul stâng" />
 
-        <div role="radiogroup" aria-label="Exercițiul de azi" className="absolute flex flex-col" style={{ left: IN, top: 268, width: 520, gap: 12 }}>
-          {PLAN.map((it, i) => {
-            const on = i === sel;
-            return (
-              <button
-                key={it.slug}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                data-ref={`plan-${i}`}
-                onClick={() => pick(i)}
-                className="flex items-center gap-4 rounded-[26px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#121818]"
-                style={{ height: 135, padding: "0 22px", background: LAYER.inner, boxShadow: on ? `inset 0 0 0 2px ${C.ink}, ${ELEV.inner}` : ELEV.inner }}
-              >
-                <span
-                  className="grid size-10 shrink-0 place-items-center rounded-full text-[15px] font-semibold tnum"
-                  style={{ background: on ? C.lime : LAYER.sunken, boxShadow: on ? `0 0 0 2px ${C.ink}` : ELEV.sunken }}
-                >
-                  {i + 1}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[17px] leading-[23px] font-semibold">{it.ex.name}</span>
-                  <span className="block text-[13px]" style={{ color: C.mute }}>
-                    {it.ex.dose}
-                  </span>
-                  <span className="mt-2 block text-[15px]" style={{ color: C.body }}>
-                    {it.works}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div data-ref="plan-detail" className="absolute flex flex-col" style={box(IN + 520 + 48, 268, 1098 - 520 - 48, 576)}>
-          <p className="text-[13px]" style={{ color: C.mute }}>
-            Ce lucrează, colorat pe corp
-          </p>
-          <h4 className="mt-1 text-[30px] leading-[33px] font-light">{p.works}</h4>
-          <h5 className="mt-8 text-[15px] font-semibold">Cum se face</h5>
-          <ol className="mt-3 flex flex-col gap-3">
-            {p.ex.steps.map((s, i) => (
-              <li key={i} className="flex gap-3 text-[15px] leading-[21px]" style={{ color: C.body }}>
-                <span className="w-4 shrink-0 font-semibold tnum" style={{ color: C.ink }}>
-                  {i + 1}
-                </span>
-                {s}
-              </li>
-            ))}
-          </ol>
-          <h5 className="mt-8 text-[15px] font-semibold">Ce urmărește camera</h5>
-          <dl className="mt-3 flex flex-col gap-3">
-            {p.ex.targets.map((t) => (
-              <div key={t.label} className="flex items-baseline gap-3 text-[15px] leading-[21px]">
-                <dt className="w-[120px] shrink-0" style={{ color: C.body }}>
-                  {t.label}
-                </dt>
-                <dd className="font-semibold">{t.value}</dd>
+        {MUSCLES.map((mu, i) => {
+          const now = mu.vals[mu.vals.length - 1];
+          return (
+            <MorphCard
+              key={mu.mask}
+              dataRef={`muscle-${i}`}
+              at={[IN + (i % 2) * (CW + 12), 268 + Math.floor(i / 2) * (CH + 12), CW, CH]}
+              title={mu.name}
+              sub={mu.sub}
+              active={i === sel}
+              onPreview={() => preview(i)}
+              detailWidth={680}
+              detail={
+                <>
+                  <ProjectionChart values={mu.vals} goal={GOAL} unit="%" width={616} height={260} label={`Forța, ${mu.vals.join(", ")} la sută în săptămânile 1-6; ținta e ${GOAL} în săptămâna 12`} />
+                  <p className="mt-5 text-[15px] leading-[22px]" style={{ color: C.body }}>
+                    Ținta Irinei: {GOAL}% din piciorul sănătos în săptămâna 12. O lucrezi în: {mu.exNames.join(", ")}.
+                  </p>
+                </>
+              }
+            >
+              <div className="flex items-end justify-between gap-4">
+                <div className="shrink-0">
+                  <p className="text-[30px] leading-[33px] font-semibold tnum">
+                    <NumberFlow value={now} suffix="%" />
+                  </p>
+                  <p className="mt-1 text-[13px]" style={{ color: C.mute }}>
+                    din forța piciorului sănătos
+                  </p>
+                  <p className="mt-3 text-[13px]" style={{ color: C.body }}>
+                    de la {mu.vals[0]}% în săptămâna 1
+                  </p>
+                </div>
+                <ProjectionChart compact values={mu.vals} goal={GOAL} unit="%" width={300} height={150} label={`${mu.name}: ${mu.vals.join(", ")} la sută în săptămânile 1-6, spre ${GOAL}`} />
               </div>
-            ))}
-          </dl>
-          <div className="mt-auto">
-            <PrimaryButton idle={`Începe: ${p.ex.name}`} done="Pornit" after="În demo nu pornește camera." note={`${p.ex.dose}. Camera îți urmărește mișcarea.`} />
-          </div>
-        </div>
+            </MorphCard>
+          );
+        })}
       </div>
     </div>
   );

@@ -89,6 +89,8 @@ export type MorphingDialogTriggerProps = {
   className?: string;
   style?: React.CSSProperties;
   triggerRef?: React.RefObject<HTMLButtonElement>;
+  /** Lobby: a real name for the trigger (the original always says "Open dialog <id>"). */
+  'aria-label'?: string;
 };
 
 function MorphingDialogTrigger({
@@ -96,6 +98,7 @@ function MorphingDialogTrigger({
   className,
   style,
   triggerRef,
+  'aria-label': ariaLabel,
 }: MorphingDialogTriggerProps) {
   const { setIsOpen, isOpen, uniqueId } = useMorphingDialog();
 
@@ -124,7 +127,7 @@ function MorphingDialogTrigger({
       aria-haspopup='dialog'
       aria-expanded={isOpen}
       aria-controls={`motion-ui-morphing-dialog-content-${uniqueId}`}
-      aria-label={`Open dialog ${uniqueId}`}
+      aria-label={ariaLabel ?? `Open dialog ${uniqueId}`}
     >
       {children}
     </motion.button>
@@ -396,7 +399,7 @@ function MorphingDialogClose({
     <motion.button
       onClick={handleClose}
       type='button'
-      aria-label='Close dialog'
+      aria-label='Închide'
       key={`dialog-close-${uniqueId}`}
       className={cn('absolute top-6 right-6', className)}
       initial='initial'

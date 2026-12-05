@@ -260,7 +260,7 @@ export function Connector({ fromX, frame }: { fromX: number; frame: number }) {
 export function KneeCard({ pain, sub, barsTitle, bars, now, trend, footer }: { pain: number; sub: string; barsTitle: string; bars: { d: string; v: number }[]; now?: number; trend: string; footer?: ReactNode }) {
   const inner = 300 - 44;
   return (
-    <Bubble data-ref="knee-card" at={[32, 308, 300, 496]} aria-label="Genunchiul drept">
+    <Bubble data-ref="knee-card" at={[32, 308, 300, 496]} aria-label="Genunchiul drept" className="pointer-events-auto">
       <div className="flex h-full flex-col" style={{ padding: 22 }}>
         <h4 className="flex items-center gap-2 text-[17px] leading-[23px] font-semibold">
           <span className="size-2.5 rounded-full" style={{ background: C.ink }} aria-hidden />

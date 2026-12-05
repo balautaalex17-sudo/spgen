@@ -1,5 +1,7 @@
 "use client";
 
+import type { YDomainOverride } from "./y-domain-utils";
+
 import type { Transition } from "motion/react";
 import { domAnimation, LazyMotion } from "motion/react";
 import {
@@ -68,6 +70,8 @@ export interface LineChartProps {
    */
   yScaleDomainMax?: number;
   /** Inline container styles (e.g. fixed height for brush strip). */
+  /** Lobby: per-axis y range, passed through to the shell (the original LineChart did not forward it). */
+  yDomainOverrides?: Record<string, YDomainOverride>;
   style?: CSSProperties;
   /** Fires when the internal chart phase changes (e.g. OG capture readiness). */
   onPhaseChange?: (phase: ChartPhase) => void;
@@ -168,6 +172,7 @@ export function LineChart({
   xDomainSlotCount,
   tweenYDomainOnXDomainChange = false,
   yScaleDomainMax,
+  yDomainOverrides,
   style,
   onPhaseChange,
   children,
@@ -230,6 +235,7 @@ export function LineChart({
                 yDomainTween={yDomainTween}
                 yDomainTweenDuration={yDomainTweenDuration}
                 yScaleDomainMax={yScaleDomainMax}
+                yDomainOverrides={yDomainOverrides}
               >
                 {children}
               </TimeSeriesChartInner>

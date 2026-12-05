@@ -66,6 +66,8 @@ export interface XAxisProps {
   tickMode?: "domain" | "data";
   /** Optional labels aligned with data rows for the displayed ticks. */
   labels?: string[];
+  /** Lobby: labels for the projection tail past the data (default en-US short dates). */
+  formatTailDate?: (date: Date) => string;
 }
 
 interface AxisTick {
@@ -535,7 +537,9 @@ function appendProjectionTailTicks(
     (date: Date): number | undefined;
   },
   marginLeft: number,
-  maxExtraTicks: number
+  maxExtraTicks: number,
+  // Lobby: the tail's labels (the original always prints en-US dates).
+  formatTail: (date: Date) => string = (date) => shortDateFmt.format(date)
 ): AxisTick[] {
   if (data.length === 0 || maxExtraTicks <= 0) {
     return ticks;
@@ -562,7 +566,7 @@ function appendProjectionTailTicks(
     const date = new Date(
       startTime + (i / (extraCount + 1)) * (endTime - startTime)
     );
-    const label = shortDateFmt.format(date);
+    const label = formatTail(date);
     if (seenLabels.has(label)) {
       continue;
     }
@@ -574,7 +578,7 @@ function appendProjectionTailTicks(
     });
   }
 
-  const endLabel = shortDateFmt.format(domainEnd);
+  const endLabel = formatTail(domainEnd);
   if (!seenLabels.has(endLabel)) {
     extras.push({
       date: domainEnd,
@@ -606,6 +610,7 @@ const XAxisInner = memo(function XAxisInner({
   tickerHalfWidth = 50,
   tickMode = "data",
   labels: labelsProp,
+    formatTailDate,
   hoverEffect = "auto",
   activeLabelColor = chartCssVars.indicatorColor,
   nearbyLabelColor,
@@ -671,7 +676,8 @@ const XAxisInner = memo(function XAxisInner({
         xAccessor,
         xScale,
         margin.left,
-        Math.max(1, resolvedNumTicks - dataTicks.length + 1)
+        Math.max(1, resolvedNumTicks - dataTicks.length + 1),
+        formatTailDate
       );
     }
 
@@ -685,6 +691,7 @@ const XAxisInner = memo(function XAxisInner({
     xScale,
     margin.left,
     resolvedNumTicks,
+    formatTailDate,
   ]);
 
   const crosshairX =

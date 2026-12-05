@@ -54,17 +54,27 @@ export const weekDate = (n: number) => new Date(2026, 9, 26 + (n - 1) * 7);
  * 412: a weekly series drawn for weeks 1-6, then Bklit's projection line on to `goal` at week 12.
  * `unit` follows every number (° or %).
  */
-export function ProjectionChart({ values, goal, unit, width, height, label }: { values: number[]; goal: number; unit: string; width: number; height: number; label: string }) {
+export function ProjectionChart({ values, goal, unit, width, height, label, compact = false }: { values: number[]; goal: number; unit: string; width: number; height: number; label: string; compact?: boolean }) {
   const data = values.map((v, i) => ({ date: weekDate(i + 1), value: v }));
   const path = buildProjectionPath({ sourceData: data, seriesKey: "value", mode: "target", pathDensity: "endpoints", horizonPoints: 12 - values.length, endValue: goal });
+  // y from a round number under the first week to a little over the goal, so the climb reads.
+  const lo = Math.floor((Math.min(...values) - 8) / 10) * 10;
+  const hi = goal + (goal - lo) * 0.12;
   return (
     <div data-ref="projection-chart" role="img" aria-label={label} style={{ width, height, ...BK_VARS }}>
-      <LineChart data={data} aspectRatio="" xDomain={[weekDate(1), weekDate(12)]} margin={{ top: 18, right: 46, bottom: 30, left: 12 }} className="size-full">
+      <LineChart
+        data={data}
+        aspectRatio=""
+        xDomain={[weekDate(1), weekDate(12)]}
+        yDomainOverrides={{ left: [lo, hi] }}
+        margin={compact ? { top: 14, right: 40, bottom: 26, left: 6 } : { top: 18, right: 46, bottom: 30, left: 12 }}
+        className="size-full"
+      >
         <Grid horizontal numTicksRows={4} />
         <Line dataKey="value" strokeWidth={2.5} stroke={C.ink} />
         <LineSeriesTerminalMarker dataKey="value" fill={C.lime} stroke={C.ink} radius={6} strokeWidth={2} />
         <ProjectionLine data={path} stroke="#8f9391" strokeDasharray="2,6" strokeWidth={2.5} curveKind="bezier" target={goal} showGuides showEndMarker showEndLabel endMarkerFill="#fff" formatEndLabel={(v) => `${Math.round(v)}${unit}`} />
-        <BkXAxis labels={values.map((_, i) => `S${i + 1}`)} hoverEffect="none" />
+        <BkXAxis labels={values.map((_, i) => `S${i + 1}`)} hoverEffect="none" numTicks={compact ? 3 : 6} formatTailDate={(d) => `S${Math.round((d.getTime() - weekDate(1).getTime()) / 6048e5) + 1}`} />
       </LineChart>
     </div>
   );
