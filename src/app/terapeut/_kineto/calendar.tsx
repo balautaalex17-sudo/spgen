@@ -4,15 +4,21 @@
 // Plan tab: a 2043 x 885 area at ZOOM under the 68 bar, 44 edges, the month card on the left (x 44, y 184) and the
 // picked session on the right (x 1570, y 76), both ending at y 810. Every session chip is a button that retargets
 // the right card. All of it is sample data, and the screen says so.
-import { Check, ChevronLeft, ChevronRight, Mail } from "lucide-react";
-import { useState } from "react";
+// Calendar is also where the live session starts (Alex, 2026-12-05: "combina calendar si meet intr-unul"): the one
+// room link sits top right, and today's next session has "Pornește ședința", which opens the real LiveKit room as
+// the signed-in account (/meeting/rehab-test-01?join=1, the room patients reach from their Meet tab).
+import { Check, ChevronLeft, ChevronRight, Copy, Link2, Mail, Video } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { box } from "../_overview/frame";
 import { BAR_H } from "../_overview/today/top-bar";
 import { AREA, ZOOM } from "../_overview/today/today";
 import { SH, T } from "../_overview/today/tokens";
-import { NEXT, NOW, SESSIONS, ZONE_LABEL, bookedFor, isPast, type KinetoSession } from "./data";
+import { NEXT, NOW, ROOM, SESSIONS, ZONE_LABEL, bookedFor, isPast, type KinetoSession } from "./data";
 import { useSent } from "./sent";
+
+const PATH = `/meeting/${ROOM}`;
+const noop = () => () => {};
 
 const MONTHS = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
 const WEEKDAYS = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
@@ -74,9 +80,25 @@ export function KinetoCalendar() {
   /** Chips that fit a cell: each is 26 tall, 30 apart, from 34 down (two in a 5-week month, one in a 6-week one). */
   const fit = Math.max(1, Math.floor((rh - 8 + 1 - 60) / 30) + 1);
 
-  const list = bookedFor(sel);
-  const shown = list.length > 6 ? list.slice(0, 5) : list;
   const past = isPast(sel);
+  /** Today's next session is the one the therapist can start from here. */
+  const startable = sel.id === NEXT.id && !past;
+  const list = bookedFor(sel);
+  // Room for six patient rows; the start button takes one row's height, so one fewer then.
+  const rows = startable ? 5 : 6;
+  const shown = list.length > rows ? list.slice(0, rows - 1) : list;
+
+  const host = useSyncExternalStore(noop, () => window.location.host, () => "");
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${PATH}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <div data-ref="kineto-calendar" className="absolute" style={{ left: 0, top: BAR_H, width: AREA.w, height: AREA.h, transform: `scale(${ZOOM})`, transformOrigin: "0 0" }}>
@@ -106,6 +128,30 @@ export function KinetoCalendar() {
           <Dot />
           date demonstrative
         </p>
+      </div>
+
+      {/* ---- The one room for every session, level with the title, ending on the month's right edge ---- */}
+      <div data-ref="room" className="absolute flex h-[46px] items-center gap-[14px]" style={{ right: AREA.w - (44 + W), top: 44 }}>
+        <span className="text-[15px]" style={{ color: T.mute }}>
+          Același link pentru toate ședințele
+        </span>
+        <span className="flex h-[46px] items-center gap-[10px] rounded-[23px] pr-[6px] pl-[18px] text-[15px]" style={{ background: T.card, boxShadow: SH.control, color: T.ink }}>
+          <Link2 className="size-[18px]" strokeWidth={1.8} aria-hidden />
+          <span data-ref="room-link">{host ? `${host}${PATH}` : PATH}</span>
+          <button
+            type="button"
+            data-ref="copy-link"
+            onClick={copy}
+            aria-label={copied ? "Linkul a fost copiat" : "Copiază linkul"}
+            className="lb-control grid size-[34px] place-items-center rounded-full"
+            style={{ background: T.well }}
+          >
+            {copied ? <Check className="size-[16px]" strokeWidth={2.2} aria-hidden /> : <Copy className="size-[16px]" strokeWidth={1.8} aria-hidden />}
+          </button>
+        </span>
+        <span className="sr-only" aria-live="polite">
+          {copied ? "Copiat" : ""}
+        </span>
       </div>
 
       {/* ---- The month ---- */}
@@ -200,7 +246,7 @@ export function KinetoCalendar() {
         })}
       </section>
 
-      {/* ---- The picked session (the next one by default) with its link ---- */}
+      {/* ---- The picked session (the next one by default): start it, or mark its link sent ---- */}
       <section data-ref="session" aria-label="Ședința aleasă" style={{ ...box(1570, 76, 429, 734), background: T.card, borderRadius: 28, boxShadow: sel.id === NEXT.id ? SH.selected : SH.card }}>
         <div className="absolute" style={{ left: 32, right: 32, top: 30 }}>
           <p className="text-[15px] font-semibold tracking-[0.02em] uppercase" style={{ color: T.mute }}>
@@ -257,12 +303,22 @@ export function KinetoCalendar() {
             </p>
           ) : (
             <>
+              {startable && (
+                <a
+                  href={`${PATH}?join=1`}
+                  data-ref="start-meeting"
+                  className="lb-control lb-fill-primary mb-[12px] flex h-[60px] w-full items-center justify-center gap-[10px] rounded-[30px] text-[18px] font-semibold"
+                >
+                  <Video className="size-5" strokeWidth={1.75} aria-hidden />
+                  Pornește ședința
+                </a>
+              )}
               <button
                 type="button"
                 data-ref="send-link"
                 onClick={() => setSent((v) => ({ ...v, [sel.id]: true }))}
                 disabled={sent[sel.id]}
-                className={cn("lb-control flex h-[60px] w-full items-center justify-center gap-[10px] rounded-[30px] text-[18px] font-semibold", sent[sel.id] ? "lb-fill-outline" : "lb-fill-primary")}
+                className={cn("lb-control flex h-[60px] w-full items-center justify-center gap-[10px] rounded-[30px] text-[18px] font-semibold", sent[sel.id] || startable ? "lb-fill-outline" : "lb-fill-primary")}
               >
                 {sent[sel.id] ? <Check className="size-5" strokeWidth={2.2} aria-hidden /> : <Mail className="size-5" strokeWidth={1.75} aria-hidden />}
                 {sent[sel.id] ? "Marcat ca trimis" : "Trimite linkul participanților"}

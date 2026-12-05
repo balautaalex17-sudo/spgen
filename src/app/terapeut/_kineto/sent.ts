@@ -1,7 +1,7 @@
 "use client";
 
-// Which sessions the therapist marked "link sent", shared by Calendar and Meet so both tabs agree. Kept in memory
-// for this tab only: no email leaves the app yet (the screens say so).
+// Which sessions the therapist marked "link sent", kept outside Calendar so the mark survives a switch to Chat and
+// back. In memory for this browser tab only: no email leaves the app yet (the screen says so).
 import { useSyncExternalStore } from "react";
 
 type Sent = Record<string, boolean>;

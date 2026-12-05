@@ -212,7 +212,7 @@ export default function Home() {
                   Intră ca pacient
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
-                <Link href="/terapeut#meet" className="inline-flex rounded-full bg-white/10 px-5 py-3 text-[14px] font-bold text-white hover:bg-white/15">
+                <Link href="/terapeut#calendar" className="inline-flex rounded-full bg-white/10 px-5 py-3 text-[14px] font-bold text-white hover:bg-white/15">
                   Vezi ce vede kinetoterapeutul
                 </Link>
               </div>

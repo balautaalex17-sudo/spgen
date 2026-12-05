@@ -149,8 +149,8 @@ export function MeetingRoom({ room }: { room: string }) {
               {phase.kind === "joining" ? "Se conectează…" : phase.kind === "left" ? "Intră din nou" : "Intră în ședință"}
             </button>
             <p className="mt-3 text-[12px] leading-relaxed" style={{ color: T.mute }}>Browserul îți va cere voie să folosească camera și microfonul.</p>
-            {/* Back to the Meet tab this account came from (a plain <a>: the tab lives in the hash). */}
-            <a href={account?.role === "trainer" ? "/terapeut#meet" : "/app#meet"} data-ref="meeting-back" className="mt-4 block text-center text-[13.5px] font-medium underline-offset-4 hover:underline" style={{ color: T.ink }}>
+            {/* Back to the tab this account starts sessions from (a plain <a>: the tab lives in the hash). */}
+            <a href={account?.role === "trainer" ? "/terapeut#calendar" : "/app#meet"} data-ref="meeting-back" className="mt-4 block text-center text-[13.5px] font-medium underline-offset-4 hover:underline" style={{ color: T.ink }}>
               Înapoi la aplicație
             </a>
           </>
