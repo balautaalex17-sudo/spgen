@@ -10,6 +10,16 @@ export function ProOnly({ slug, children }: { slug: string; children: React.Reac
   if (plan.status === "loading") return <div className="fixed inset-0 z-50 bg-[#12100e]" aria-busy />;
   const sub = plan.status === "ready" ? plan.subscription : null;
   if (sub?.status === "active" && sub.plan === "pro") return <>{children}</>;
+  // Local testing without a signed-in Pro account (no Supabase keys): `next dev` only, production still checks.
+  if (process.env.NODE_ENV === "development")
+    return (
+      <>
+        {children}
+        <span className="pointer-events-none fixed bottom-2 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
+          dev: fără verificarea Pro
+        </span>
+      </>
+    );
   return (
     <div className="mx-auto max-w-md pt-16 text-center" data-testid="camera-doar-pro">
       <Lock className="mx-auto size-6 text-ink-2" aria-hidden />
