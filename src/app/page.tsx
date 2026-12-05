@@ -109,7 +109,7 @@ function Header() {
           <Link href="/live" className="hidden rounded-full border border-hair bg-white px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-ink/25 sm:inline-flex">
             Intră în ora live
           </Link>
-          <Link href="/app#plan" className="inline-flex rounded-full bg-brand px-4 py-2 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(240,83,43,0.8)] hover:bg-brand-ink">
+          <Link href="/start" className="inline-flex rounded-full bg-brand px-4 py-2 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(240,83,43,0.8)] hover:bg-brand-ink">
             Începe
           </Link>
         </div>
@@ -140,7 +140,7 @@ export default function Home() {
                 kinetoterapeutul te vede live, într-o oră cu alți șapte pacienți.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-5">
-                <Link href="/app#plan" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_28px_-12px_rgba(240,83,43,0.9)] hover:bg-brand-ink">
+                <Link href="/start" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_28px_-12px_rgba(240,83,43,0.9)] hover:bg-brand-ink">
                   Alege ce te doare
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>

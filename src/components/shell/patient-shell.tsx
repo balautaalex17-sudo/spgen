@@ -9,7 +9,7 @@ import { NavPill, NavPillStatic, type NavItem } from "./nav-pill";
 import { PlanSync } from "./plan-sync";
 
 export const PATIENT_NAV: NavItem[] = [
-  { href: "/app", label: "Program", match: ["/exercitiu"] },
+  { href: "/app", label: "Program", match: ["/exercitiu", "/start"] },
   { href: "/app#plan", label: "Plan" },
   { href: "/app#marketplace", label: "Magazin" },
   { href: "/live", label: "Ora live" },

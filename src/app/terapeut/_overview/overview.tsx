@@ -263,7 +263,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
               </button>
             );
           })}
-          <Link href="/app#plan" data-ref="avatar-plus" aria-label="Adaugă pacient" className="grid place-items-center rounded-full bg-white" style={box(250, 16, 53, 53)}>
+          <Link href="/start" data-ref="avatar-plus" aria-label="Adaugă pacient" className="grid place-items-center rounded-full bg-white" style={box(250, 16, 53, 53)}>
             <Plus className="size-5" strokeWidth={1.6} />
           </Link>
 
@@ -574,7 +574,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
             })}
             {/* The patient doesn't add exercises; the physio does. */}
             {!patientApp && (
-              <Link href="/app#plan" data-ref="tab-add" aria-label="Adaugă un exercițiu" className="ml-1.5 grid size-[53px] shrink-0 place-items-center rounded-full" style={{ background: C.lime }}>
+              <Link href="/start" data-ref="tab-add" aria-label="Adaugă un exercițiu" className="ml-1.5 grid size-[53px] shrink-0 place-items-center rounded-full" style={{ background: C.lime }}>
                 <Plus className="size-5" strokeWidth={1.6} />
               </Link>
             )}
@@ -724,7 +724,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
             });
           })()}
           {!patientApp && (
-            <Link href="/app#plan" data-ref="rec-chip-add" aria-label="Adaugă în program" className="grid place-items-center rounded-full" style={{ ...box(1216, 594, 53, 53), background: C.surface }}>
+            <Link href="/start" data-ref="rec-chip-add" aria-label="Adaugă în program" className="grid place-items-center rounded-full" style={{ ...box(1216, 594, 53, 53), background: C.surface }}>
               <Plus className="size-5" strokeWidth={1.5} />
             </Link>
           )}
