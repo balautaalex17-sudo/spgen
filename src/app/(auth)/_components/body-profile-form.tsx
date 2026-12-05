@@ -47,7 +47,7 @@ export function BodyProfileForm() {
     setError(null);
     const r = await profileApi.saveBody(form);
     if (r.ok) {
-      router.replace("/program");
+      router.replace("/app");
       router.refresh();
       return;
     }

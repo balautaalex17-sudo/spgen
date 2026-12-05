@@ -38,7 +38,7 @@ export function ExerciseDemo({ slug }: { slug: string }) {
   return (
     <div className="pt-2 pb-4 lg:pt-5">
       <Link
-        href="/program"
+        href="/app"
         className="-ml-1 inline-flex h-10 items-center gap-1 rounded-full pr-3 pl-1 text-[13px] font-semibold text-ink-2 transition-colors hover:text-ink"
       >
         <ChevronLeft className="size-4" aria-hidden />
@@ -208,7 +208,7 @@ export function ExerciseDemo({ slug }: { slug: string }) {
                   {product && (
                     <>
                       {" "}
-                      <Link href="/magazin" className="font-semibold underline decoration-hair underline-offset-4 hover:decoration-ink">
+                      <Link href="/app#marketplace" className="font-semibold underline decoration-hair underline-offset-4 hover:decoration-ink">
                         {product.name}, {product.priceLei} lei
                       </Link>
                     </>

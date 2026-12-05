@@ -60,7 +60,7 @@ export function TherapistShell({ children }: { children: React.ReactNode }) {
           <ActiveNav />
         </Suspense>
         <div className="mt-auto flex flex-col gap-2">
-          <Link href="/program" className="flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-ink-2 hover:bg-sunken/70 hover:text-ink">
+          <Link href="/app" className="flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-ink-2 hover:bg-sunken/70 hover:text-ink">
             <Smartphone className="size-4" strokeWidth={1.8} aria-hidden />
             Aplicația pacientului
           </Link>

@@ -26,11 +26,6 @@ import {
   PersonStanding,
   Move,
   ArrowUpDown,
-  LayoutGrid,
-  ClipboardList,
-  ShoppingBag,
-  LifeBuoy,
-  Video,
 } from "lucide-react";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { MotionFigure } from "@/components/skeleton/motion-figure";
@@ -45,12 +40,9 @@ import { OVERVIEW_PATIENTS, POINTS, TAB_LABEL, buildOverview, type BodyPoint, ty
 import { AppLink as Link, C, H, PATIENT_DX, PH, PW, W, box, useView, type View } from "./frame";
 import { TabView } from "./tabs";
 import NumberFlow from "@number-flow/react";
-import SegmentTabs from "@/components/SegmentTabs";
 import { BandRadial, RepTracker, RepsArea, dayDate, fmtDay } from "./widgets";
 import { RecoveryCard } from "./progress";
 import { Bubble, ELEV, Pill } from "./bubble";
-import { SentSetPanel } from "./sent-set";
-import { useProto } from "./proto/shared";
 import { TopBar } from "./today/top-bar";
 import { TodayOverview } from "./today/today";
 import { PlanWeek } from "./today/plan-week";
@@ -87,18 +79,6 @@ const NAV = [
 ];
 // Centres of the six nav items in the picture.
 const NAV_X = [408, 540, 660, 775, 906, 1071];
-
-// The patient app's six tabs, in the same pill.
-const PATIENT_NAV: { view: View; label: string; icon: typeof House }[] = [
-  { view: "overview", label: "Overview", icon: LayoutGrid },
-  { view: "plan", label: "Plan", icon: ClipboardList },
-  { view: "marketplace", label: "Marketplace", icon: ShoppingBag },
-  { view: "help", label: "Help", icon: LifeBuoy },
-  { view: "meet", label: "Meet", icon: Video },
-];
-
-/** The patient nav pill on the 1920 stage: from the centre column to well short of the welcome pill. */
-const NAV_BOX = { x: 364, w: 1040 };
 
 /** Two decimals, so server and browser print the same numbers. */
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -189,16 +169,11 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   const LW = patientApp ? 300 : 272;
   const hashView = useView();
   const view: View = patientApp ? hashView : "overview";
-  // Alex's picture of the patient Overview (2026-12-05) replaces the copied dashboard there; `?proto=`
-  // keeps the old frame, which the Movra prototypes paint over.
-  const proto = useProto();
-  const today = patientApp && view === "overview" && !proto;
-  // Alex's picture of the Plan tab (2026-12-05) in the same look.
-  const planCopy = patientApp && view === "plan" && !proto;
-  // Alex's picture of the Marketplace tab (2026-12-05, from idea 902).
-  const marketCopy = patientApp && view === "marketplace" && !proto;
-  // Alex's picture of the Help tab (2026-12-05, from idea 1102).
-  const helpCopy = patientApp && view === "help" && !proto;
+  // Copies of Alex's pictures (2026-12-05). Only Meet still uses the old frame in the patient app.
+  const today = patientApp && view === "overview";
+  const planCopy = patientApp && view === "plan";
+  const marketCopy = patientApp && view === "marketplace";
+  const helpCopy = patientApp && view === "help";
   const [pid, setPid] = useState<OverviewPatientId>("andrei");
   const m = useMemo(() => buildOverview(pid), [pid]);
   const [tab, setTab] = useState<string | null>(null);
@@ -266,46 +241,8 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
           ) : (
           <>
           {/* ---- Top bar ---- */}
-          {patientApp && !proto ? (
+          {patientApp ? (
             <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
-          ) : patientApp ? (
-            <>
-              {/* Only the logo here: the physio avatar and "+" repeated the contact row and the Prevention tab. */}
-              <Link href="#overview" data-ref="logo-pill" aria-label="Lobby, Overview" className="flex items-center gap-3 rounded-full bg-white pl-[7px]" style={box(32, 16, LW, 56)}>
-                <span className="grid size-[42px] place-items-center rounded-full" style={{ background: C.lime }}>
-                  <PersonStanding className="size-[22px]" strokeWidth={1.8} aria-hidden />
-                </span>
-                <span className="text-[21px] font-bold tracking-[-0.02em]">lobby</span>
-              </Link>
-              {/* 203: React Bits Pill Nav, joined white bar; the lime pill glides to the open tab. */}
-              <div data-ref="nav-pill" className="flex items-center" style={box(NAV_BOX.x, 16, NAV_BOX.w, 56)}>
-                {/* 305: HeroUI full-width tabs (ported): grey track, six equal tabs, white pill slides to the open one. */}
-                <SegmentTabs
-                  items={PATIENT_NAV.map((n) => {
-                    const Icon = n.icon;
-                    return { label: n.label, href: `#${n.view}`, icon: <Icon strokeWidth={1.6} aria-hidden /> };
-                  })}
-                  activeHref={`#${view}`}
-                  ariaLabel="Secțiuni"
-                  height={56}
-                  font={15}
-                  inkColor={C.ink}
-                  mutedColor={C.mute}
-                />
-              </div>
-              {/* Bell and settings went: neither opened anything. The welcome pill takes their place. */}
-              <div data-ref="welcome-pill" className="rounded-full" style={{ ...box(PW - 32 - LW, 16, LW, 56), background: "#ecece7" }}>
-                <span className="absolute grid size-[56px] place-items-center rounded-full text-[16px] font-bold text-white" style={{ background: C.dark }}>
-                  {m.patient.initials}
-                </span>
-                <div className="absolute leading-tight" style={{ left: 70, top: 10 }}>
-                  <div className="text-[13px]" style={{ color: C.mute }}>
-                    Bună ziua,
-                  </div>
-                  <div className="text-[15px] font-semibold">{m.patient.name}</div>
-                </div>
-              </div>
-            </>
           ) : (
             <>
           {OVERVIEW_PATIENTS.map((id, i) => {
@@ -326,7 +263,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
               </button>
             );
           })}
-          <Link href="/start" data-ref="avatar-plus" aria-label="Adaugă pacient" className="grid place-items-center rounded-full bg-white" style={box(250, 16, 53, 53)}>
+          <Link href="/app#plan" data-ref="avatar-plus" aria-label="Adaugă pacient" className="grid place-items-center rounded-full bg-white" style={box(250, 16, 53, 53)}>
             <Plus className="size-5" strokeWidth={1.6} />
           </Link>
 
@@ -609,9 +546,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
           </div>
 
           {/* ---- Right: the sent set ---- */}
-          {patientApp ? (
-            <SentSetPanel m={m} activeTab={activeTab} onTab={setTab} />
-          ) : (
+          {patientApp ? null : (
           <>
           <Link href={patientApp ? "#plan" : "/terapeut"} data-ref="tab-home" aria-label="Toate exercițiile" className="grid place-items-center rounded-full bg-white" style={box(661, 104, 53, 53)}>
             <House className="size-[18px]" strokeWidth={1.5} />
@@ -639,7 +574,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
             })}
             {/* The patient doesn't add exercises; the physio does. */}
             {!patientApp && (
-              <Link href="/start" data-ref="tab-add" aria-label="Adaugă un exercițiu" className="ml-1.5 grid size-[53px] shrink-0 place-items-center rounded-full" style={{ background: C.lime }}>
+              <Link href="/app#plan" data-ref="tab-add" aria-label="Adaugă un exercițiu" className="ml-1.5 grid size-[53px] shrink-0 place-items-center rounded-full" style={{ background: C.lime }}>
                 <Plus className="size-5" strokeWidth={1.6} />
               </Link>
             )}
@@ -789,7 +724,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
             });
           })()}
           {!patientApp && (
-            <Link href="/start" data-ref="rec-chip-add" aria-label="Adaugă în program" className="grid place-items-center rounded-full" style={{ ...box(1216, 594, 53, 53), background: C.surface }}>
+            <Link href="/app#plan" data-ref="rec-chip-add" aria-label="Adaugă în program" className="grid place-items-center rounded-full" style={{ ...box(1216, 594, 53, 53), background: C.surface }}>
               <Plus className="size-5" strokeWidth={1.5} />
             </Link>
           )}

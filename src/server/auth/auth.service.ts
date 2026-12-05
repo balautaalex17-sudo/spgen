@@ -11,7 +11,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PIN_RE = /^\d{6,10}$/;
 
 /** Where each kind of account lands after signing in. */
-export const HOME_BY_ROLE: Record<AccountRole, string> = { user: "/program", trainer: "/terapeut" };
+export const HOME_BY_ROLE: Record<AccountRole, string> = { user: "/app", trainer: "/terapeut" };
 /** Patients who have not entered sex, age, weight and height yet go here first. */
 export const BODY_PROFILE_PATH = "/date-corporale";
 

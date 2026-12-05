@@ -8,16 +8,16 @@ import { Logo } from "./bits";
 import { NavPill, NavPillStatic, type NavItem } from "./nav-pill";
 
 export const PATIENT_NAV: NavItem[] = [
-  { href: "/program", label: "Program", match: ["/exercitiu", "/start"] },
-  { href: "/plan", label: "Plan" },
-  { href: "/magazin", label: "Magazin" },
+  { href: "/app", label: "Program", match: ["/exercitiu"] },
+  { href: "/app#plan", label: "Plan" },
+  { href: "/app#marketplace", label: "Magazin" },
   { href: "/live", label: "Ora live" },
 ];
 
 function Remaining() {
   const s = usePatient();
   return (
-    <Link href="/plan" className="hidden rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-2 hover:bg-sunken hover:text-ink lg:inline-block">
+    <Link href="/app#plan" className="hidden rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-2 hover:bg-sunken hover:text-ink lg:inline-block">
       {remainingLine(s)}
     </Link>
   );
@@ -30,7 +30,7 @@ export function PatientShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 bg-page/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Logo href="/program" />
+          <Logo href="/app" />
           <Suspense fallback={<NavPillStatic items={PATIENT_NAV} className="hidden md:block" />}>
             <NavPill items={PATIENT_NAV} className="hidden md:block" />
           </Suspense>

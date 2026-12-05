@@ -95,7 +95,7 @@ function Header() {
           <a href="#live" className="hover:text-ink">
             Ora live
           </a>
-          <Link href="/magazin" className="hover:text-ink">
+          <Link href="/app#marketplace" className="hover:text-ink">
             Magazin
           </Link>
           <Link href="/terapeut" className="hover:text-ink">
@@ -109,7 +109,7 @@ function Header() {
           <Link href="/live" className="hidden rounded-full border border-hair bg-white px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-ink/25 sm:inline-flex">
             Intră în ora live
           </Link>
-          <Link href="/start" className="inline-flex rounded-full bg-brand px-4 py-2 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(240,83,43,0.8)] hover:bg-brand-ink">
+          <Link href="/app#plan" className="inline-flex rounded-full bg-brand px-4 py-2 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(240,83,43,0.8)] hover:bg-brand-ink">
             Începe
           </Link>
         </div>
@@ -140,7 +140,7 @@ export default function Home() {
                 kinetoterapeutul te vede live, într-o oră cu alți șapte pacienți.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-5">
-                <Link href="/start" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_28px_-12px_rgba(240,83,43,0.9)] hover:bg-brand-ink">
+                <Link href="/app#plan" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_28px_-12px_rgba(240,83,43,0.9)] hover:bg-brand-ink">
                   Alege ce te doare
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -246,13 +246,13 @@ export default function Home() {
         <section className="mt-16">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-[20px] font-extrabold tracking-[-0.02em] text-ink">Echipamentul care deblochează exerciții</h2>
-            <Link href="/magazin" className="text-[14px] font-semibold text-ink-2 hover:text-ink">
+            <Link href="/app#marketplace" className="text-[14px] font-semibold text-ink-2 hover:text-ink">
               Vezi magazinul
             </Link>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {SHOP.map((p) => (
-              <Link key={p.key} href="/magazin" className="group flex gap-3 rounded-3xl border border-hair bg-white p-3 hover:border-ink/20">
+              <Link key={p.key} href="/app#marketplace" className="group flex gap-3 rounded-3xl border border-hair bg-white p-3 hover:border-ink/20">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.image} alt={p.name} loading="lazy" className="size-20 shrink-0 rounded-2xl bg-white object-contain" />
                 <div className="min-w-0">

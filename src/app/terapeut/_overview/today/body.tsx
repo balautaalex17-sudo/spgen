@@ -7,7 +7,7 @@
 import { Rotate3d } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { box } from "../frame";
-import { SHOWS, TURN_FRAMES, TURN_IMG } from "../proto/turntable-data";
+import { SHOWS, TURN_FRAMES, TURN_IMG } from "./turntable-data";
 import { T } from "./tokens";
 
 /** Where the turntable image sits on the 1920 stage: the figure spans y 137-819 as in the picture. */
