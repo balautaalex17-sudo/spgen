@@ -29,7 +29,7 @@ warm desk" frame, prototypes 301-606) are in the archive: Documents\Bussines\pro
 | `/app` Overview, Plan, Marketplace, Help | `src/app/terapeut/_overview/today/` | Copies of Alex's pictures (`docs/refs/*.webp`): near-white page, white bubbles, one yellow |
 | `/app` Meet | `_overview/tabs/meet.tsx` inside the old frame (`overview.tsx`, `frame.tsx`, `bubble.tsx`) | Old grey look, under the new top bar |
 | `/terapeut` | `_overview/overview.tsx` | One-to-one copy of `docs/plan/inspo/goal-patient-dashboard.png`; don't restyle |
-| `/exercitiu/<slug>`, `/camera`, `/live` | `src/app/(pacient)/` | Older shell (`components/shell/patient-shell.tsx`), reached from the new screens |
+| `/exercitiu/<slug>`, `/camera`, `/live`, `/start`, `/profil`, `/programari` | `src/app/(pacient)/` | Older shell (`components/shell/patient-shell.tsx`), reached from the new screens and the sign-up flow. Plans live here, not on `/app` (Alex, 2026-12-05) |
 
 ## The patient app look
 

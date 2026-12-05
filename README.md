@@ -5,7 +5,9 @@ Home physiotherapy with camera correction, built for PoliHack v.20. The patient 
 - `/app`: the patient app (Overview, Plan, Marketplace, Meet, Help)
 - `/terapeut`: the physiotherapist's view of one patient
 - `/exercitiu/<slug>/camera`: an exercise with live pose correction (MediaPipe)
-- `/autentificare`, `/inregistrare`: accounts (Supabase)
+- `/autentificare`, `/inregistrare`: accounts (Supabase); after sign-up `/date-corporale`, `/alege-plan` (Basic or Pro) and `/start`
+- `/profil`, `/programari`: the patient's plan and live sessions (Pro)
+- `/meeting/<room>`: video meetings (LiveKit)
 
 Patients, sessions and reviews shown are sample data and are labelled as such on screen.
 
