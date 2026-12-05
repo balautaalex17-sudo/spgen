@@ -1,0 +1,10 @@
+{
+ "new-original-03": "#projection-area + div > div:first-child",
+ "new-original-05": "#dial-with-ruler + div > div:first-child",
+ "new-original-06": "#radar-chart + div > div:first-child svg",
+ "new-original-11": "#interactive + div > div:first-child svg",
+ "new-original-09": "iframe[src*=\"cdn.21st.dev\"]",
+ "cards-05": ".preview-surface",
+ "cards-06": ".preview-surface",
+ "motion-11": "div.space-y-6:has(> [data-rwp-wrapper])"
+}

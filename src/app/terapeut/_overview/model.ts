@@ -87,7 +87,7 @@ const RULE_SEEN: Record<RuleKey, string> = {
 };
 
 /** Exercises that train against each mistake. */
-const RULE_HELPS: Record<RuleKey, string[]> = {
+export const RULE_HELPS: Record<RuleKey, string[]> = {
   valgus: ["pasi-laterali-cu-banda", "pod-fesier"],
   depth: ["pod-fesier", "extensie-genunchi-cu-banda"],
   pelvis: ["pasi-laterali-cu-banda", "echilibru-pe-un-picior"],

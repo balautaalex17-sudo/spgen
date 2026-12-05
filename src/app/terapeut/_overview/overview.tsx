@@ -26,8 +26,13 @@ import {
   PersonStanding,
   Move,
   ArrowUpDown,
+  LayoutGrid,
+  ClipboardList,
+  ShoppingBag,
+  ShieldCheck,
+  LifeBuoy,
+  Video,
 } from "lucide-react";
-import Link from "next/link";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { MotionFigure } from "@/components/skeleton/motion-figure";
 import { MuscleFigure, type FigureMarker } from "@/components/three/muscle-figure";
@@ -37,34 +42,25 @@ import { cn } from "@/lib/utils";
 import { OVERVIEW_PATIENTS, POINTS, TAB_LABEL, buildOverview, type BodyPoint, type OverviewPatientId } from "./model";
 
 // The picture this screen copies is 1536 x 921 CSS px; the stage keeps that frame and scales to the window.
-const W = 1536;
-const H = 921;
-
-const C = {
-  page: "#dfdfd7",
-  card: "#eaeae5",
-  row: "#edede9",
-  panel: "#eeeeea",
-  surface: "#f5f5f3",
-  issue: "#f6f6f4",
-  dark: "#272d2d",
-  lime: "#f3ff47",
-  ink: "#121818",
-  grey: "#787b78",
-  rec: "#8a8d8b",
-  recOld: "#c9cac7",
-};
+// Hash links ("#plan") must be plain anchors so the tab switch sees them; AppLink picks per href.
+import { AppLink as Link, C, H, PATIENT_DX, PH, PW, W, box, useView, type View } from "./frame";
+import { TabView } from "./tabs";
+import NumberFlow from "@number-flow/react";
+import SegmentTabs from "@/components/SegmentTabs";
+import { BandRadial, RepTracker, RepsArea, dayDate, fmtDay } from "./widgets";
+import { RecoveryCard } from "./progress";
+import { Bubble, ELEV, Pill } from "./bubble";
+import { SentSetPanel } from "./sent-set";
 
 function subscribeResize(cb: () => void) {
   window.addEventListener("resize", cb);
   return () => window.removeEventListener("resize", cb);
 }
-const stageScale = () => Math.min(window.innerWidth / W, window.innerHeight / H);
-
-/** Absolute box in stage px. */
-function box(x: number, y: number, w: number, h: number): React.CSSProperties {
-  return { position: "absolute", left: x, top: y, width: w, height: h };
-}
+// Fit the width and let the page scroll: fitting the height too shrank every label to about 78% on a
+// 1536 x 716 browser window (1920 px at 125%), with empty bands either side.
+const stageScale = () => window.innerWidth / W;
+// The patient app is laid out on a 1920 px stage, so at 125% Windows scaling it reads as at 100%.
+const patientScale = () => window.innerWidth / PW;
 
 const POINT_ICON: Record<BodyPoint, React.ReactNode> = {
   genunchi: <Bone strokeWidth={1.6} />,
@@ -85,6 +81,19 @@ const NAV = [
 ];
 // Centres of the six nav items in the picture.
 const NAV_X = [408, 540, 660, 775, 906, 1071];
+
+// The patient app's six tabs, in the same pill.
+const PATIENT_NAV: { view: View; label: string; icon: typeof House }[] = [
+  { view: "overview", label: "Overview", icon: LayoutGrid },
+  { view: "plan", label: "Plan", icon: ClipboardList },
+  { view: "marketplace", label: "Marketplace", icon: ShoppingBag },
+  { view: "prevention", label: "Prevention", icon: ShieldCheck },
+  { view: "help", label: "Help", icon: LifeBuoy },
+  { view: "meet", label: "Meet", icon: Video },
+];
+
+/** The patient nav pill on the 1920 stage: from the centre column to well short of the welcome pill. */
+const NAV_BOX = { x: 364, w: 1040 };
 
 /** Two decimals, so server and browser print the same numbers. */
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -158,8 +167,23 @@ function DayRing({ used, live }: { used: boolean[]; live: boolean[] }) {
   );
 }
 
-export function PatientOverview() {
-  const s = useSyncExternalStore(subscribeResize, stageScale, () => 1);
+/**
+ * The copied screen. `who="terapeut"`: the therapist's view of one patient's sent set, patients in the
+ * avatar row. `who="pacient"`: the same frame as the patient's app, with the six tabs in the nav pill;
+ * Overview shows this screen's centre and right side, the other tabs swap only that area.
+ */
+export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "pacient" }) {
+  const patientApp = who === "pacient";
+  // Left column in the patient app: one darker secondary grey, text edges on x 20 (cards and rows alike).
+  const mute = patientApp ? C.mute : C.grey;
+  const padL = patientApp ? 22 : 18;
+  const s = useSyncExternalStore(subscribeResize, patientApp ? patientScale : stageScale, () => 1);
+  const SW = patientApp ? PW : W;
+  const SH = patientApp ? PH : H;
+  /** Left column width: the patient stage has room for 300. */
+  const LW = patientApp ? 300 : 272;
+  const hashView = useView();
+  const view: View = patientApp ? hashView : "overview";
   const [pid, setPid] = useState<OverviewPatientId>("andrei");
   const m = useMemo(() => buildOverview(pid), [pid]);
   const [tab, setTab] = useState<string | null>(null);
@@ -216,10 +240,50 @@ export function PatientOverview() {
   const visitTitle = activeTab === sentTab ? "Set trimis:" : "Exercițiu:";
 
   return (
-    <div className="min-h-dvh overflow-hidden" style={{ background: C.page }}>
-      <div className="relative mx-auto" style={{ width: W * s, height: H * s }}>
-        <div className="absolute top-0 left-0 font-sans" style={{ width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
+    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: C.page }}>
+      <div className="relative" style={{ width: SW * s, height: SH * s }}>
+        <div className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
           {/* ---- Top bar ---- */}
+          {patientApp ? (
+            <>
+              {/* Only the logo here: the physio avatar and "+" repeated the contact row and the Prevention tab. */}
+              <Link href="#overview" data-ref="logo-pill" aria-label="Lobby, Overview" className="flex items-center gap-3 rounded-full bg-white pl-[7px]" style={box(32, 16, LW, 56)}>
+                <span className="grid size-[42px] place-items-center rounded-full" style={{ background: C.lime }}>
+                  <PersonStanding className="size-[22px]" strokeWidth={1.8} aria-hidden />
+                </span>
+                <span className="text-[21px] font-bold tracking-[-0.02em]">lobby</span>
+              </Link>
+              {/* 203: React Bits Pill Nav, joined white bar; the lime pill glides to the open tab. */}
+              <div data-ref="nav-pill" className="flex items-center" style={box(NAV_BOX.x, 16, NAV_BOX.w, 56)}>
+                {/* 305: HeroUI full-width tabs (ported): grey track, six equal tabs, white pill slides to the open one. */}
+                <SegmentTabs
+                  items={PATIENT_NAV.map((n) => {
+                    const Icon = n.icon;
+                    return { label: n.label, href: `#${n.view}`, icon: <Icon strokeWidth={1.6} aria-hidden /> };
+                  })}
+                  activeHref={`#${view}`}
+                  ariaLabel="Secțiuni"
+                  height={56}
+                  font={15}
+                  inkColor={C.ink}
+                  mutedColor={C.mute}
+                />
+              </div>
+              {/* Bell and settings went: neither opened anything. The welcome pill takes their place. */}
+              <div data-ref="welcome-pill" className="rounded-full" style={{ ...box(PW - 32 - LW, 16, LW, 56), background: "#ecece7" }}>
+                <span className="absolute grid size-[56px] place-items-center rounded-full text-[16px] font-bold text-white" style={{ background: C.dark }}>
+                  {m.patient.initials}
+                </span>
+                <div className="absolute leading-tight" style={{ left: 70, top: 10 }}>
+                  <div className="text-[13px]" style={{ color: C.mute }}>
+                    Bună ziua,
+                  </div>
+                  <div className="text-[15px] font-semibold">{m.patient.name}</div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
           {OVERVIEW_PATIENTS.map((id, i) => {
             const p = PATIENTS.find((x) => x.id === id)!;
             const on = id === pid;
@@ -278,67 +342,112 @@ export function PatientOverview() {
           <button type="button" data-ref="settings" aria-label="Setări" className="grid place-items-center rounded-full bg-white" style={box(1450, 16, 53, 53)}>
             <Settings className="size-5" strokeWidth={1.5} />
           </button>
+            </>
+          )}
 
           {/* ---- Left column: the patient ---- */}
-          <section data-ref="patient-card" aria-label="Pacient" className="overflow-hidden rounded-[34px]" style={{ ...box(31, 85, 273, 202), background: C.card }}>
-            {/* The patient's own skeleton in place of a photo: Lobby never sends images. */}
-            <div className="absolute overflow-hidden" style={{ left: 0, top: 14, width: 150, height: 188 }} aria-hidden>
-              <div style={{ position: "absolute", left: -30, top: -6, width: 210, height: 400 }}>
-                <MotionFigure exercise="rotatie-externa-cu-banda" paused tone="ink" weight={1.7} floor={false} />
+          {/* Left column bubbles follow DESIGN.md: one L1 fill, a very small shadow, GAP between them (patient app).
+              /terapeut keeps the picture's flat fills and spacing. */}
+          <Bubble data-ref="patient-card" aria-label="Pacient" at={patientApp ? [32, 96, LW, 196] : [31, 85, 273, 202]} radius={34} flat={!patientApp} fill={patientApp ? undefined : C.card}>
+            {/* The patient's own skeleton in place of a photo: Lobby never sends images. The patient app drops it (Alex, 2026-12-05: cleaner). */}
+            {!patientApp && (
+              <div className="absolute overflow-hidden" style={{ left: 0, top: 14, width: 150, height: 188 }} aria-hidden>
+                <div style={{ position: "absolute", left: -30, top: -6, width: 210, height: 400 }}>
+                  <MotionFigure exercise="rotatie-externa-cu-banda" paused tone="ink" weight={1.7} floor={false} />
+                </div>
               </div>
-            </div>
-            <div className="absolute" style={{ left: 124, top: 28 }}>
-              <h1 className="text-[22px] leading-[23px] font-extrabold tracking-[-0.01em]">
+            )}
+            <div className="absolute" style={{ left: patientApp ? padL : 124, top: patientApp ? 30 : 28 }}>
+              <h1 className={cn("font-extrabold tracking-[-0.015em]", patientApp ? "text-[27px] leading-[28px]" : "text-[22px] leading-[23px]")}>
                 {m.firstName}
                 <br />
                 {m.lastName}
               </h1>
-              <div className="mt-1.5 text-[13px]" style={{ color: C.grey }}>
+              <div className={cn("mt-2", patientApp ? "text-[15px]" : "mt-1.5 text-[13px]")} style={{ color: mute }}>
                 {m.shortDiagnosis}
               </div>
             </div>
-            <span className="absolute grid size-[45px] place-items-center rounded-full bg-white/70 text-[12px] font-semibold tnum" style={{ left: 126, top: 101 }} title="Sesiuni făcute din cele planificate, ultimele 14 zile">
-              {Math.round(m.patient.adherence * 100)}%
-            </span>
-            <span className="absolute flex h-[45px] items-center rounded-full bg-white/70 px-3.5 text-[12px] font-semibold tnum" style={{ left: 174, top: 101 }}>
-              {m.patient.week ? `săpt. ${m.patient.week} / 12` : `din ${m.patient.since?.slice(0, 5)}`}
-            </span>
-          </section>
+            {patientApp ? (
+              // L2 pills, each number with its word, 8 px apart.
+              <div className="absolute flex gap-2" style={{ left: padL, top: 126 }}>
+                <Pill className="h-[44px] gap-1 px-4 text-[14px]" title="Sesiuni făcute din cele planificate, ultimele 14 zile">
+                  <NumberFlow value={m.patient.adherence} format={{ style: "percent", maximumFractionDigits: 0 }} locales="ro-RO" />
+                  <span className="font-normal" style={{ color: mute }}>
+                    făcute
+                  </span>
+                </Pill>
+                <Pill className="h-[44px] gap-1 px-4 text-[14px]">
+                  {m.patient.week ? (
+                    <>
+                      săpt. {m.patient.week}
+                      <span className="font-normal" style={{ color: mute }}>
+                        din 12
+                      </span>
+                    </>
+                  ) : (
+                    `din ${m.patient.since?.slice(0, 5)}`
+                  )}
+                </Pill>
+              </div>
+            ) : (
+              <>
+                <span className="absolute grid size-[45px] place-items-center rounded-full bg-white/70 text-[12px] font-semibold tnum" style={{ left: 126, top: 101 }} title="Sesiuni făcute din cele planificate, ultimele 14 zile">
+                  <NumberFlow value={m.patient.adherence} format={{ style: "percent", maximumFractionDigits: 0 }} locales="ro-RO" />
+                </span>
+                <span className="absolute flex h-[45px] items-center rounded-full bg-white/70 px-3.5 text-[12px] font-semibold tnum" style={{ left: 174, top: 101 }}>
+                  {m.patient.week ? `săpt. ${m.patient.week} / 12` : `din ${m.patient.since?.slice(0, 5)}`}
+                </span>
+              </>
+            )}
+          </Bubble>
 
+          {/* The patient app drops this row (Alex, 2026-12-05: cleaner); Diagnostic takes its 64 px. */}
+          {!patientApp && (
           <div data-ref="vitals-row" className="flex items-center rounded-[26px]" style={{ ...box(32, 289, 272, 52), background: C.row }}>
-            <span className="pl-[18px] text-[15px] font-medium">Săptămâna asta</span>
+            <span className={cn("font-medium", patientApp ? "text-[16px]" : "text-[15px]")} style={{ paddingLeft: padL }}>
+              Săptămâna asta
+            </span>
             <span
               data-ref="vitals-chip-dark"
-              className="absolute flex items-center justify-center gap-1 rounded-full text-[13px] font-semibold text-white tnum"
-              style={{ left: 138, top: 10, width: 58, height: 31, background: C.dark }}
+              className={cn("absolute flex items-center justify-center gap-1 rounded-full font-semibold text-white tnum", patientApp ? "text-[15px]" : "text-[13px]")}
+              style={{ ...(patientApp ? { left: 158, top: 10, width: 66, height: 36 } : { left: 138, top: 10, width: 58, height: 31 }), background: C.dark }}
               title="Repetări făcute"
             >
-              <Activity className="size-[15px]" strokeWidth={1.8} aria-hidden /> {m.patient.repsWeek}
+              <Activity className="size-[15px]" strokeWidth={1.8} aria-hidden /> <NumberFlow value={m.patient.repsWeek} />
             </span>
-            <span data-ref="vitals-chip-light" className="absolute flex items-center justify-center gap-1 rounded-full bg-white text-[13px] font-semibold tnum" style={{ left: 198, top: 10, width: 64, height: 31 }} title="Repetări cu o greșeală">
-              <AlertCircle className="size-4" strokeWidth={1.8} aria-hidden /> {m.patient.badRepsWeek}
+            <span data-ref="vitals-chip-light" className={cn("absolute flex items-center justify-center gap-1 rounded-full bg-white font-semibold tnum", patientApp ? "text-[15px]" : "text-[13px]")} style={patientApp ? { left: 228, top: 10, width: 62, height: 36 } : { left: 198, top: 10, width: 64, height: 31 }} title="Repetări cu o greșeală">
+              <AlertCircle className="size-4" strokeWidth={1.8} aria-hidden /> <NumberFlow value={m.patient.badRepsWeek} />
             </span>
           </div>
+          )}
 
-          <section data-ref="op-card" aria-label="Diagnostic" className="overflow-hidden rounded-[30px]" style={{ ...box(32, 345, 272, 241), background: C.row }}>
-            <div className="absolute text-[15px] font-semibold" style={{ left: 20, top: 16 }}>
+          <Bubble data-ref="op-card" aria-label="Diagnostic" at={patientApp ? [32, 308, LW, 270] : [32, 345, 272, 241]} flat={!patientApp} fill={patientApp ? undefined : C.row}>
+            <div className={cn("absolute font-semibold", patientApp ? "text-[17px]" : "text-[15px]")} style={{ left: padL, top: 18 }}>
               Diagnostic
             </div>
-            <Minimize2 className="absolute size-[18px]" strokeWidth={1.5} style={{ left: 230, top: 18 }} aria-hidden />
-            <div className="absolute w-[150px] text-[15px] leading-[21px]" style={{ left: 20, top: 50 }}>
-              <div style={{ color: C.grey }}>{m.patient.week ? "Operat" : "Prima vizită"}</div>
+            {!patientApp && <Minimize2 className="absolute size-[18px]" strokeWidth={1.5} style={{ left: 230, top: 18 }} aria-hidden />}
+            <div className={cn("absolute w-[150px]", patientApp ? "text-[15px] leading-[21px]" : "text-[15px] leading-[21px]")} style={{ left: padL, top: patientApp ? 54 : 50 }}>
+              <div style={{ color: mute }}>{m.patient.week ? "Operat" : "Prima vizită"}</div>
               <div className="font-semibold tnum">{m.patient.since}</div>
             </div>
-            <div className="absolute text-[13px]" style={{ left: 20, top: 108, color: C.grey }}>
+            <div className="absolute text-[13px]" style={{ left: padL, top: patientApp ? 112 : 108, color: mute }}>
               Repetări pe zi
             </div>
-            <div className="absolute" style={{ left: 0, top: 133 }}>
-              <RepsChart days={m.trend} />
+            <div className="absolute" style={{ left: 0, top: patientApp ? 136 : 133 }}>
+              {patientApp ? <RepsArea days={m.days} width={172} height={92} /> : <RepsChart days={m.trend} />}
             </div>
-            <div className="absolute flex w-[133px] justify-between text-[11px] tnum" style={{ left: 18, top: 210, color: C.grey }}>
-              <span>21.11</span>
-              <span>4.12</span>
-            </div>
+            {patientApp ? (
+              // Dates in words, as the day strip below writes them.
+              <div className="absolute flex w-[150px] justify-between text-[13px] tnum" style={{ left: padL, top: 238, color: mute }}>
+                <span>{fmtDay(dayDate(0))}</span>
+                <span>{fmtDay(dayDate(m.days.length - 1))}</span>
+              </div>
+            ) : (
+              <div className="absolute flex w-[133px] justify-between text-[11px] tnum" style={{ left: 18, top: 210, color: C.grey }}>
+                <span>21.11</span>
+                <span>4.12</span>
+              </div>
+            )}
             {(() => {
               // Bones of the zone being treated, rendered from the same anatomy model (dev/render-knee).
               const zone = m.program.zone === "umar" || m.program.zone === "spate" ? m.program.zone : "genunchi";
@@ -351,39 +460,62 @@ export function PatientOverview() {
                   alt={`${alt}, oasele, din modelul anatomic`}
                   className={cn("absolute", fills ? "object-cover" : "object-contain")}
                   style={{
-                    left: 150,
-                    top: 26,
-                    width: 122,
-                    height: 215,
+                    left: patientApp ? 176 : 150,
+                    top: patientApp ? 22 : 26,
+                    width: patientApp ? 124 : 122,
+                    height: patientApp ? 248 : 215,
                     ...(fills && { maskImage: "radial-gradient(ellipse 70% 62% at 58% 55%, #000 55%, transparent 100%)" }),
                   }}
                 />
               );
             })()}
-          </section>
+          </Bubble>
 
-          <section data-ref="equip-card" aria-label="Echipament" className="overflow-hidden rounded-[30px]" style={{ ...box(32, 590, 272, 210), background: C.surface }}>
-            <div className="absolute leading-[21px]" style={{ left: 20, top: 16 }}>
-              <div className="text-[15px]" style={{ color: C.grey }}>
+          {/* The patient app shows recovery milestones here instead of the band card (Alex, 2026-12-05: "more of an overview of the patient"). */}
+          {patientApp && <RecoveryCard at={[32, 594, LW, 210]} />}
+          {!patientApp && (
+          <Bubble data-ref="equip-card" aria-label="Echipament" at={patientApp ? [32, 594, LW, 210] : [32, 590, 272, 210]} flat={!patientApp} fill={patientApp ? undefined : C.surface}>
+            <div className={cn("absolute", patientApp ? "leading-[22px]" : "leading-[21px]")} style={{ left: padL, top: patientApp ? 83 : 18 }}>
+              <div className={patientApp ? "text-[15px]" : "text-[15px]"} style={{ color: mute }}>
                 {m.equipment?.name ?? "Echipament"}
               </div>
-              <div className="text-[15px] font-semibold">{m.usesEquipment ? `în ${m.usesEquipment} ${m.usesEquipment === 1 ? "exercițiu" : "exerciții"}` : "fără"}</div>
+              <div className={cn("font-semibold", patientApp ? "text-[17px]" : "text-[15px]")}>{m.usesEquipment ? `în ${m.usesEquipment} ${m.usesEquipment === 1 ? "exercițiu" : "exerciții"}` : "fără"}</div>
             </div>
-            <div className="absolute" style={{ left: 0, top: 100, width: 272, height: 45, background: "#e9e9e6" }} aria-hidden />
-            <div className="absolute" style={{ left: 14, top: 58 }}>
-              <DayRing used={used} live={liveDays} />
-            </div>
-            <div className="absolute flex w-[96px] justify-between text-[11px] tnum" style={{ left: 30, top: 120, color: C.grey }}>
-              <span>7.11</span>
-              <span>21.11</span>
-              <span>4.12</span>
-            </div>
-            {m.product && (
+            {patientApp ? (
+              <div className="absolute" style={{ left: LW - padL - 124, top: 43 }} title="Zilele cu exerciții cu banda, ultimele patru săptămâni">
+                <BandRadial used={used.filter(Boolean).length} total={used.length} size={124} />
+              </div>
+            ) : (
+              <>
+                <div className="absolute" style={{ left: 0, top: 100, width: 272, height: 45, background: "#e9e9e6" }} aria-hidden />
+                <div className="absolute" style={{ left: 14, top: 58 }}>
+                  <DayRing used={used} live={liveDays} />
+                </div>
+                <div className="absolute flex w-[96px] justify-between text-[11px] tnum" style={{ left: 30, top: 120, color: C.grey }}>
+                  <span>7.11</span>
+                  <span>21.11</span>
+                  <span>4.12</span>
+                </div>
+              </>
+            )}
+            {/* The patient app drops the product photo (Alex, 2026-12-05: cleaner); the card still opens Marketplace. */}
+            {m.product && !patientApp && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={m.product.image} alt={m.product.name} className="absolute object-contain mix-blend-multiply" style={{ left: 168, top: 40, width: 100, height: 150, filter: "brightness(1.08) contrast(1.06)" }} />
             )}
-          </section>
+            {/* For the patient this card is what they need: it opens the shop. */}
+            {patientApp && (
+              <Link
+                href="#marketplace"
+                aria-label={`${m.equipment?.name ?? "Echipament"}: vezi în Marketplace`}
+                className="absolute inset-0 rounded-[30px] transition-colors hover:bg-white/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#121818]"
+              />
+            )}
+          </Bubble>
+          )}
 
+          {/* The patient app drops the safety counts (they meant nothing to the patient) and sets the contact row on the timeline's line. */}
+          {!patientApp && (
           <div data-ref="safety-row" className="rounded-[26px]" style={{ ...box(32, 805, 272, 63), background: C.row }}>
             <span className="absolute text-[15px] font-medium" style={{ left: 18, top: 20 }}>
               Siguranță
@@ -399,26 +531,36 @@ export function PatientOverview() {
               <AlertCircle className="size-4" strokeWidth={1.8} aria-hidden /> 0
             </span>
           </div>
+          )}
 
-          <div data-ref="contact-row" className="rounded-[26px]" style={{ ...box(32, 872, 272, 49), background: C.row }}>
-            <span className="absolute text-[15px] font-medium" style={{ left: 18, top: 14 }}>
-              Contact
+          <Bubble as="div" data-ref="contact-row" className="overflow-visible" at={patientApp ? [32, 820, LW, 64] : [32, 872, 272, 49]} radius={26} flat={!patientApp} fill={patientApp ? undefined : C.row}>
+            <span className="absolute text-[15px] font-medium" style={{ left: padL, top: patientApp ? 21 : 14 }}>
+              {patientApp ? THERAPIST.name : "Contact"}
             </span>
-            <a href="tel:" aria-label={`Sună-l pe ${m.patient.name}`} className="absolute grid size-[35px] place-items-center rounded-full text-white" style={{ left: 173, top: 7, background: C.dark }}>
+            <a href="tel:" aria-label={patientApp ? `Sună-o pe ${THERAPIST.name}` : `Sună-l pe ${m.patient.name}`} className={cn("absolute grid place-items-center rounded-full text-white", patientApp ? "size-[40px]" : "size-[35px]")} style={{ left: patientApp ? 188 : 173, top: patientApp ? 12 : 7, background: C.dark, boxShadow: patientApp ? ELEV.inner : undefined }}>
               <Phone className="size-4" strokeWidth={1.7} />
             </a>
-            <Link href={`/terapeut/analize/${m.review.id}`} aria-label="Scrie-i un mesaj" className="absolute grid size-[35px] place-items-center rounded-full bg-white" style={{ left: 215, top: 7 }}>
+            <Link href={patientApp ? "#help" : `/terapeut/analize/${m.review.id}`} aria-label={patientApp ? "Scrie-i kinetoterapeutului" : "Scrie-i un mesaj"} className={cn("absolute grid place-items-center rounded-full bg-white", patientApp ? "size-[40px]" : "size-[35px]")} style={{ left: patientApp ? 238 : 215, top: patientApp ? 12 : 7, boxShadow: patientApp ? ELEV.inner : undefined }}>
               <MessageCircle className="size-4" strokeWidth={1.7} />
             </Link>
-          </div>
+          </Bubble>
 
+          {/* Every tab but Overview owns the centre and the right panel. */}
+          {/* Tabs are laid out in 1920 x 900 patient-stage px (frame.tsx AREA). */}
+          {view !== "overview" && <TabView view={view} m={m} />}
+
+          {view === "overview" && (
+            <>
+          {/* Centre column moves right with the tabs on the patient stage. */}
+          <div className="absolute top-0" style={{ left: patientApp ? PATIENT_DX : 0 }}>
           {/* ---- Centre: the body ---- */}
-          <div data-ref="figure" style={box(FIG.x, FIG.y, FIG.w, FIG.h)}>
+          {/* On the 900-tall patient stage the canvas stops at the stage's foot, so the page doesn't scroll. */}
+          <div data-ref="figure" style={box(FIG.x, FIG.y, FIG.w, patientApp ? PH - FIG.y : FIG.h)}>
             <MuscleFigure markers={markers} zoom={zoom} rotate={rotate} onPick={(k) => setFocus(k as BodyPoint)} onExpandedMove={onExpandedMove} />
           </div>
           {/* Lower legs fade into a frosted band, as in the picture. */}
           <div aria-hidden className="pointer-events-none absolute" style={{ left: 380, top: 738, width: 210, height: 74, backdropFilter: "blur(6px)", background: "linear-gradient(180deg, rgba(236,236,232,0) 0%, rgba(236,236,232,0.75) 35%, rgba(236,236,232,0.75) 70%, rgba(236,236,232,0) 100%)" }} />
-          {connector && (
+          {connector && !patientApp && (
             <svg aria-hidden className="pointer-events-none absolute top-0 left-0" width={W} height={H} style={{ zIndex: 10 }}>
               <path data-connector d={connector} fill="none" stroke="#ffffff" strokeWidth={1.6} />
             </svg>
@@ -440,9 +582,14 @@ export function PatientOverview() {
           >
             <MoveHorizontal className="size-[18px]" strokeWidth={1.5} />
           </button>
+          </div>
 
           {/* ---- Right: the sent set ---- */}
-          <Link href="/terapeut" data-ref="tab-home" aria-label="Toate exercițiile" className="grid place-items-center rounded-full bg-white" style={box(661, 104, 53, 53)}>
+          {patientApp ? (
+            <SentSetPanel m={m} activeTab={activeTab} onTab={setTab} />
+          ) : (
+          <>
+          <Link href={patientApp ? "#plan" : "/terapeut"} data-ref="tab-home" aria-label="Toate exercițiile" className="grid place-items-center rounded-full bg-white" style={box(661, 104, 53, 53)}>
             <House className="size-[18px]" strokeWidth={1.5} />
           </Link>
           {/* Tabs: the picture's widths are the minimum; a longer exercise name widens its tab. */}
@@ -466,9 +613,12 @@ export function PatientOverview() {
                 </button>
               );
             })}
-            <Link href="/start" data-ref="tab-add" aria-label="Adaugă un exercițiu" className="ml-1.5 grid size-[53px] shrink-0 place-items-center rounded-full" style={{ background: C.lime }}>
-              <Plus className="size-5" strokeWidth={1.6} />
-            </Link>
+            {/* The patient doesn't add exercises; the physio does. */}
+            {!patientApp && (
+              <Link href="/start" data-ref="tab-add" aria-label="Adaugă un exercițiu" className="ml-1.5 grid size-[53px] shrink-0 place-items-center rounded-full" style={{ background: C.lime }}>
+                <Plus className="size-5" strokeWidth={1.6} />
+              </Link>
+            )}
           </div>
 
           <section data-ref="right-panel" aria-label="Setul trimis" className="rounded-l-[34px]" style={{ ...box(663, 168, 873, 644), background: C.panel }} />
@@ -496,25 +646,27 @@ export function PatientOverview() {
 
           <div data-ref="contact-pill" className="rounded-full" style={{ ...box(982, 190, 169, 54), background: C.surface }}>
             <span className="absolute grid size-[38px] place-items-center rounded-full text-[12px] font-bold" style={{ left: 8, top: 8, background: "#c9c9c1" }}>
-              {m.patient.initials}
+              {patientApp ? THERAPIST.initials : m.patient.initials}
             </span>
-            <div className="absolute leading-tight" style={{ left: 54, top: 10 }}>
+            <div className="absolute leading-tight whitespace-nowrap" style={{ left: 54, top: 10 }}>
               <div className="text-[11px]" style={{ color: C.grey }}>
-                Trimis de
+                {patientApp ? "Kinetoterapeutul tău" : "Trimis de"}
               </div>
-              <div className="text-[13px] font-semibold">{m.patient.name}</div>
+              <div className="text-[13px] font-semibold">{patientApp ? THERAPIST.name : m.patient.name}</div>
             </div>
           </div>
-          <a href="tel:" data-ref="contact-call" aria-label={`Sună-l pe ${m.patient.name}`} className="grid place-items-center rounded-full" style={{ ...box(1154, 190, 53, 53), background: C.surface }}>
+          <a href="tel:" data-ref="contact-call" aria-label={patientApp ? `Sună-o pe ${THERAPIST.name}` : `Sună-l pe ${m.patient.name}`} className="grid place-items-center rounded-full" style={{ ...box(1154, 190, 53, 53), background: C.surface }}>
             <Phone className="size-[17px]" strokeWidth={1.5} />
           </a>
-          <Link href={`/terapeut/analize/${m.review.id}`} data-ref="contact-msg" aria-label="Răspunde la set" className="grid place-items-center rounded-full" style={{ ...box(1209, 190, 53, 53), background: C.surface }}>
+          <Link href={patientApp ? "#help" : `/terapeut/analize/${m.review.id}`} data-ref="contact-msg" aria-label={patientApp ? "Scrie-i kinetoterapeutului" : "Răspunde la set"} className="grid place-items-center rounded-full" style={{ ...box(1209, 190, 53, 53), background: C.surface }}>
             <MessageCircle className="size-[17px]" strokeWidth={1.5} />
           </Link>
 
-          <div data-ref="meta-1" className="grid place-items-center rounded-b-[18px] text-center text-[12px] leading-tight tnum" style={{ ...box(1328, 172, 88, 61), background: "#f6f6f4" }}>
-            {m.time ? `ora ${m.time}` : m.date}
-          </div>
+          {!patientApp && (
+            <div data-ref="meta-1" className="grid place-items-center rounded-b-[18px] text-center text-[12px] leading-tight tnum" style={{ ...box(1328, 172, 88, 61), background: "#f6f6f4" }}>
+              {m.time ? `ora ${m.time}` : m.date}
+            </div>
+          )}
           <div data-ref="meta-2" className="grid place-items-center rounded-b-[18px] text-center text-[11.5px] leading-tight" style={{ ...box(1419, 172, 88, 61), background: "#f6f6f4", color: C.grey }}>
             Date
             <br />
@@ -534,7 +686,7 @@ export function PatientOverview() {
                 >
                   {c.label}
                   <span className="grid size-[24px] place-items-center rounded-full text-[10.5px] font-semibold tnum" style={{ background: c.on ? C.lime : "#e6e6e2", color: c.on ? C.ink : C.grey }}>
-                    {c.value}
+                    <NumberFlow value={Number(c.value)} format={{ minimumIntegerDigits: 2 }} />
                   </span>
                 </div>
               );
@@ -542,12 +694,12 @@ export function PatientOverview() {
           })()}
 
           <div className="absolute text-[13px] font-semibold" style={{ left: 682, top: 337 }}>
-            Seturi trimise
+            {patientApp ? "Seturile tale" : "Seturi trimise"}
           </div>
           {m.sets.map((st, i) => (
             <Link
               key={st.date + st.exercise}
-              href={st.newest ? `/terapeut/analize/${m.review.id}` : "/terapeut"}
+              href={patientApp ? "#plan" : st.newest ? `/terapeut/analize/${m.review.id}` : "/terapeut"}
               data-ref={`rec-${i + 1}`}
               className="rounded-[28px] text-white"
               style={{ ...box(685, [365, 511, 655][i], 146, i === 2 ? 142 : 139), background: "old" in st && st.old ? C.recOld : C.rec }}
@@ -584,13 +736,15 @@ export function PatientOverview() {
                 {it.reps.length ? `rep. ${it.reps.join(", ")}` : "alte seturi"}
               </span>
               <p className="absolute text-[12.5px] leading-[19px]" style={{ left: 19, right: 17, top: i === 0 ? 70 : 70, color: "#3f4443" }}>
-                {it.text}
+                {patientApp ? it.text.replace("Pacientul scrie:", "Ai scris:") : it.text}
               </p>
             </article>
           ))}
-          <Link href={`/terapeut/analize/${m.review.id}`} data-ref="issue-add" aria-label="Adaugă o notă" className="grid place-items-center rounded-full" style={{ ...box(1383, 430, 53, 53), background: "#f4f4f2" }}>
-            <Plus className="size-5" strokeWidth={1.5} />
-          </Link>
+          {!patientApp && (
+            <Link href={`/terapeut/analize/${m.review.id}`} data-ref="issue-add" aria-label="Adaugă o notă" className="grid place-items-center rounded-full" style={{ ...box(1383, 430, 53, 53), background: "#f4f4f2" }}>
+              <Plus className="size-5" strokeWidth={1.5} />
+            </Link>
+          )}
 
           <div className="absolute text-[13px] font-semibold" style={{ left: 880, top: 570 }}>
             Recomandat
@@ -604,20 +758,27 @@ export function PatientOverview() {
               const label = TAB_LABEL[e.slug] ?? e.name;
               const [left, w] = slots[i];
               return (
-                <span key={e.slug} data-ref={`rec-chip-${i + 1}`} className="flex items-center justify-center rounded-full text-[15px]" style={{ ...box(left, 594, w, 53), background: "#f6f6f4" }}>
+                <Link key={e.slug} href={`/exercitiu/${e.slug}`} data-ref={`rec-chip-${i + 1}`} className="flex items-center justify-center rounded-full text-[15px]" style={{ ...box(left, 594, w, 53), background: "#f6f6f4" }}>
                   {label}
-                </span>
+                </Link>
               );
             });
           })()}
-          <Link href="/start" data-ref="rec-chip-add" aria-label="Adaugă în program" className="grid place-items-center rounded-full" style={{ ...box(1216, 594, 53, 53), background: C.surface }}>
-            <Plus className="size-5" strokeWidth={1.5} />
-          </Link>
+          {!patientApp && (
+            <Link href="/start" data-ref="rec-chip-add" aria-label="Adaugă în program" className="grid place-items-center rounded-full" style={{ ...box(1216, 594, 53, 53), background: C.surface }}>
+              <Plus className="size-5" strokeWidth={1.5} />
+            </Link>
+          )}
 
           <div className="absolute text-[13px] font-semibold" style={{ left: 880, top: 664 }}>
             Repetări cu greșeli
           </div>
-          {m.pins.slice(0, 4).map((p, i) => {
+          {patientApp && (
+            <div className="absolute" style={{ left: 880, top: 694 }}>
+              <RepTracker reps={m.rec.reps} words={new Map(m.pins.map((p) => [p.n, p.word]))} width={620} />
+            </div>
+          )}
+          {!patientApp && m.pins.slice(0, 4).map((p, i) => {
             const X = [882, 1018, 1174, 1306][i];
             const Y = [690, 732, 703, 747][i];
             return (
@@ -632,8 +793,9 @@ export function PatientOverview() {
               </div>
             );
           })}
+          {!patientApp && (
           <Link
-            href={`/terapeut/analize/${m.review.id}`}
+            href={patientApp ? "#help" : `/terapeut/analize/${m.review.id}`}
             data-ref="pin-add"
             aria-label={m.pins.length > 4 ? `Încă ${m.pins.length - 4} repetări` : "Deschide analiza"}
             className="grid place-items-center rounded-full bg-white text-[13px] font-semibold"
@@ -641,9 +803,17 @@ export function PatientOverview() {
           >
             {m.pins.length > 4 ? `+${m.pins.length - 4}` : <Plus className="size-5" strokeWidth={1.5} />}
           </Link>
-          <span className="absolute w-px" style={{ left: 1474, top: 746, height: 49, background: "#d9d9d5" }} aria-hidden />
+          )}
+          {!patientApp && <span className="absolute w-px" style={{ left: 1474, top: 746, height: 49, background: "#d9d9d5" }} aria-hidden />}
+          </>
+          )}
+            </>
+          )}
 
           {/* ---- Bottom: days ---- */}
+          {/* The patient app has no day strip (Alex removed it, 2026-12-05): the panels run down to the contact row instead. */}
+          {patientApp ? null : (
+          <>
           <div data-ref="timeline-track" className="rounded-full" style={{ ...box(335, 829, 1046, 60), background: C.row }} />
           <div data-ref="timeline-range" className="rounded-full" style={{ ...box(341, 831, Math.round(119 + step), 57), background: C.dark }}>
             <span className="absolute top-[16px] left-[11px] h-[25px] w-[2px] rounded-full bg-white/90" />
@@ -674,6 +844,8 @@ export function PatientOverview() {
           <button type="button" data-ref="timeline-out" aria-label="Mai multe zile" onClick={() => setDayCount((c) => Math.min(14, c + 2))} className="grid place-items-center rounded-full bg-white" style={box(1440, 829, 60, 60)}>
             <Minus className="size-5" strokeWidth={1.5} />
           </button>
+          </>
+          )}
         </div>
       </div>
     </div>
