@@ -72,7 +72,7 @@ Next.js 16 (App Router, `src/`, TypeScript, Tailwind 4, ESLint). Repo: github.co
 
 ## Video meetings (LiveKit, `docs/meeting.md`)
 - `/meeting/[room]` + `POST /api/meeting/token` (`src/server/meeting/`). Identity = Supabase user id; name/role from `profiles`, signed into the token (`attributes.role`). Env: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (server-only), optional `MEETING_ROOMS`, `MEETING_ALLOWED_EMAILS`.
-- Hosting: Cloudflare Workers via OpenNext (`wrangler.jsonc`, `npm run deploy`, `docs/cloudflare.md`); `.env.local` values are copied into the Worker at build. Before that, a Quick Tunnel (`cloudflared tunnel --url http://localhost:3000`) to `next start` also works. Don't build (`next build`, `npm run preview`) in a checkout whose `npm run start` serves a tunnel: it overwrites `.next`.
+- Hosting: Cloudflare Workers via OpenNext, live at https://spgen.savapass-alex.workers.dev (Alex's Cloudflare account; first deployed 2026-12-05) (`wrangler.jsonc`, `npm run deploy`, `docs/cloudflare.md`); `.env.local` values are copied into the Worker at build. Before that, a Quick Tunnel (`cloudflared tunnel --url http://localhost:3000`) to `next start` also works. Don't build (`next build`, `npm run preview`) in a checkout whose `npm run start` serves a tunnel: it overwrites `.next`.
 - Local test without Cloud: `brew install livekit`, `livekit-server --dev` (devkey/secret, ws://localhost:7880). Several accounts in one browser: `localhost`, `p1.localhost`, `p2.localhost` (Next dev blocks `127.0.0.1`). The Claude browser pane blocks camera/mic, so it only tests the no-device path.
 - LiveKit reports camera/mic refusal on join through `LiveKitRoom.onError`, not `onMediaDeviceFailure`: use `MediaDeviceFailure.getFailure(e)`.
 

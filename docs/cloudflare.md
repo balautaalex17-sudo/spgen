@@ -1,6 +1,6 @@
 # Deploying to Cloudflare Workers (OpenNext)
 
-The whole Next.js app runs as one Cloudflare Worker, built by `@opennextjs/cloudflare`. Result: a fixed HTTPS link, e.g. `https://spgen.<your-subdomain>.workers.dev`, with no laptop or tunnel running. Supabase and LiveKit Cloud stay where they are.
+The whole Next.js app runs as one Cloudflare Worker, built by `@opennextjs/cloudflare`. Live: **https://spgen.savapass-alex.workers.dev** (Cloudflare account balautaalex17, first deployed 2026-12-05). A fixed HTTPS link, with no laptop or tunnel running. Supabase and LiveKit Cloud stay where they are.
 
 ## Files
 
@@ -53,5 +53,5 @@ Builds the Worker and serves it in workerd on http://localhost:8787. It writes `
 
 ## Not verified
 
-- An actual deploy to a Cloudflare account (needs your login) and calls through the deployed URL.
+- Calls between devices through the deployed URL (deploy, pages, sign-in and token issue were checked live on 2026-12-05).
 - Every interaction of every screen on Workers: all routes returned 200 and `/app`, `/meeting/rehab-test-01` rendered and hydrated without console errors.
