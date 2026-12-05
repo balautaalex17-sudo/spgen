@@ -25,7 +25,7 @@ const TABS: BarTab[] = [
 ];
 
 const HELP: BarTab = { view: "help", label: "Help", icon: CircleHelp };
-const MENU = [
+export const MENU = [
   { href: "/date-corporale", label: "Datele tale corporale" },
   { href: "/autentificare", label: "Schimbă contul" },
 ];
@@ -41,7 +41,7 @@ function initialsOf(name: string) {
 }
 
 /** The signed-in account's name and initials; null while loading or signed out (the bar then keeps its sample name). */
-function useSignedInName() {
+export function useSignedInName() {
   const [who, setWho] = useState<{ name: string; initials: string } | null>(null);
   useEffect(() => {
     let live = true;
