@@ -62,7 +62,7 @@ export function KinetoMeet() {
         <h1 className="absolute flex items-baseline gap-3 text-[20px] font-semibold" style={{ left: 32, top: 26 }}>
           {MONTHS[NOW.getMonth()]}
           <span className="text-[14px] font-normal" style={{ color: T.mute }}>
-            {MONTH.length} ședințe, date demonstrative
+            {MONTH.length} ședințe, date demonstrative; „Trimite linkul” doar marchează, emailul nu pleacă încă
           </span>
         </h1>
 
