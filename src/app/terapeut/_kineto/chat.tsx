@@ -16,7 +16,8 @@ import { OVERVIEW_PATIENTS } from "../_overview/model";
 import { BAR_H } from "../_overview/today/top-bar";
 import { AREA, ZOOM } from "../_overview/today/today";
 import { SH, T } from "../_overview/today/tokens";
-import { NOW, ROOM, SESSIONS, ZONE_LABEL, bookedFor, isPast, startOf } from "./data";
+import { rosterOf, useGroupSeats, type GroupSeats } from "@/lib/group-seats";
+import { NOW, ROOM, SESSIONS, ZONE_LABEL, isPast, startOf } from "./data";
 
 /** The search pill and day chips, a step darker than white. */
 const CELL = "#f4f3f4";
@@ -116,9 +117,9 @@ const longDate = (dmy: string) => {
   return `${d} ${MONTHS[m - 1]}${y === NOW.getFullYear() ? "" : ` ${y}`}`;
 };
 
-/** The next live session the patient booked a seat in, in words. */
-function nextSession(p: SamplePatient) {
-  const s = SESSIONS.find((x) => !isPast(x) && bookedFor(x).some((b) => b.name === p.name));
+/** The next live session the patient booked a seat in (real bookings only), in words. */
+function nextSession(p: SamplePatient, seats: GroupSeats) {
+  const s = SESSIONS.find((x) => !isPast(x) && rosterOf(seats, x).some((b) => b.name === p.name));
   if (!s) return null;
   const d = startOf(s);
   const day = d.toDateString() === NOW.toDateString() ? "azi" : `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
@@ -144,7 +145,8 @@ export function KinetoChat() {
   const p = patientOf(open.id);
   const unread = threads.filter((t) => t.unread).length;
   const shown = threads.filter((t) => fold(patientOf(t.id).name).includes(fold(query.trim())));
-  const next = nextSession(p);
+  const seats = useGroupSeats();
+  const next = nextSession(p, seats);
   const text = draft[open.id] ?? "";
   const exercises = EXERCISES.filter((e) => e.zones.includes(open.zone));
 

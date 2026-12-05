@@ -3,16 +3,19 @@
 // right) and pre-join 1412 (dark camera preview with the live skeleton, the session card beside it). Same size as
 // the Overview: stage boxes in an area scaled by ZOOM under the 68 px bar, 44 px edges. "Intră în ședință" opens the
 // LiveKit meeting (/meeting/[room], teammate's code) with ?join=1 so it joins straight away.
-// Sessions, seats and hours are sample data (src/lib/data/sample.ts) and the screen says so.
+// The sessions and their hours are the same list the kineto Calendar shows (src/lib/data/groups.ts, same demo clock:
+// Saturday 5 December, 17:00), and the screen says the schedule is sample data. Seats are only the ones patients
+// booked (no invented participants): "Liber" books a real seat through /api/groups when signed in, so the physio
+// sees it (src/lib/group-seats.ts); signed out it stays in this tab.
 import { Camera, CameraOff, Check, ChevronLeft, Mic, MicOff, Video } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { DEMO_ROOM, LIVE_SESSIONS, PLAN, THERAPIST, type LiveSession } from "@/lib/data/sample";
+import { GROUP_NOW, GROUP_ROOM, PATIENT_GROUPS, isPast, seatsLeft, type GroupSession } from "@/lib/data/groups";
+import { PLAN, THERAPIST } from "@/lib/data/sample";
+import { bookSeat, takenIn, useGroupSeats } from "@/lib/group-seats";
 import { createPoseLandmarker } from "@/lib/pose-model";
 import { drawSkeleton, highlightFor } from "@/lib/skeleton-draw";
 import type { Pt } from "@/lib/motion";
 import type { buildOverview } from "../model";
-import { TODAY } from "../model";
-import { setBooked, useBooked } from "../tabs/meet-live";
 import { SH, T } from "./tokens";
 import { BAR_H } from "./top-bar";
 import { AREA, ZOOM } from "./today";
@@ -20,23 +23,20 @@ import { AREA, ZOOM } from "./today";
 type Model = ReturnType<typeof buildOverview>;
 
 const GREEN = "#4caf6a";
-const TODAY_ISO = TODAY.split(".").reverse().join("-");
-const SESSIONS = [...LIVE_SESSIONS].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+const SESSIONS = PATIENT_GROUPS;
 const WD = ["du", "lu", "ma", "mi", "jo", "vi", "sâ"];
 const WEEKDAY = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
 const ZONE: Record<string, string> = { genunchi: "Genunchi", umar: "Umăr", glezna: "Gleznă" };
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
-const isPast = (l: LiveSession) => l.date < TODAY_ISO;
-const tomorrow = (iso: string) => (day(iso).getTime() - day(TODAY_ISO).getTime()) / 864e5 === 1;
-const when = (l: LiveSession) => `${tomorrow(l.date) ? "Mâine · " : ""}${WEEKDAY[day(l.date).getUTCDay()]} ${Number(l.date.slice(8))} decembrie`;
+const TODAY_ISO = `${GROUP_NOW.getFullYear()}-${String(GROUP_NOW.getMonth() + 1).padStart(2, "0")}-${String(GROUP_NOW.getDate()).padStart(2, "0")}`;
+const daysAway = (iso: string) => (day(iso).getTime() - day(TODAY_ISO).getTime()) / 864e5;
+const when = (l: GroupSession) => `${daysAway(l.date) === 0 ? "Azi · " : daysAway(l.date) === 1 ? "Mâine · " : ""}${WEEKDAY[day(l.date).getUTCDay()]} ${Number(l.date.slice(8))} decembrie`;
 
-/** The sample patient's seat is the demo room's session; it opens the room that works with no server setup. */
-const MINE = DEMO_ROOM;
 // Every session of this demo opens the one room the server allows without config (MEETING_ROOMS defaults to it).
-const ROOM = "rehab-test-01";
+const ROOM = GROUP_ROOM;
 /** The exercise the trainer supervises in the meeting (pistol squat or shoulder taps, src/lib/meeting/supervise.ts). */
 const EXERCISE: Record<string, string> = { umar: "atingeri de umăr din plank" };
-const exerciseFor = (l: LiveSession) => EXERCISE[l.zone] ?? "genuflexiune pe un picior";
+const exerciseFor = (l: GroupSession) => EXERCISE[l.zone] ?? "genuflexiune pe un picior";
 
 const card = "absolute rounded-[28px] bg-white";
 const Dot = () => <span aria-hidden className="mx-[10px] inline-block size-1 rounded-full align-middle" style={{ background: T.mute }} />;
@@ -90,21 +90,23 @@ function SeatMeter({ used, held, total }: { used: number; held: number; total: n
 }
 
 export function MeetScreen({ m }: { m: Model }) {
-  const booked = useBooked();
-  const [selId, setSelId] = useState(SESSIONS.find((l) => l.code === MINE)?.id ?? SESSIONS[0].id);
+  const seats = useGroupSeats();
+  const [selId, setSelId] = useState(SESSIONS.find((l) => !isPast(l))?.id ?? SESSIONS[0].id);
   const [prejoin, setPrejoin] = useState(false);
   const sel = SESSIONS.find((l) => l.id === selId)!;
-  const mine = (l: LiveSession) => l.code === MINE || booked.includes(l.id);
-  const taken = (l: LiveSession) => l.taken + (booked.includes(l.id) ? 1 : 0);
-  const free = (l: LiveSession) => Math.max(0, l.seats - taken(l));
-  // Monthly limit: the plan's live hours minus the ones used and every upcoming seat already held.
-  const hoursLeft = PLAN.liveHours - PLAN.usedLive - SESSIONS.filter((l) => !isPast(l) && mine(l)).length;
-  const hourOf = (l: LiveSession) => PLAN.usedLive + 1 + SESSIONS.filter((x) => !isPast(x) && mine(x) && x.date < l.date).length;
+  // The seats this account booked (real when signed in, this tab only when signed out).
+  const mine = (l: GroupSession) => seats.mine.includes(l.id);
+  const taken = (l: GroupSession) => takenIn(seats, l);
+  const free = (l: GroupSession) => Math.max(0, l.seats - taken(l));
+  // Monthly limit: the plan's live hours minus every seat held this month (the server checks the same).
+  const hoursLeft = seatsLeft(seats.mine);
+  const used = SESSIONS.filter((l) => isPast(l) && mine(l)).length;
+  const hourOf = (l: GroupSession) => used + 1 + SESSIONS.filter((x) => !isPast(x) && mine(x) && x.date < l.date).length;
 
   return (
     <div data-ref="meet-area" className="absolute" style={{ left: 0, top: BAR_H, width: AREA.w, height: AREA.h, transform: `scale(${ZOOM})`, transformOrigin: "0 0", color: T.ink }}>
       {prejoin ? (
-        <PreJoin session={sel} hour={hourOf(sel)} first={m.patient.name.split(" ")[0]} initial={m.patient.initials.slice(0, 1)} onBack={() => setPrejoin(false)} />
+        <PreJoin session={sel} taken={taken(sel)} hour={hourOf(sel)} first={m.patient.name.split(" ")[0]} initial={m.patient.initials.slice(0, 1)} onBack={() => setPrejoin(false)} />
       ) : (
         <>
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{
@@ -117,7 +119,7 @@ export function MeetScreen({ m }: { m: Model }) {
           {/* ---- The month's sessions, the whole screen (Alex: "just this on the whole screen") ---- */}
           <section className={card} style={{ left: 44, top: 44, width: AREA.w - 88, height: AREA.h - 88, boxShadow: SH.card }} aria-label="Ședințele din decembrie">
             <h2 className="absolute flex items-baseline gap-3 text-[20px] font-semibold" style={{ left: 32, top: 26 }}>Decembrie<span className="text-[14px] font-normal" style={{ color: T.mute }}>date demonstrative</span></h2>
-            <SeatMeter used={PLAN.usedLive} held={PLAN.liveHours - PLAN.usedLive - hoursLeft} total={PLAN.liveHours} />
+            <SeatMeter used={used} held={PLAN.liveHours - used - hoursLeft} total={PLAN.liveHours} />
             <ul>
               {SESSIONS.map((l, i) => {
                 const past = isPast(l);
@@ -137,16 +139,16 @@ export function MeetScreen({ m }: { m: Model }) {
                       <span className="mt-1 block text-[16px]" style={{ color: T.mute }}>{l.time}<Dot />{THERAPIST.name}<Dot />{ZONE[l.zone] ?? l.zone}</span>
                     </span>
                     <span className="w-[190px] shrink-0">
-                      <Seats taken={taken(l)} mine={mine(l)} />
+                      <Seats taken={taken(l)} mine={mine(l) && !past} />
                       <span className="mt-2 block text-[14px]" style={{ color: T.mute }}>{free(l) ? `${free(l)} ${free(l) === 1 ? "loc liber" : "locuri libere"}` : "plin"}</span>
                     </span>
                     <span className="flex w-[160px] shrink-0 justify-end text-[16px]">
                       {past ? (
-                        <span className="flex items-center gap-1.5" style={{ color: T.mute }}><Check className="size-4" aria-hidden />Ai fost</span>
+                        <span className="flex items-center gap-1.5" style={{ color: T.mute }}>{mine(l) ? <><Check className="size-4" aria-hidden />Ai fost</> : "Încheiată"}</span>
                       ) : mine(l) ? (
                         <button type="button" data-ref="meet-enter" aria-label={`Locul tău, ${when(l)}: intră în ședință`} onClick={() => { setSelId(l.id); setPrejoin(true); }} className="h-11 rounded-full px-5 font-semibold text-white transition-colors after:absolute after:inset-0 after:rounded-[22px] after:content-[''] hover:bg-[#000]! active:bg-[#3a3f43]!" style={{ background: T.ink }}>Locul tău</button>
                       ) : (
-                        <button type="button" data-ref="meet-book" aria-label={`Rezervă locul, ${when(l)}`} disabled={!free(l) || hoursLeft < 1} onClick={() => setBooked((ids) => [...ids, l.id])} className="h-11 rounded-full px-5 font-medium transition-transform enabled:active:scale-[0.97]" style={!free(l) || hoursLeft < 1 ? { background: T.well, color: T.mute } : { background: "#fff", boxShadow: SH.control }}>{!free(l) ? "Plin" : hoursLeft < 1 ? "Limită atinsă" : "Liber"}</button>
+                        <button type="button" data-ref="meet-book" aria-label={`Rezervă locul, ${when(l)}`} disabled={!free(l) || hoursLeft < 1} onClick={() => void bookSeat(l.id)} className="h-11 rounded-full px-5 font-medium transition-transform enabled:active:scale-[0.97]" style={!free(l) || hoursLeft < 1 ? { background: T.well, color: T.mute } : { background: "#fff", boxShadow: SH.control }}>{!free(l) ? "Plin" : hoursLeft < 1 ? "Limită atinsă" : "Liber"}</button>
                       )}
                     </span>
                   </li>
@@ -164,7 +166,9 @@ export function MeetScreen({ m }: { m: Model }) {
 type Track = "loading" | "on" | "off" | "error";
 
 /** Pre-join (mock 1412): the patient's real camera with the tracked skeleton, and the session beside it. */
-function PreJoin({ session, hour, first, initial, onBack }: { session: LiveSession; hour: number; first: string; initial: string; onBack: () => void }) {
+function PreJoin({ session, taken, hour, first, initial, onBack }: { session: GroupSession; taken: number; hour: number; first: string; initial: string; onBack: () => void }) {
+  // The others who booked the group: a count only, their names stay private to the physio.
+  const others = Math.max(0, taken - 1);
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [cam, setCam] = useState(true);
@@ -286,9 +290,8 @@ function PreJoin({ session, hour, first, initial, onBack }: { session: LiveSessi
           <div className="mt-[26px] flex items-center gap-3.5">
             <Avatar t={THERAPIST.initials} size={52} bg={T.navOn} />
             <div className="text-[18px]">{THERAPIST.name}<div className="text-[16px]" style={{ color: T.mute }}>kinetoterapeut</div></div>
-            <span className="ml-auto flex items-center gap-1.5" aria-label={`${session.taken} pacienți înscriși`}>
-              {["MC", "RS", "DT"].map((t) => <Avatar key={t} t={t} size={38} />)}
-              <span className="ml-1.5 text-[16px]" style={{ color: T.mute }}>+{Math.max(0, session.taken - 4)}</span>
+            <span className="ml-auto text-[16px]" style={{ color: T.mute }}>
+              {others ? `și încă ${others === 1 ? "un pacient" : `${others} pacienți`}` : "doar tu, deocamdată"}
             </span>
           </div>
           <div className="mt-[30px] h-px" style={{ background: T.hair }} />

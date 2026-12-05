@@ -3,7 +3,8 @@
 // Kineto Calendar, the month (Alex picked mock 1502 on 2026-12-05: "this is good"). Same geometry as the patient
 // Plan tab: a 2043 x 885 area at ZOOM under the 68 bar, 44 edges, the month card on the left (x 44, y 184) and the
 // picked session on the right (x 1570, y 76), both ending at y 810. Every session chip is a button that retargets
-// the right card. All of it is sample data, and the screen says so.
+// the right card. The schedule is sample data, and the screen says so; the participants are only patients who
+// booked a seat from their Meet tab (no invented ones since 2026-12-05).
 // Calendar is also where the live session starts (Alex, 2026-12-05: "combina calendar si meet intr-unul"): the one
 // room link sits top right, and today's next session has "Pornește ședința", which opens the real LiveKit room as
 // the signed-in account (/meeting/rehab-test-01?join=1, the room patients reach from their Meet tab).
@@ -14,7 +15,8 @@ import { box } from "../_overview/frame";
 import { BAR_H } from "../_overview/today/top-bar";
 import { AREA, ZOOM } from "../_overview/today/today";
 import { SH, T } from "../_overview/today/tokens";
-import { NEXT, NOW, ROOM, SESSIONS, ZONE_LABEL, bookedFor, isPast, type KinetoSession } from "./data";
+import { rosterOf, takenIn, useGroupSeats } from "@/lib/group-seats";
+import { NEXT, NOW, ROOM, SESSIONS, ZONE_LABEL, isPast, type KinetoSession } from "./data";
 import { useSent } from "./sent";
 
 const PATH = `/meeting/${ROOM}`;
@@ -49,7 +51,7 @@ function whenLabel(s: KinetoSession) {
   const day = new Date(y, m - 1, d);
   const today = sameDay(day, NOW);
   if (s.id === NEXT.id) return `Următoarea · azi la ${s.time}`;
-  if (isPast(s)) return today ? `Ținută · azi la ${s.time}` : `Ținută · ${WEEKDAYS[day.getDay()]}, ${d} ${MONTHS[m - 1].toLowerCase()}`;
+  if (isPast(s)) return today ? `Trecută · azi la ${s.time}` : `Trecută · ${WEEKDAYS[day.getDay()]}, ${d} ${MONTHS[m - 1].toLowerCase()}`;
   return `${WEEKDAYS[day.getDay()]}, ${d} ${MONTHS[m - 1].toLowerCase()} · ${s.time}`;
 }
 
@@ -65,10 +67,13 @@ export function KinetoCalendar() {
   const [month, setMonth] = useState({ y: NOW.getFullYear(), m: NOW.getMonth() });
   const [pick, setPick] = useState(NEXT.id);
   const [sent, setSent] = useSent();
+  // Seats patients booked from their Meet tab (real when signed in) come on top of the sample ones.
+  const seats = useGroupSeats();
+  const taken = (s: KinetoSession) => takenIn(seats, s);
   const sel = SESSIONS.find((s) => s.id === pick)!;
   const days = monthDays(month.y, month.m);
   const inMonth = SESSIONS.filter((s) => s.date.startsWith(`${month.y}-${String(month.m + 1).padStart(2, "0")}`));
-  const booked = inMonth.reduce((n, s) => n + s.taken, 0);
+  const booked = inMonth.reduce((n, s) => n + taken(s), 0);
   const shift = (d: number) => setMonth(({ y, m }) => ({ y: m + d < 0 ? y - 1 : m + d > 11 ? y + 1 : y, m: (m + d + 12) % 12 }));
 
   // Month card geometry (area px): 7 columns inside 24 px padding, rows under the weekday labels.
@@ -83,7 +88,8 @@ export function KinetoCalendar() {
   const past = isPast(sel);
   /** Today's next session is the one the therapist can start from here. */
   const startable = sel.id === NEXT.id && !past;
-  const list = bookedFor(sel);
+  const list = rosterOf(seats, sel);
+  const selTaken = taken(sel);
   // Room for six patient rows; the start button takes one row's height, so one fewer then.
   const rows = startable ? 5 : 6;
   const shown = list.length > rows ? list.slice(0, rows - 1) : list;
@@ -220,7 +226,7 @@ export function KinetoCalendar() {
                     type="button"
                     data-session={s.id}
                     aria-pressed={on}
-                    aria-label={`${s.title}, ${day.getDate()} ${MONTHS[day.getMonth()].toLowerCase()} la ${s.time}, ${s.taken} din ${s.seats} locuri`}
+                    aria-label={`${s.title}, ${day.getDate()} ${MONTHS[day.getMonth()].toLowerCase()} la ${s.time}, ${taken(s)} din ${s.seats} locuri`}
                     onClick={() => setPick(s.id)}
                     className="lb-control absolute flex h-[26px] items-center gap-[6px] overflow-hidden rounded-[13px] px-[10px] text-[13px] whitespace-nowrap"
                     style={{
@@ -236,7 +242,7 @@ export function KinetoCalendar() {
                     <b className="font-semibold">{s.time}</b>
                     {ZONE_LABEL[s.zone]}
                     <span className="ml-auto" style={{ color: on ? "#fff" : T.mute }}>
-                      {s.taken} din {s.seats}
+                      {taken(s)} din {s.seats}
                     </span>
                   </button>
                 );
@@ -256,7 +262,7 @@ export function KinetoCalendar() {
             {sel.title}
           </h2>
           <p className="mt-[10px] flex items-center gap-[10px] text-[16px]" style={{ color: T.mute }}>
-            {sel.taken} din {sel.seats} locuri
+            {selTaken} din {sel.seats} locuri
             <Dot />o oră
             <Dot />
             grupa de {ZONE_LABEL[sel.zone].toLowerCase()}
@@ -294,25 +300,28 @@ export function KinetoCalendar() {
         <div className="absolute" style={{ left: 32, right: 32, bottom: 30 }}>
           {past ? (
             <p className="flex h-[60px] items-center justify-center gap-[10px] rounded-[30px] text-[17px]" style={{ background: T.well, color: T.ink }}>
-              <Check className="size-[18px]" strokeWidth={2.2} aria-hidden />
-              Ținută, {sel.taken === 1 ? "a venit un pacient" : `au venit ${sel.taken}`}
-            </p>
-          ) : sel.taken === 0 ? (
-            <p className="text-center text-[14px] leading-[20px]" style={{ color: T.mute }}>
-              Când rezervă cineva, îi trimiți linkul de aici.
+              {selTaken ? <Check className="size-[18px]" strokeWidth={2.2} aria-hidden /> : null}
+              {selTaken === 0 ? "Nu a rezervat nimeni" : `Ținută, ${selTaken === 1 ? "a venit un pacient" : `au venit ${selTaken}`}`}
             </p>
           ) : (
             <>
+              {/* Today's next session can be started even before anyone books: patients join from their Meet tab. */}
               {startable && (
                 <a
                   href={`${PATH}?join=1`}
                   data-ref="start-meeting"
-                  className="lb-control lb-fill-primary mb-[12px] flex h-[60px] w-full items-center justify-center gap-[10px] rounded-[30px] text-[18px] font-semibold"
+                  className={cn("lb-control lb-fill-primary flex h-[60px] w-full items-center justify-center gap-[10px] rounded-[30px] text-[18px] font-semibold", selTaken > 0 && "mb-[12px]")}
                 >
                   <Video className="size-5" strokeWidth={1.75} aria-hidden />
                   Pornește ședința
                 </a>
               )}
+              {selTaken === 0 ? (
+                <p className="mt-[12px] text-center text-[14px] leading-[20px]" style={{ color: T.mute }}>
+                  Când rezervă cineva, îi trimiți linkul de aici.
+                </p>
+              ) : (
+              <>
               <button
                 type="button"
                 data-ref="send-link"
@@ -324,10 +333,12 @@ export function KinetoCalendar() {
                 {sent[sel.id] ? "Marcat ca trimis" : "Trimite linkul participanților"}
               </button>
               <p className="mt-[12px] text-center text-[14px] leading-[20px]" style={{ color: T.mute }}>
-                {sel.taken === 1 ? "Pentru pacientul rezervat" : `Pentru cei ${sel.taken} pacienți`}, același link la fiecare ședință.
+                {selTaken === 1 ? "Pentru pacientul rezervat" : `Pentru cei ${selTaken} pacienți`}, același link la fiecare ședință.
                 <br />
                 Demonstrativ: emailul nu pleacă încă.
               </p>
+              </>
+              )}
             </>
           )}
         </div>

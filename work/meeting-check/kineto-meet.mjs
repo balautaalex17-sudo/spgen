@@ -38,6 +38,10 @@ async function device(who) {
   at.addGrant({ roomJoin: true, room: ROOM, canPublish: true, canSubscribe: true, canPublishData: true });
   const tok = await at.toJwt();
   await page.route("**/api/meeting/token", (r) => r.fulfill({ json: { serverUrl: "ws://localhost:7880", token: tok, room: ROOM, identity: p.id, name: p.name, role: p.role } }));
+  // Seats (no invented participants since 2026-12-05): the patient booked today's 18:00 group (l2) from the Meet tab.
+  await page.route("**/api/groups", (r) =>
+    r.fulfill({ json: who === "patient" ? { mine: ["l2"], counts: { l2: 1 }, people: null } : { mine: [], counts: { l2: 1 }, people: { l2: [{ name: people.patient.name }] } } }),
+  );
   return page;
 }
 
