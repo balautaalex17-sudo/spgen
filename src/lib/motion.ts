@@ -240,7 +240,7 @@ export const SQUAT_LIMITS = {
    */
   travel: 0.14,
   /** Standing knee may move left or right of where it was when standing by at most this (metres). */
-  kneeDrift: 0.08,
+  kneeDrift: 0.13,
   /** Hip tilt: the lifted side's hip lower than the standing side's (degrees). */
   pelvisDrop: 15,
   /** Trunk away from vertical. */
