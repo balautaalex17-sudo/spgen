@@ -1,0 +1,30 @@
+PASS tab is Marketplace
+PASS four item cards
+PASS first card pressed
+PASS no page scroll
+PASS all images load
+PASS card 2: right card shows its product (Disc de echilibru 100)
+PASS card 2: pressed
+PASS card 2: body callout (Glezna)
+PASS card 2: ring moved (826,790,0,0)
+PASS card 2: buy link is decathlon.ro (https://www.decathlon.ro/p/disc-echilibru-100-reversibil-si-modulabil-negru/357989/m8912826)
+PASS card 3: right card shows its product (Bandă elastică 5 kg)
+PASS card 3: pressed
+PASS card 3: body callout (Genunchiul)
+PASS card 3: ring moved (828,660,0,0)
+PASS card 3: buy link is decathlon.ro (https://www.decathlon.ro/p/banda-elastica-5-kg-albastru/359362/c406m8919795)
+PASS card 4: right card shows its product (Saltea de fitness confortabilă și aderentă)
+PASS card 4: pressed
+PASS card 4: body callout (Fesierii)
+PASS card 4: ring moved (842,482,0,0)
+PASS card 4: buy link is decathlon.ro (https://www.decathlon.ro/p/saltea-de-fitness-confortabila-si-aderenta-negru/375933/m8975459)
+PASS card 1: right card shows its product (Rulou de masaj neted)
+PASS card 1: pressed
+PASS card 1: body callout (Coapsa din față)
+PASS card 1: ring moved (828,571,0,0)
+PASS card 1: buy link is decathlon.ro (https://www.decathlon.ro/p/rulou-de-masaj-neted/333699/c382m8647288)
+PASS buy opens a new tab
+PASS keyboard selects a card
+PASS focused card has a ring/shadow
+PASS product card inside the stage (1098,147,767,700)
+PASS no console errors

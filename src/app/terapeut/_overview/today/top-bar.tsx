@@ -3,7 +3,7 @@
 // The patient app's top bar from Alex's picture (2026-12-05): a white bar across the stage with a hairline,
 // the yellow logo, six plain tabs with the open one in a pale yellow pill, and the account on the right.
 // Shared by all six tabs so the nav never jumps when you switch.
-import { ChevronDown, CircleHelp, ClipboardList, LayoutGrid, PersonStanding, ShieldCheck, ShoppingBag, Video } from "lucide-react";
+import { ChevronDown, CalendarDays, CircleHelp, LayoutGrid, PersonStanding, ShieldCheck, ShoppingBag, Video } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AppLink, PW, box, type View } from "../frame";
@@ -11,7 +11,7 @@ import { SH, T } from "./tokens";
 
 const TABS: { view: View; label: string; icon: typeof LayoutGrid; cx: number }[] = [
   { view: "overview", label: "Overview", icon: LayoutGrid, cx: 512 },
-  { view: "plan", label: "Plan", icon: ClipboardList, cx: 693 },
+  { view: "plan", label: "Plan", icon: CalendarDays, cx: 693 },
   { view: "marketplace", label: "Marketplace", icon: ShoppingBag, cx: 870 },
   { view: "prevention", label: "Prevention", icon: ShieldCheck, cx: 1071 },
   { view: "help", label: "Help", icon: CircleHelp, cx: 1243 },

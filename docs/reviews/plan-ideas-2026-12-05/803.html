@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><title>803 Plan: săptămână cu săptămână</title><link rel="stylesheet" href="base.css">
+<style>
+  .h2 { font-size: 20px; font-weight: 700; }
+  .wk { position: relative; border-radius: 24px; background: #fff; box-shadow: var(--sh-control), inset 0 0 0 1px var(--hair); padding: 18px 26px; }
+  .wk.now { background: var(--yellowWash); box-shadow: var(--sh-selected); }
+  .wk .top { display: flex; align-items: baseline; gap: 14px; }
+  .wk .top b { font-size: 20px; font-weight: 700; }
+  .wk .top .r { margin-left: auto; font-size: 15px; color: var(--mute); }
+  .segs { display: flex; gap: 5px; margin-top: 12px; }
+  .segs i { flex: 1; height: 6px; border-radius: 99px; background: var(--track); box-shadow: var(--sh-well); }
+  .segs i.d { background: var(--dark); box-shadow: none; }
+  .segs i.t { background: var(--yellow); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .dl { display: flex; align-items: center; gap: 16px; height: 46px; font-size: 16px; border-top: 1px solid #f1efe4; }
+  .dl:first-of-type { border-top: 0; }
+  .dl .d { width: 52px; color: var(--mute); }
+  .dl .s { flex: 1; }
+  .dl .m { color: var(--mute); width: 80px; text-align: right; }
+  .dl .k { width: 24px; display: grid; place-items: center; }
+  .prog { display: grid; grid-template-columns: 1fr 96px 96px 96px; align-items: center; height: 54px; font-size: 16px; border-top: 1px solid var(--hair); }
+  .prog .v { text-align: center; font-variant-numeric: tabular-nums; }
+  .prog .v.now { font-weight: 600; }
+  .prog .v.now span { display: inline-block; padding: 3px 10px; border-radius: 99px; background: var(--yellow); }
+</style></head>
+<body>
+<script src="bar.js"></script>
+
+<!-- Left: the plan at a glance -->
+<section class="card" style="left:44px;top:118px;width:380px;height:352px;padding:28px 28px">
+  <div class="mute" style="font-size:15px">Planul tău · date demonstrative</div>
+  <div style="font-size:32px;line-height:37px;font-weight:600;letter-spacing:-0.02em;margin-top:6px">Genunchi, după<br>operația de ligament</div>
+  <div class="mute" style="font-size:16px;margin-top:8px">12 săptămâni · de la Irina Pavel</div>
+  <div style="margin-top:24px;font-size:16px;font-weight:600">Ținta din săptămâna 12</div>
+  <p style="font-size:17px;line-height:24px;margin-top:4px;color:var(--body)">Urci scările fără să te ții și alergi ușor 10 minute.</p>
+  <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:24px"><span class="mute">Săptămâna 6 din 12</span><b>jumătate</b></div>
+  <div class="segs" style="margin-top:9px"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="t"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div style="display:grid;grid-template-columns:2fr 3fr 4fr 3fr;gap:5px;margin-top:9px;font-size:13px" class="mute"><span>Protejare</span><span>Mobilitate</span><span style="color:var(--ink);font-weight:600">Forță</span><span>Sport</span></div>
+</section>
+
+<section class="card" style="left:44px;top:486px;width:380px;height:390px;padding:26px 28px">
+  <span class="h2">Repere</span>
+  <div style="margin-top:20px;display:flex;flex-direction:column;gap:24px;font-size:17px">
+    <div style="display:flex;gap:14px;align-items:center"><span class="num done" style="width:34px;height:34px">{{check}}</span><span style="flex:1">Mers fără cârje</span><span class="mute">săpt. 3</span></div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="num done" style="width:34px;height:34px">{{check}}</span><span style="flex:1">30 s pe un picior</span><span class="mute">săpt. 5</span></div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="num on" style="width:34px;height:34px;font-size:14px">8</span><span style="flex:1;font-weight:600">Scări fără sprijin</span><span class="mute">în 2 săpt.</span></div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="num" style="width:34px;height:34px;font-size:14px">10</span><span style="flex:1">Alergare ușoară</span><span class="mute">săpt. 10</span></div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="num" style="width:34px;height:34px;font-size:14px">12</span><span style="flex:1">Înapoi la fotbal</span><span class="mute">săpt. 12</span></div>
+  </div>
+</section>
+
+<!-- Centre: the weeks -->
+<div class="abs" style="left:448px;top:118px;width:820px;display:flex;flex-direction:column;gap:12px">
+  <div class="wk" style="padding-bottom:20px">
+    <div class="top"><b>Săptămâna 5</b><span class="mute" style="font-size:15px">23 - 29 nov · Mobilitate</span><span class="r">6 din 6 zile făcute</span></div>
+    <div class="segs"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div>
+  </div>
+  <div class="wk now" style="padding-bottom:10px">
+    <div class="top"><b>Săptămâna 6</b><span class="mute" style="font-size:15px">30 nov - 6 dec · Forță și control</span><span class="r">4 din 6 zile</span></div>
+    <div class="segs"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="t"></i><i></i></div>
+    <div style="margin-top:10px">
+      <div class="dl"><span class="d">Lu 30</span><span class="s">Forță, echilibru</span><span class="m">20 min</span><span class="k">{{check}}</span></div>
+      <div class="dl"><span class="d">Ma 1</span><span class="s">Echilibru, pași cu bandă</span><span class="m">13 min</span><span class="k">{{check}}</span></div>
+      <div class="dl" style="color:var(--mute)"><span class="d">Mi 2</span><span class="s">Pauză</span><span class="m"></span><span class="k"></span></div>
+      <div class="dl"><span class="d">Jo 3</span><span class="s">Forță, echilibru, pași cu bandă</span><span class="m">28 min</span><span class="k">{{check}}</span></div>
+      <div class="dl"><span class="d">Vi 4</span><span class="s">Echilibru</span><span class="m">5 min</span><span class="k">{{check}}</span></div>
+      <div class="dl" style="font-weight:600"><span class="d" style="color:var(--ink)">Azi</span><span class="s">Forță și echilibru, 4 exerciții</span><span class="m">20 min</span><span class="k"></span></div>
+      <div class="dl"><span class="d">Du 6</span><span class="s">Echilibru, rulare pe coapsă</span><span class="m">10 min</span><span class="k"></span></div>
+    </div>
+  </div>
+  <div class="wk">
+    <div class="top"><b>Săptămâna 7</b><span class="mute" style="font-size:15px">7 - 13 dec · Forță și control</span><span class="r">6 zile, cam 22 min pe zi</span></div>
+    <p style="font-size:16px;line-height:23px;margin-top:8px;color:var(--body)">Ce se schimbă: genuflexiunea crește la 3 × 10. Intră echilibrul pe pernă, <b style="font-weight:600">îți trebuie o pernă de echilibru</b>.</p>
+  </div>
+  <div class="wk">
+    <div class="top"><b>Săptămâna 8</b><span class="mute" style="font-size:15px">14 - 20 dec · reper: scări fără sprijin</span><span class="r">verificare cu Irina pe 12 dec</span></div>
+  </div>
+  <div class="wk" style="padding-top:16px;padding-bottom:16px">
+    <div class="top"><b>Săptămânile 9-12</b><span class="mute" style="font-size:15px">21 dec - 17 ian · Înapoi la sport</span><span class="r">alergare ușoară din săpt. 10</span></div>
+  </div>
+</div>
+
+<!-- Right: how it grows -->
+<section class="card" style="left:1292px;top:118px;width:584px;height:530px;padding:26px 30px">
+  <div class="h2">Cum crește fiecare exercițiu</div>
+  <p class="mute" style="font-size:15px;margin-top:4px">Câte repetări îți cere planul, de acum până la final.</p>
+  <div style="margin-top:16px">
+    <div class="prog" style="border-top:0;height:30px;font-size:14px;color:var(--mute)"><span></span><span class="v">acum</span><span class="v">săpt. 8</span><span class="v">săpt. 11</span></div>
+    <div class="prog"><span>Genuflexiune pe un picior</span><span class="v now"><span>3 × 8</span></span><span class="v">3 × 10</span><span class="v">3 × 12</span></div>
+    <div class="prog"><span>Echilibru pe un picior</span><span class="v now"><span>30 s</span></span><span class="v">45 s</span><span class="v">60 s</span></div>
+    <div class="prog"><span>Pod fesier</span><span class="v now"><span>3 × 10</span></span><span class="v">3 × 12</span><span class="v">pe un picior</span></div>
+    <div class="prog"><span>Extensie cu bandă</span><span class="v now"><span>3 × 12</span></span><span class="v">3 × 15</span><span class="v">bandă tare</span></div>
+    <div class="prog"><span>Pași laterali cu bandă</span><span class="v now"><span>3 × 10</span></span><span class="v">3 × 12</span><span class="v">3 × 15</span></div>
+    <div class="prog"><span>Echilibru pe pernă</span><span class="v mute">nu încă</span><span class="v">3 × 30 s</span><span class="v">3 × 45 s</span></div>
+    <div class="prog"><span>Alergare ușoară</span><span class="v mute">nu încă</span><span class="v mute">nu încă</span><span class="v">10 min</span></div>
+  </div>
+</section>
+
+<section class="card" style="left:1292px;top:664px;width:584px;height:212px;padding:24px 30px">
+  <div class="h2">Echipament, când îți trebuie</div>
+  <div style="margin-top:12px;font-size:16px">
+    <div style="display:flex;align-items:center;height:42px;gap:12px"><span style="flex:1">Saltea, bandă elastică</span><span class="mute">le ai</span></div>
+    <div class="hr"></div>
+    <div style="display:flex;align-items:center;height:42px;gap:12px"><span style="flex:1;font-weight:600">Pernă de echilibru</span><span class="mute">din săpt. 7</span><span style="display:flex;align-items:center;gap:6px;font-weight:600">Vezi {{arrow}}</span></div>
+    <div class="hr"></div>
+    <div style="display:flex;align-items:center;height:42px;gap:12px"><span style="flex:1">Rolă de masaj</span><span class="mute">de duminică</span><span style="display:flex;align-items:center;gap:6px;font-weight:600">Vezi {{arrow}}</span></div>
+  </div>
+</section>
+
+<script>
+  document.body.innerHTML = document.body.innerHTML.replace(/\{\{(\w+)\}\}/g, (_, n) => ic(n, n === "check" ? 18 : 18, n === "check" ? 2.4 : 1.8));
+</script>
+</body></html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><title>901 Marketplace: trusa planului</title><link rel="stylesheet" href="base.css">
+<style>
+  h1 { font-size: 40px; line-height: 46px; font-weight: 600; letter-spacing: -0.025em; }
+  h1 span { color: var(--soft); font-weight: 500; }
+  .h2 { font-size: 20px; font-weight: 700; }
+  .kit { display: flex; align-items: center; gap: 18px; height: 112px; padding: 0 24px 0 14px; border-radius: 24px; background: #fff; box-shadow: var(--sh-card); }
+  .kit.sel { box-shadow: var(--sh-selected); background: var(--yellowWash); }
+  .kit img { width: 84px; height: 84px; object-fit: contain; border-radius: 18px; background: #fff; }
+  .kit .name { font-size: 18px; font-weight: 600; }
+  .kit .for { font-size: 15px; color: var(--mute); margin-top: 3px; }
+  .kit .right { margin-left: auto; text-align: right; white-space: nowrap; }
+  .kit .price { font-size: 20px; font-weight: 600; }
+  .have { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--mute); }
+  .have i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--dark); color: #fff; }
+  .ex { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 20px; background: var(--page); box-shadow: var(--sh-well); }
+  .ex b { display: block; font-size: 17px; font-weight: 600; }
+  .ex small { display: block; font-size: 14px; color: var(--mute); margin-top: 2px; }
+  .sum { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; height: 40px; }
+  .sum span:first-child { color: var(--mute); }
+</style></head>
+<body>
+<script src="bar.js"></script>
+
+<!-- Lead -->
+<div class="abs" style="left:60px;top:118px;width:640px">
+  <h1>Ai 2 din 4 lucruri.<br><span>Îți mai trebuie 125 de lei.</span></h1>
+  <p class="mute" style="font-size:16px;margin-top:10px">Trusa pentru planul Irinei · prețuri de pe decathlon.ro, citite pe 4 dec · date demonstrative</p>
+</div>
+
+<!-- Kit list -->
+<div class="abs" style="left:60px;top:268px;width:640px;display:flex;flex-direction:column;gap:14px">
+  <div class="kit sel"><img src="https://contents.mediadecathlon.com/p2097867/k$ff76020adc50b17d0dd99287d90ab3d3/picture.jpg?format=auto&f=640x0"><span><div class="name">Pernă de echilibru</div><div class="for">pentru echilibru pe pernă</div></span><span class="right"><div class="price tnum">69,99 lei</div><div class="for">îți lipsește</div></span></div>
+  <div class="kit"><img src="https://contents.mediadecathlon.com/p2280130/k$df5cc8996287c5b81c9f580ec7ef5231/picture.jpg?format=auto&f=640x0"><span><div class="name">Rolă de masaj</div><div class="for">pentru rulare pe coapsă</div></span><span class="right"><div class="price tnum">54,99 lei</div><div class="for">îți lipsește</div></span></div>
+  <div class="kit"><img src="https://contents.mediadecathlon.com/p3043042/k$5b265eb1d34e16624bee0d67b5969f87/picture.jpg?format=auto&f=640x0"><span><div class="name">Bandă elastică</div><div class="for">pentru extensie și pași laterali</div></span><span class="right"><span class="have"><i>{{check}}</i>ai deja</span></span></div>
+  <div class="kit"><img src="https://contents.mediadecathlon.com/p2939705/k$d7a55bba314b240514ffe5e8d27cb8f1/picture.jpg?format=auto&f=640x0"><span><div class="name">Saltea</div><div class="for">pentru pod fesier</div></span><span class="right"><span class="have"><i>{{check}}</i>ai deja</span></span></div>
+</div>
+
+<!-- Selected product -->
+<section class="card" style="left:732px;top:118px;width:640px;height:758px;padding:30px 34px">
+  <div class="mute" style="font-size:14px">DOMYOS · pe decathlon.ro</div>
+  <div style="font-size:30px;line-height:36px;font-weight:600;letter-spacing:-0.02em;margin-top:6px">Disc de echilibru 100,<br>reversibil și modulabil</div>
+  <img src="https://contents.mediadecathlon.com/p2097867/k$ff76020adc50b17d0dd99287d90ab3d3/picture.jpg?format=auto&f=640x0" style="display:block;width:330px;height:330px;object-fit:contain;margin:14px auto 0">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:8px">
+    <b class="tnum" style="font-size:40px;font-weight:600;letter-spacing:-0.02em">69,99 lei</b>
+    <span style="font-size:16px"><b class="tnum">4,6</b> <span class="mute">din 5, de la 638 de cumpărători</span></span>
+  </div>
+  <div style="font-size:16px;font-weight:600;margin-top:22px">Ce deblochează în planul tău</div>
+  <div class="ex" style="margin-top:10px"><span class="num" style="width:38px;height:38px;font-size:15px">6</span><span><b>Echilibru pe perna de echilibru</b><small>Același echilibru, pe o suprafață instabilă · gleznă și genunchi</small></span></div>
+  <div class="abs" style="left:34px;right:34px;bottom:30px;display:flex;gap:12px">
+    <span class="cta" style="flex:1;height:58px;font-size:18px">Vezi pe Decathlon {{arrow}}</span>
+    <span class="pill" style="height:58px;padding:0 24px;font-size:17px">Am deja una</span>
+  </div>
+</section>
+
+<!-- Right: what the kit gives, therapist note -->
+<section class="card" style="left:1404px;top:118px;width:472px;height:300px;padding:26px 30px">
+  <div class="h2">Cu trusa completă</div>
+  <div style="display:flex;gap:28px;margin-top:16px">
+    <div><b class="tnum" style="font-size:34px;font-weight:600">7</b> <span class="mute" style="font-size:15px">din 7 exerciții</span></div>
+    <div><b class="tnum" style="font-size:34px;font-weight:600">+2</b> <span class="mute" style="font-size:15px">față de azi</span></div>
+  </div>
+  <div class="hr" style="margin:20px 0 6px"></div>
+  <div class="sum"><span>Pernă de echilibru</span><span class="tnum">69,99 lei</span></div>
+  <div class="sum"><span>Rolă de masaj</span><span class="tnum">54,99 lei</span></div>
+  <div class="sum" style="font-weight:600"><span style="color:var(--ink)">Total</span><span class="tnum">124,98 lei</span></div>
+</section>
+
+<section class="card" style="left:1404px;top:434px;width:472px;height:262px;padding:26px 30px">
+  <div class="h2">Nu te grăbi</div>
+  <p style="font-size:16px;line-height:24px;color:var(--body);margin-top:10px">Poți face 5 din 7 exerciții fără să cumperi nimic. Perna și rola vin la final în listă, așa că le poți lua când ajungi la ele.</p>
+  <p style="font-size:16px;line-height:24px;margin-top:12px"><b>Bandă mai tare?</b> <span style="color:var(--body)">Întreab-o pe Irina înainte. Cea de 10 kg costă 29,99 lei.</span></p>
+</section>
+
+<section class="card" style="left:1404px;top:712px;width:472px;height:164px;padding:24px 22px 0 30px">
+  <div class="mute" style="font-size:14px">Recomandat de</div>
+  <div style="display:flex;align-items:center;gap:14px;margin-top:6px">
+    <span style="flex:1"><span style="display:block;font-size:18px">Irina Pavel</span><span class="mute" style="display:block;font-size:14px;margin-top:2px">„Perna o folosim din etapa de echilibru.”</span></span>
+    <span class="btn-dark" style="width:44px;height:44px">{{phone}}</span>
+    <span class="pill" style="width:44px;height:44px;padding:0;justify-content:center">{{msg}}</span>
+  </div>
+</section>
+
+<span class="abs mute" style="right:44px;bottom:6px;font-size:12px">901 · trusa planului</span>
+<script>
+  document.body.innerHTML = document.body.innerHTML.replace(/\{\{(\w+)\}\}/g, (_, n) => ic(n, n === "check" ? 16 : 19, n === "check" ? 2.6 : 1.8));
+</script>
+</body></html>

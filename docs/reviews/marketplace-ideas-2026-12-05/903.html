@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><title>903 Marketplace: exercițiile încuiate</title><link rel="stylesheet" href="base.css">
+<style>
+  h1 { font-size: 40px; line-height: 46px; font-weight: 600; letter-spacing: -0.025em; }
+  h1 span { color: var(--soft); font-weight: 500; }
+  .h2 { font-size: 20px; font-weight: 700; }
+  .row { display: flex; align-items: center; height: 70px; padding: 0 22px 0 16px; gap: 16px; border-radius: 22px; background: #fff; box-shadow: var(--sh-card); }
+  .row .n { width: 40px; height: 40px; font-size: 16px; }
+  .row b { display: block; font-size: 18px; font-weight: 600; }
+  .row small { display: block; font-size: 14px; color: var(--mute); margin-top: 2px; }
+  .row .eq { margin-left: auto; font-size: 15px; color: var(--mute); white-space: nowrap; }
+  .lock { background: #fff; }
+  .lock .n { background: #fff; box-shadow: inset 0 0 0 1.5px var(--track); color: var(--mute); }
+  .need { margin-left: auto; display: flex; align-items: center; gap: 12px; padding: 6px 16px 6px 6px; border-radius: 16px; background: var(--page); box-shadow: var(--sh-well); white-space: nowrap; }
+  .need img { width: 44px; height: 44px; object-fit: contain; border-radius: 12px; background: #fff; }
+  .need .p { margin-left: auto; font-weight: 600; font-size: 16px; }
+  .opt { display: flex; align-items: center; gap: 14px; height: 92px; padding: 0 18px 0 10px; border-radius: 22px; background: var(--page); box-shadow: var(--sh-well); }
+  .opt.sel { background: var(--yellowWash); box-shadow: var(--sh-selected); }
+  .opt img { width: 72px; height: 72px; object-fit: contain; border-radius: 14px; background: #fff; }
+  .opt b { display: block; font-size: 17px; font-weight: 600; }
+  .opt small { display: block; font-size: 14px; color: var(--mute); margin-top: 2px; }
+  .opt .p { margin-left: auto; text-align: right; font-size: 18px; font-weight: 600; white-space: nowrap; }
+</style></head>
+<body>
+<script src="bar.js"></script>
+
+<div class="abs" style="left:60px;top:118px;width:900px">
+  <h1>5 exerciții le poți face acum.<br><span>2 așteaptă o pernă și o rolă.</span></h1>
+  <p class="mute" style="font-size:16px;margin-top:10px">Planul Irinei, cu ce îți trebuie la fiecare exercițiu · date demonstrative</p>
+</div>
+
+<div class="abs" style="left:60px;top:262px;width:1000px;display:flex;flex-direction:column;gap:10px">
+  <div class="row"><span class="num n done">{{check}}</span><span><b>Genuflexiune pe un picior</b><small>3 serii × 8 repetări</small></span><span class="eq">fără echipament</span></div>
+  <div class="row"><span class="num n done">{{check}}</span><span><b>Echilibru pe un picior</b><small>3 × 30 de secunde pe fiecare picior</small></span><span class="eq">fără echipament</span></div>
+  <div class="row"><span class="num n done">{{check}}</span><span><b>Pod fesier</b><small>3 serii × 10 repetări, 2 s sus</small></span><span class="eq">saltea, ai deja</span></div>
+  <div class="row"><span class="num n done">{{check}}</span><span><b>Extensie de genunchi cu bandă</b><small>3 serii × 12 repetări</small></span><span class="eq">bandă, ai deja</span></div>
+  <div class="row"><span class="num n done">{{check}}</span><span><b>Pași laterali cu bandă</b><small>3 × 10 pași</small></span><span class="eq">bandă, ai deja</span></div>
+  <div class="row lock" style="box-shadow:var(--sh-selected);background:var(--yellowWash)"><span class="num n">{{lock}}</span><span><b>Echilibru pe perna de echilibru</b><small>Același echilibru, pe o suprafață instabilă</small></span><div class="need"><img src="https://contents.mediadecathlon.com/p2097867/k$ff76020adc50b17d0dd99287d90ab3d3/picture.jpg?format=auto&f=640x0"><span style="font-size:15px">Disc de echilibru</span><span class="p tnum">69,99 lei</span></div></div>
+  <div class="row lock"><span class="num n">{{lock}}</span><span><b>Rulare pe coapsă</b><small>Masaj cu rola pe partea din față a coapsei</small></span><div class="need"><img src="https://contents.mediadecathlon.com/p2280130/k$df5cc8996287c5b81c9f580ec7ef5231/picture.jpg?format=auto&f=640x0"><span style="font-size:15px">Rolă de masaj</span><span class="p tnum">54,99 lei</span></div></div>
+</div>
+
+<!-- Right: choose what to buy for the picked exercise -->
+<section class="card" style="left:1092px;top:118px;width:784px;height:758px;padding:30px 34px">
+  <div class="mute" style="font-size:14px">Pentru echilibru pe pernă</div>
+  <div style="font-size:30px;line-height:36px;font-weight:600;letter-spacing:-0.02em;margin-top:6px">Ce poți folosi</div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:22px">
+    <div class="opt sel"><img src="https://contents.mediadecathlon.com/p2097867/k$ff76020adc50b17d0dd99287d90ab3d3/picture.jpg?format=auto&f=640x0"><span><b>Disc de echilibru 100</b><small>recomandat de Irina · 4,6 din 5, 638 de păreri</small></span><span class="p tnum">69,99 lei</span></div>
+    <div class="opt"><span style="display:grid;place-items:center;width:72px;height:72px;border-radius:14px;background:#fff;font-size:15px;color:var(--mute)">acasă</span><span><b>O pernă de canapea, fermă</b><small>Întreab-o pe Irina dacă merge pentru tine</small></span><span class="p" style="font-size:16px;color:var(--mute);font-weight:500">0 lei</span></div>
+  </div>
+  <div style="font-size:17px;font-weight:600;margin-top:28px">De ce contează</div>
+  <p style="font-size:16px;line-height:24px;color:var(--body);margin-top:6px">Pe o suprafață care se mișcă, glezna și genunchiul lucrează mai mult ca să te țină drept. E pasul de după echilibrul pe podea.</p>
+  <div class="hr" style="margin:24px 0 14px"></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mute" style="font-size:16px">Ambele lucruri care îți lipsesc</span><b class="tnum" style="font-size:24px;font-weight:600">124,98 lei</b></div>
+  <div class="mute" style="font-size:14px;margin-top:4px">prețuri citite pe decathlon.ro pe 4 decembrie 2026</div>
+  <div class="abs" style="left:34px;right:34px;bottom:30px;display:flex;gap:12px">
+    <span class="cta" style="flex:1;height:58px;font-size:18px">Vezi discul pe Decathlon {{arrow}}</span>
+    <span class="pill" style="height:58px;padding:0 24px;font-size:17px">Am deja</span>
+  </div>
+</section>
+
+<span class="abs mute" style="right:44px;bottom:6px;font-size:12px">903 · exercițiile încuiate</span>
+<script>
+  document.body.innerHTML = document.body.innerHTML.replace(/\{\{(\w+)\}\}/g, (_, n) => ic(n, n === "check" ? 18 : 19, n === "check" ? 2.4 : 1.8));
+</script>
+</body></html>

@@ -54,6 +54,8 @@ import { SentSetPanel } from "./sent-set";
 import { useProto } from "./proto/shared";
 import { TopBar } from "./today/top-bar";
 import { TodayOverview } from "./today/today";
+import { PlanWeek } from "./today/plan-week";
+import { MarketScreen } from "./today/market";
 import { T as TODAY } from "./today/tokens";
 
 function subscribeResize(cb: () => void) {
@@ -192,6 +194,10 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   // keeps the old frame, which the Movra prototypes paint over.
   const proto = useProto();
   const today = patientApp && view === "overview" && !proto;
+  // Alex's picture of the Plan tab (2026-12-05) in the same look.
+  const planCopy = patientApp && view === "plan" && !proto;
+  // Alex's picture of the Marketplace tab (2026-12-05, from idea 902).
+  const marketCopy = patientApp && view === "marketplace" && !proto;
   const [pid, setPid] = useState<OverviewPatientId>("andrei");
   const m = useMemo(() => buildOverview(pid), [pid]);
   const [tab, setTab] = useState<string | null>(null);
@@ -248,13 +254,13 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   const visitTitle = activeTab === sentTab ? "Set trimis:" : "Exercițiu:";
 
   return (
-    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: today ? TODAY.page : C.page }}>
+    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: planCopy || marketCopy ? "#f8fafb" : today ? TODAY.page : C.page }}>
       <div className="relative" style={{ width: SW * s, height: SH * s }}>
         <div className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
-          {today ? (
+          {today || planCopy || marketCopy ? (
             <>
               <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
-              <TodayOverview m={m} />
+              {today ? <TodayOverview m={m} /> : marketCopy ? <MarketScreen m={m} /> : <PlanWeek m={m} />}
             </>
           ) : (
           <>

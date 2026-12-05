@@ -1,0 +1,31 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap");
+/* Static mocks of the Plan tab, 1920 x 900 patient stage, tokens from src/app/terapeut/_overview/today/tokens.ts */
+:root {
+  --page: #f9f7f8; --card: #fff; --hair: #eeedee; --well: #ebeaea; --track: #e3e5e7;
+  --ink: #15191c; --dark: #1d2226; --mute: #56595d; --soft: #68676e; --body: #3a3c40;
+  --yellow: #fcf23b; --yellowWash: #fcfbef; --navOn: #fcf9d2;
+  --sh-card: 0 1px 3px rgb(20 24 28 / 0.025), 0 4px 10px -3px rgb(20 24 28 / 0.05), 0 12px 24px -10px rgb(20 24 28 / 0.10);
+  --sh-control: 0 1px 2px rgb(20 24 28 / 0.08), 0 3px 8px -3px rgb(20 24 28 / 0.10);
+  --sh-well: inset 0 1px 2px rgb(20 24 28 / 0.07);
+  --sh-selected: 0 0 0 2px #e6dc78, 0 1px 2px rgb(120 110 0 / 0.08), 0 16px 34px -16px rgb(170 150 0 / 0.32);
+  --sh-cta: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 2px 4px rgb(140 125 0 / 0.18), 0 14px 28px -10px rgb(190 170 0 / 0.55);
+  --sh-dark: 0 2px 4px rgb(20 24 28 / 0.18), 0 8px 16px -6px rgb(20 24 28 / 0.30);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 900px; overflow: hidden; background: var(--page); color: var(--ink); font-family: "Instrument Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+.card { position: absolute; background: var(--card); border-radius: 28px; box-shadow: var(--sh-card); }
+.tnum { font-variant-numeric: tabular-nums; }
+.mute { color: var(--mute); }
+.soft { color: var(--soft); }
+.num { display: grid; place-items: center; border-radius: 999px; background: var(--well); box-shadow: var(--sh-well); font-weight: 600; }
+.num.on { background: var(--yellow); box-shadow: var(--sh-control); }
+.num.done { background: var(--dark); color: #fff; box-shadow: none; }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; background: #fff; box-shadow: var(--sh-control), inset 0 0 0 1px var(--hair); font-size: 16px; }
+.cta { display: flex; align-items: center; justify-content: center; gap: 14px; border-radius: 999px; background: var(--yellow); box-shadow: var(--sh-cta); font-weight: 600; color: var(--ink); }
+.btn-dark { display: grid; place-items: center; border-radius: 999px; background: var(--dark); color: #fff; box-shadow: var(--sh-dark); }
+.hr { height: 1px; background: var(--hair); }
+.track { position: relative; height: 6px; border-radius: 999px; background: var(--track); box-shadow: var(--sh-well); }
+.track > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--dark); }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.tag { position: absolute; right: 18px; bottom: 12px; font-size: 13px; color: var(--mute); }
