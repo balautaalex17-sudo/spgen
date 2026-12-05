@@ -1,8 +1,8 @@
 "use client";
 
-// "Începe exercițiul" for the two exercises the /demo motion tracking scores: the single-leg squat
-// (pistol squat) and the plank shoulder taps. Same pipeline as /demo: Pose Landmarker (heavy on the
-// GPU, full on the CPU), the facing fix, One Euro smoothing, then HalfSquatAnalyzer / ShoulderTapAnalyzer.
+// "Începe exercițiul" for the exercises scored live with MediaPipe Pose (TRACKED_EXERCISES): the same
+// pipeline as /demo — Pose Landmarker (heavy on the GPU, full on the CPU), the facing fix on front views,
+// One Euro smoothing — then each exercise's tracker (src/lib/motion-trackers.ts).
 // The camera image stays in the browser. Colours are the patient Overview's (today/tokens.ts).
 import type { PoseLandmarker } from "@mediapipe/tasks-vision";
 import { Camera, Film, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
@@ -10,69 +10,45 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { T, SH } from "@/app/terapeut/_overview/today/tokens";
 import { exerciseBySlug } from "@/lib/data/catalog";
-import { EXERCISE_CAMERA, SIDE_RO, type SupervisedExercise } from "@/lib/meeting/supervise";
+import { LandmarkSmoother, type Pt, type Side } from "@/lib/motion";
 import {
-  HalfSquatAnalyzer,
-  LandmarkSmoother,
-  P,
-  SQUAT_LIMITS,
-  ShoulderTapAnalyzer,
-  TAP_LIMITS,
-  type Fault,
-  type Pt,
-  type Side,
-  type SquatFrame,
-  type TapFrame,
-} from "@/lib/motion";
+  FAULT_CUE,
+  FAULT_SHORT,
+  HAND_RO,
+  KNEE_LIMIT_CM,
+  SIDE_RO,
+  TRACKERS,
+  cm1,
+  highlightAll,
+  type AnyFault,
+  type Reading,
+  type TrackOut,
+  type TrackedKind,
+  type Tracker,
+} from "@/lib/motion-trackers";
 import { createPoseLandmarker } from "@/lib/pose-model";
 import { FacingFix, relabel } from "@/lib/replay";
-import { drawSkeleton, highlightFor } from "@/lib/skeleton-draw";
+import { drawSkeleton } from "@/lib/skeleton-draw";
 import { speak } from "@/lib/voice";
 import { setTarget } from "./copy";
+import { ExerciseBody, hasExerciseBody } from "./exercise-body";
 import { CAMERA_PROBLEM_TEXT, CameraError, openCamera, stopStream, type CameraProblem } from "./pose-source";
 
-/** What the patient reads (and hears) for each mistake. */
-const FAULT_CUE: Record<Fault, string> = {
-  "knee-drift": "Ține genunchiul deasupra labei piciorului",
-  "knee-in": "Împinge genunchiul spre exterior",
-  "pelvis-drop": "Ține bazinul drept",
-  "trunk-lean": "Ține trunchiul drept",
-  "too-deep": "Nu coborî atât de jos",
-  "hips-rock": "Ține șoldurile nemișcate",
-  "hips-sag": "Ridică șoldurile, corpul în linie dreaptă",
-  "hips-high": "Coboară șoldurile, corpul în linie dreaptă",
-};
-/** Short names for the rep list and the summary. */
-const FAULT_SHORT: Record<Fault, string> = {
-  "knee-drift": "genunchiul a ieșit în lateral",
-  "knee-in": "genunchiul spre interior",
-  "pelvis-drop": "bazinul a coborât",
-  "trunk-lean": "trunchiul aplecat",
-  "too-deep": "prea jos",
-  "hips-rock": "șoldurile s-au legănat",
-  "hips-sag": "șoldurile lăsate",
-  "hips-high": "șoldurile prea sus",
-};
-const HAND_RO: Record<Side, string> = { left: "stângă", right: "dreaptă" };
-const KNEE_LIMIT_CM = SQUAT_LIMITS.kneeDrift * 100;
 const RED = "#e5483d";
 
 type Phase = "intro" | "starting" | "running" | "summary" | "problem";
 type Source = "camera" | "file";
 type Model = { status: "loading" } | { status: "ready"; name: string } | { status: "error" };
-type Rep = { n: number; side: Side; faults: Fault[] };
-type Snap = { squat: SquatFrame | null; taps: TapFrame | null; seen: boolean; kneeOver: KneeOver };
+type Rep = { n: number; side: Side; faults: AnyFault[]; seconds?: number };
 type KneeOver = { count: number; peak: number; leg: Side | null; now: boolean };
+type Snap = { out: TrackOut | null; seen: boolean; kneeOver: KneeOver };
 
 const NO_KNEE: KneeOver = { count: 0, peak: 0, leg: null, now: false };
-const cm = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v)} cm`);
-const cm1 = (v: number) => `${v.toFixed(1).replace(".", ",")} cm`;
-const deg = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v)}°`);
 
 declare global {
   interface Window {
     /** Dev checks: frames analysed, whether a body is seen, the reps so far. */
-    __motionSession?: { frames: number; seen: boolean; reps: number; clean: number };
+    __motionSession?: { kind: TrackedKind; frames: number; seen: boolean; inView: boolean; reps: number; clean: number };
   }
 }
 
@@ -107,11 +83,12 @@ function drawKneeLabel(ctx: CanvasRenderingContext2D, w: number, h: number, knee
   ctx.restore();
 }
 
-export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedExercise }) {
+export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind }) {
   const ex = exerciseBySlug(slug)!;
-  const target = setTarget(ex);
+  const def = TRACKERS[kind];
+  // Balance: "3 × 30 de secunde pe fiecare picior" is 6 holds of ex.hold seconds.
+  const target = kind === "balance" ? 6 : setTarget(ex);
   const router = useRouter();
-  const noun = kind === "squat" ? "repetări" : "atingeri";
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -125,8 +102,7 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
   const mirroredRef = useRef(true);
   const mutedRef = useRef(false);
   const an = useRef({
-    squat: new HalfSquatAnalyzer(),
-    taps: new ShoulderTapAnalyzer(),
+    tracker: null as Tracker | null,
     smoother: new LandmarkSmoother(),
     facing: new FacingFix(),
     reps: [] as Rep[],
@@ -141,7 +117,7 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
   const [problem, setProblem] = useState<CameraProblem>("other");
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [snap, setSnap] = useState<Snap>({ squat: null, taps: null, seen: false, kneeOver: NO_KNEE });
+  const [snap, setSnap] = useState<Snap>({ out: null, seen: false, kneeOver: NO_KNEE });
   const [reps, setReps] = useState<Rep[]>([]);
   const [event, setEvent] = useState<string | null>(null);
 
@@ -186,7 +162,8 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
       const video = videoRef.current;
       const canvas = canvasRef.current;
       const lm = modelRef.current;
-      if (!runningRef.current || !video || !canvas || !lm || video.readyState < 2 || !video.videoWidth) return;
+      const a = an.current;
+      if (!runningRef.current || !video || !canvas || !lm || !a.tracker || video.readyState < 2 || !video.videoWidth) return;
       if (video.currentTime === lastVideoTime) return;
       lastVideoTime = video.currentTime;
       if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
@@ -213,61 +190,50 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
         return;
       }
       frames++;
-      const a = an.current;
       const ctx = canvas.getContext("2d");
-      let squat: SquatFrame | null = null;
-      let taps: TapFrame | null = null;
+      let out: TrackOut | null = null;
       const seen = Boolean(pose?.length && world?.length);
 
       if (pose?.length && world?.length) {
-        if (kind === "squat") {
+        // Front views: MediaPipe sometimes reads a person facing the camera as facing away; turn such frames back.
+        if (def.front) {
           world = a.facing.update(world);
           if (a.facing.away) pose = relabel(pose);
         }
         const img = a.smoother.smooth("img", pose, t);
         const wld = a.smoother.smooth("world", world, t);
-        let faults: Fault[] = [];
-        let stance: Side | null = null;
-        let done: Rep | null = null;
-        if (kind === "squat") {
-          a.squat.aspect = video.videoWidth / video.videoHeight;
-          const out = a.squat.update(img, wld, t);
-          squat = out.frame;
-          faults = out.frame.faults;
-          stance = out.frame.stance;
-          if (out.event) {
-            const { side, result } = out.event;
-            if (result.kind === "shallow") a.event = "Coboară mai mult: repetarea nu s-a numărat";
-            else done = { n: a.reps.length + 1, side, faults: result.faults };
-          }
-        } else {
-          const out = a.taps.update(wld, t);
-          taps = out.frame;
-          faults = out.frame.faults;
-          if (out.event) done = { n: a.reps.length + 1, side: out.event.hand, faults: out.event.faults };
-        }
+        out = a.tracker.update(img, wld, t, video.videoWidth / video.videoHeight);
+        if (out.note) a.event = out.note;
+        const done = out.done;
         if (done) {
-          a.reps = [...a.reps, done];
-          const what = kind === "squat" ? `Repetarea ${done.n}, piciorul ${SIDE_RO[done.side]}` : `Atingerea ${done.n}, mâna ${HAND_RO[done.side]}`;
+          const n = a.reps.length + 1;
+          a.reps = [...a.reps, { n, ...done }];
+          const what =
+            kind === "taps"
+              ? `Atingerea ${n}, mâna ${HAND_RO[done.side]}`
+              : kind === "balance"
+                ? `Menținerea ${n}, piciorul ${SIDE_RO[done.side]}, ${Math.floor(done.seconds ?? 0)} s`
+                : kind === "squat"
+                  ? `Repetarea ${n}, piciorul ${SIDE_RO[done.side]}`
+                  : `Repetarea ${n}`;
           a.event = done.faults.length ? `${what}: ${FAULT_SHORT[done.faults[0]]}` : `${what}: bună`;
           if (done.faults.length && !mutedRef.current) speak(FAULT_CUE[done.faults[0]]);
         }
-        if (ctx) drawSkeleton(ctx, canvas.width, canvas.height, img, [], highlightFor(faults, stance));
-        // Knee deviation beside the standing knee; each time it goes past the limit is counted.
-        const drift = squat?.stance && squat.kneeDrift != null ? squat.kneeDrift : null;
-        if (drift !== null && squat?.stance) {
-          const knee = img[squat.stance === "left" ? P.lKnee : P.rKnee];
-          if (ctx && knee) drawKneeLabel(ctx, canvas.width, canvas.height, knee, drift, mirroredRef.current);
-        }
+        if (ctx) drawSkeleton(ctx, canvas.width, canvas.height, img, [], highlightAll(out.faults, out.stance));
+        // Squat: knee deviation beside the standing knee; each time it goes past the limit is counted.
         const k = a.knee;
-        if (drift !== null && Math.abs(drift) > KNEE_LIMIT_CM && squat?.stance) {
+        if (out.knee) {
+          const knee = img[out.knee.idx];
+          if (ctx && knee) drawKneeLabel(ctx, canvas.width, canvas.height, knee, out.knee.drift, mirroredRef.current);
+        }
+        if (out.knee && Math.abs(out.knee.drift) > KNEE_LIMIT_CM && out.stance) {
           if (!k.now) {
             k.count += 1;
             k.peak = 0;
           }
           k.now = true;
-          k.leg = squat.stance;
-          k.peak = Math.max(k.peak, Math.abs(drift));
+          k.leg = out.stance;
+          k.peak = Math.max(k.peak, Math.abs(out.knee.drift));
         } else k.now = false;
       } else {
         a.smoother.reset();
@@ -276,18 +242,18 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
       }
 
       const clean = a.reps.filter((r) => !r.faults.length).length;
-      window.__motionSession = { frames, seen, reps: a.reps.length, clean };
+      window.__motionSession = { kind, frames, seen, inView: Boolean(out?.inView), reps: a.reps.length, clean };
       const now = performance.now();
       if (now - lastUi > 100) {
         lastUi = now;
-        setSnap({ squat, taps, seen, kneeOver: { ...a.knee } });
+        setSnap({ out, seen, kneeOver: { ...a.knee } });
         setReps(a.reps);
         setEvent(a.event);
       }
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [kind]);
+  }, [kind, def]);
 
   const stopSource = () => {
     runningRef.current = false;
@@ -307,7 +273,9 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
   useEffect(
     () => () => {
       tokenRef.current++;
-      stopSource();
+      runningRef.current = false;
+      stopStream(streamRef.current);
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     },
     [],
@@ -315,8 +283,7 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
 
   const resetCounts = () => {
     const a = an.current;
-    a.squat = new HalfSquatAnalyzer();
-    a.taps = new ShoulderTapAnalyzer();
+    a.tracker = def.make(ex.hold);
     a.smoother.reset();
     a.facing.reset();
     a.reps = [];
@@ -324,10 +291,10 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
     a.event = null;
     setReps([]);
     setEvent(null);
-    setSnap({ squat: null, taps: null, seen: false, kneeOver: NO_KNEE });
+    setSnap({ out: null, seen: false, kneeOver: NO_KNEE });
   };
 
-  /** Waits for the model, then starts the loop; false if this start was replaced or the model failed. */
+  /** Waits for the model; false if this start was replaced meanwhile. */
   const waitModel = async (token: number) => {
     setLoading("model");
     const lm = modelRef.current ?? (await modelWait.current);
@@ -428,24 +395,9 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
 
   const mirrored = source === "camera";
   const clean = reps.filter((r) => !r.faults.length).length;
-  const frame = kind === "squat" ? snap.squat : snap.taps;
-  const faults = frame?.faults ?? [];
-  const guidance = !snap.seen
-    ? "Nu te văd. Intră în cadru, cu tot corpul."
-    : frame?.inView === false
-      ? kind === "squat"
-        ? "Fă un pas înapoi, să se vadă și picioarele."
-        : "Mută camera să se vadă umerii și șoldurile."
-      : faults.length
-        ? FAULT_CUE[faults[0]]
-        : kind === "squat"
-          ? snap.squat?.stance
-            ? "Bine. Coboară pe piciorul de sprijin, apoi ridică-te."
-            : "Ridică un picior de pe podea ca să începi."
-          : snap.taps?.inPlank
-            ? "Bine. Atinge umărul opus, pe rând cu fiecare mână."
-            : "Intră în plank, cu brațele întinse.";
-
+  const out = snap.out;
+  const faults = out?.faults ?? [];
+  const guidance = !snap.seen ? "Nu te văd. Intră în cadru, cu tot corpul." : faults.length ? FAULT_CUE[faults[0]] : (out?.guidance ?? "");
   const showStage = phase === "starting" || phase === "running";
 
   return (
@@ -506,10 +458,15 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
               {source === "camera" ? "imaginea rămâne pe dispozitivul tău" : "video încărcat"}
             </span>
           )}
-          {phase === "running" && snap.kneeOver.now && (
-            <p className="absolute top-4 right-4 rounded-full px-4 py-2 text-[15px] font-semibold text-white" style={{ background: RED }} aria-live="assertive">
-              {FAULT_CUE["knee-drift"]}
+          {phase === "running" && faults.length > 0 && (
+            <p className="absolute top-4 right-4 max-w-[60%] rounded-full px-4 py-2 text-[15px] font-semibold text-white" style={{ background: RED }} aria-live="assertive">
+              {FAULT_CUE[faults[0]]}
             </p>
+          )}
+          {showStage && hasExerciseBody(kind) && (
+            <div className="absolute right-4 bottom-4 hidden rounded-[22px] bg-white/92 px-3 pt-3 pb-2 backdrop-blur-sm sm:block" style={{ boxShadow: SH.card }}>
+              <ExerciseBody kind={kind} faults={phase === "running" ? faults : []} />
+            </div>
           )}
           {phase === "running" && paused && (
             <div className="absolute inset-0 grid place-items-center bg-black/40">
@@ -539,7 +496,7 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
                   <>
                     <Camera className="mx-auto size-9 text-white/80" aria-hidden />
                     <p className="mt-3 text-[24px] leading-tight font-semibold">{phase === "summary" ? "Seria s-a oprit" : "Camera îți urmărește mișcarea"}</p>
-                    <p className="mt-2 text-[15px] text-white/75">{EXERCISE_CAMERA[kind]}</p>
+                    <p className="mt-2 text-[15px] text-white/75">{def.camera}</p>
                   </>
                 )}
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">
@@ -589,12 +546,12 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
               {reps.length}
             </span>
             <span className="pb-2 text-[16px]" style={{ color: T.mute }}>
-              {target ? `${noun} din ${target}` : noun} · <span data-testid="clean">{clean}</span> bune
+              {target ? `${def.noun} din ${target}` : def.noun} · <span data-testid="clean">{clean}</span> bune
             </span>
           </div>
 
           {phase !== "summary" ? (
-            <p className="flex items-start gap-2.5 text-[17px] leading-snug font-medium" aria-live="polite">
+            <p className="flex items-start gap-2.5 text-[17px] leading-snug font-medium" aria-live="polite" data-testid="guidance">
               <span className="mt-[7px] size-2.5 shrink-0 rounded-full" style={{ background: phase === "running" && faults.length ? RED : T.yellowEdge }} />
               {phase === "running" ? guidance : "Pornește camera ca să începi seria."}
             </p>
@@ -617,10 +574,10 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
             </p>
           )}
 
-          {kind === "squat" ? <SquatReadings f={snap.squat} /> : <TapReadings f={snap.taps} />}
+          <Readings rows={out?.readings ?? def.idle.map((label) => ({ label, value: "–" }))} />
 
           {reps.length > 0 && (
-            <ol className="flex flex-wrap gap-1.5" aria-label={`${noun}, în ordine`}>
+            <ol className="flex flex-wrap gap-1.5" aria-label={`${def.noun}, în ordine`}>
               {reps.map((r) => (
                 <li
                   key={r.n}
@@ -676,35 +633,37 @@ export function MotionSession({ slug, kind }: { slug: string; kind: SupervisedEx
   );
 }
 
-function Summary({ reps, kind }: { reps: Rep[]; kind: SupervisedExercise }) {
-  const tally = new Map<Fault, number>();
+function Summary({ reps, kind }: { reps: Rep[]; kind: TrackedKind }) {
+  const tally = new Map<AnyFault, number>();
   for (const r of reps) for (const f of r.faults) tally.set(f, (tally.get(f) ?? 0) + 1);
   const top = [...tally.entries()].sort((a, b) => b[1] - a[1])[0];
   const by = (s: Side) => reps.filter((r) => r.side === s);
-  const sideWord = kind === "squat" ? (s: Side) => `Piciorul ${SIDE_RO[s]}` : (s: Side) => `Mâna ${HAND_RO[s]}`;
-  if (!reps.length) return <p className="text-[17px] font-medium">Nicio {kind === "squat" ? "repetare" : "atingere"} încheiată în seria asta.</p>;
+  const sideWord = (s: Side) => (kind === "taps" ? `Mâna ${HAND_RO[s]}` : `Piciorul ${SIDE_RO[s]}`);
+  if (!reps.length) return <p className="text-[17px] font-medium">Nimic încheiat în seria asta.</p>;
   return (
     <div className="flex flex-col gap-3" data-testid="summary">
       <p className="text-[17px] font-medium">
         {top ? `Cel mai des: ${FAULT_SHORT[top[0]]} (${top[1] === 1 ? "o dată" : `de ${top[1]} ori`}). ${FAULT_CUE[top[0]]}.` : "Nicio greșeală în seria asta."}
       </p>
-      <dl className="grid grid-cols-2 gap-2">
-        {(["left", "right"] as Side[]).map((s) => (
-          <div key={s} className="rounded-2xl px-4 py-3" style={{ background: T.page }}>
-            <dt className="text-[14px]" style={{ color: T.mute }}>
-              {sideWord(s)}
-            </dt>
-            <dd className="text-[20px] font-semibold tabular-nums">
-              {by(s).filter((r) => !r.faults.length).length} / {by(s).length} bune
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {kind !== "bridge" && kind !== "tke" && (
+        <dl className="grid grid-cols-2 gap-2">
+          {(["left", "right"] as Side[]).map((s) => (
+            <div key={s} className="rounded-2xl px-4 py-3" style={{ background: T.page }}>
+              <dt className="text-[14px]" style={{ color: T.mute }}>
+                {sideWord(s)}
+              </dt>
+              <dd className="text-[20px] font-semibold tabular-nums">
+                {by(s).filter((r) => !r.faults.length).length} / {by(s).length} bune
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }
 
-function Readings({ rows }: { rows: { label: string; value: string; limit?: string; bad?: boolean }[] }) {
+function Readings({ rows }: { rows: Reading[] }) {
   return (
     <dl className="rounded-2xl px-4" style={{ background: T.page }}>
       {rows.map((r, i) => (
@@ -722,56 +681,5 @@ function Readings({ rows }: { rows: { label: string; value: string; limit?: stri
         </div>
       ))}
     </dl>
-  );
-}
-
-function SquatReadings({ f }: { f: SquatFrame | null }) {
-  return (
-    <Readings
-      rows={[
-        { label: "Piciorul de sprijin", value: f?.inView === false ? "nu se vede" : f?.stance ? SIDE_RO[f.stance] : "ambele jos" },
-        {
-          label: "Coborârea",
-          value: f?.travel != null && f.travelShare != null ? `${cm(f.travel)} · ${Math.round(f.travelShare * 100)}%` : "–",
-          limit: `de la ${Math.round(SQUAT_LIMITS.travel * 100)}%`,
-        },
-        {
-          label: "Genunchiul lateral",
-          value: f?.kneeDrift != null ? cm1(Math.abs(f.kneeDrift)) : "–",
-          limit: `max ${KNEE_LIMIT_CM} cm`,
-          bad: f?.kneeDrift != null && Math.abs(f.kneeDrift) > KNEE_LIMIT_CM,
-        },
-        {
-          label: "Bazinul",
-          value: deg(f?.pelvisDrop != null ? Math.max(0, f.pelvisDrop) : null),
-          limit: `max ${SQUAT_LIMITS.pelvisDrop}°`,
-          bad: f?.faults.includes("pelvis-drop"),
-        },
-        { label: "Trunchiul", value: deg(f?.trunkLean), limit: `max ${SQUAT_LIMITS.trunkLean}°`, bad: f?.faults.includes("trunk-lean") },
-      ]}
-    />
-  );
-}
-
-function TapReadings({ f }: { f: TapFrame | null }) {
-  return (
-    <Readings
-      rows={[
-        { label: "În plank", value: f?.inPlank ? "da" : "nu" },
-        { label: "Timp în plank", value: f ? `${Math.floor(f.holdSeconds)} s` : "–" },
-        {
-          label: "Linia corpului",
-          value: deg(f?.bodyLine),
-          limit: `dreaptă peste ${TAP_LIMITS.bodyLine}°`,
-          bad: f?.faults.includes("hips-sag") || f?.faults.includes("hips-high"),
-        },
-        {
-          label: "Șoldurile",
-          value: f?.inPlank ? `${f.hipTilt > 0 ? "+" : ""}${Math.round(f.hipTilt)}°` : "–",
-          limit: `max ±${TAP_LIMITS.hipRock}°`,
-          bad: f?.faults.includes("hips-rock"),
-        },
-      ]}
-    />
   );
 }
