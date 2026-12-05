@@ -54,32 +54,17 @@ None of these is `NEXT_PUBLIC_`; the browser receives the URL only inside the to
 3. Copy the project URL (`wss://<project>.livekit.cloud`) from the project's overview page.
 4. Share the three values with the team privately (password manager / DM), never in git.
 
-## Shared deployment (Cloudflare)
+## Deployment (Cloudflare Workers)
 
-What is actually deployed today (checked 2026-12-05): a **Cloudflare Quick Tunnel** (`https://<random>.trycloudflare.com`) in front of a production Next.js server (`next build && next start`) running on a teammate's machine. There is no Wrangler / OpenNext config in the repo, so there is no Cloudflare secret store to fill in: the server reads its env from `.env.local`.
+The app deploys as a Cloudflare Worker with OpenNext: `npm run deploy`, full steps in [cloudflare.md](cloudflare.md). The `LIVEKIT_*` values come from `.env.local` at build time. Nothing else is needed for meetings: HTTPS makes camera/mic work, and media goes browser ↔ LiveKit Cloud directly.
 
-On the machine that runs the tunnel:
-
-1. Pull this branch (or `main` once merged) and `npm install`.
-2. Add the three `LIVEKIT_*` lines to `.env.local`.
-3. `npm run build && npm run start` (restart is needed: env is read at start), keep `cloudflared tunnel --url http://localhost:3000` running.
-4. Open `https://<tunnel>/meeting/rehab-test-01`.
-
-No Cloudflare change is needed: HTTPS from the tunnel makes the page a secure context, which browsers require for camera and microphone; media goes browser ↔ LiveKit Cloud directly, not through the tunnel.
-
-If you later run `next dev` behind the tunnel instead, add `allowedDevOrigins: ['*.trycloudflare.com']` to `next.config.ts`, otherwise Next blocks its own scripts for the tunnel host and nothing on the page works.
-
-### If the team moves to Cloudflare Workers (OpenNext)
-
-- Token signing was run inside `workerd` (Cloudflare's runtime, via `wrangler dev`) with `livekit-server-sdk` 2.20.1: it signs and verifies with Web Crypto, **no `nodejs_compat` flag needed**. (The rest of the app may need it for other reasons; OpenNext normally sets it.)
-- Set the secret with `npx wrangler secret put LIVEKIT_API_SECRET` and the key/URL with `wrangler secret put` or `vars` in `wrangler.jsonc`; for `next dev` keep them in `.env.local` (or `.dev.vars` for `wrangler dev`).
-- The code reads `process.env` per request, which OpenNext populates from Worker env.
-- Not verified: the full app built with OpenNext.
+- Token signing runs in `workerd` without extra flags (checked with `livekit-server-sdk` 2.20.1 and with the full app built by OpenNext).
+- Quick alternative without deploying: `npm run build && npm run start`, then `cloudflared tunnel --url http://localhost:3000` (`brew install cloudflared`) and share the printed `https://….trycloudflare.com` link; it lives as long as both commands run. If you run `next dev` behind a tunnel, add `allowedDevOrigins: ['*.trycloudflare.com']` to `next.config.ts`.
 
 ## Testing with three computers
 
 1. Accounts: one trainer and two patients (sign up at `/inregistrare`, choosing the type; or reuse existing ones). Each needs a confirmed email.
-2. Each person opens `https://<tunnel>/meeting/rehab-test-01`, presses **Intră în cont** if signed out (it comes back to the meeting after sign-in), then **Intră în ședință** and allows camera + microphone.
+2. Each person opens `https://<app url>/meeting/rehab-test-01` (the workers.dev link, or a tunnel link), presses **Intră în cont** if signed out (it comes back to the meeting after sign-in), then **Intră în ședință** and allows camera + microphone.
 3. Check: everyone sees and hears everyone; tiles and the right-hand list show real names, the trainer tagged *Kinetoterapeut*, others *Pacient*; the list updates when someone leaves (**Ieși**) and comes back (**Intră din nou**); mic/camera buttons toggle for others too.
 4. One account = one seat: the same account joining from a second tab kicks the first one out (LiveKit duplicate identity), with a message.
 
@@ -108,5 +93,5 @@ Several accounts on one machine: each needs its own cookie jar, so use `localhos
 ## Known limitations
 
 - Room access is a test allowlist, not per-patient authorization or scheduling.
-- Verified on this Mac only: three accounts in one browser on a local LiveKit dev server (join, names/roles, list updates, leave/rejoin, access checks). Camera capture is blocked in that test browser, so **video/audio between real devices, the device toggles with real hardware, LiveKit Cloud, and the deployed tunnel are not verified yet.**
+- Verified: three accounts in one browser on a local LiveKit server (join, names/roles, list updates, leave/rejoin, access checks); and on 2026-12-05 two people on separate computers through a tunnel with LiveKit Cloud (trainer + patient, video both ways, names and roles right). Not yet verified: three or more devices at once, and calls through the deployed Worker URL.
 - Behind strict firewalls LiveKit falls back to TURN/TLS, which LiveKit Cloud provides; a self-hosted server would need TURN configured.
