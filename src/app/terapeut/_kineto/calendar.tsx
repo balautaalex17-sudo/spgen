@@ -12,6 +12,7 @@ import { BAR_H } from "../_overview/today/top-bar";
 import { AREA, ZOOM } from "../_overview/today/today";
 import { SH, T } from "../_overview/today/tokens";
 import { NEXT, NOW, SESSIONS, ZONE_LABEL, bookedFor, isPast, type KinetoSession } from "./data";
+import { useSent } from "./sent";
 
 const MONTHS = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
 const WEEKDAYS = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
@@ -57,7 +58,7 @@ function Avatar({ initials }: { initials: string }) {
 export function KinetoCalendar() {
   const [month, setMonth] = useState({ y: NOW.getFullYear(), m: NOW.getMonth() });
   const [pick, setPick] = useState(NEXT.id);
-  const [sent, setSent] = useState<Record<string, boolean>>({});
+  const [sent, setSent] = useSent();
   const sel = SESSIONS.find((s) => s.id === pick)!;
   const days = monthDays(month.y, month.m);
   const inMonth = SESSIONS.filter((s) => s.date.startsWith(`${month.y}-${String(month.m + 1).padStart(2, "0")}`));
