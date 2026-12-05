@@ -3,7 +3,7 @@
 // The kineto (therapist) app at /terapeut, in the patient app's look (plan: docs/plan/kineto.md). Same 1920 x 900
 // stage scaled by innerWidth/1920, the same top bar with the therapist's tabs, and the open tab in the URL hash.
 // Built so far: Calendar (mock 1502, which also starts the live session since Meet was folded into it on
-// 2026-12-05), Chat (mock 1505) and Pacienți (mock 2003, a table, without the code). Overview waits for Alex's pick and says so in one line.
+// 2026-12-05), Chat (mock 1505) and Pacienți (mock 2003, a table, without the code). Overview is prototype 1888 (overview.tsx, cards only).
 // Old /terapeut#meet links fall back to Calendar.
 import "@/components/lobby/tokens.css";
 import { ArrowRight, CalendarDays, LayoutGrid, MessageCircle, Users } from "lucide-react";
@@ -16,6 +16,7 @@ import { AREA, ZOOM } from "../_overview/today/today";
 import { T } from "../_overview/today/tokens";
 import { KinetoCalendar } from "./calendar";
 import { KinetoChat } from "./chat";
+import { KinetoOverview } from "./overview";
 import { KinetoPatients } from "./patients";
 
 const TABS: BarTab[] = [
@@ -79,7 +80,7 @@ export function KinetoApp() {
       <div className="relative" style={{ width: PW * s, height: PH * s }}>
         <div data-lobby="" data-app="kineto" className="absolute top-0 left-0 font-sans" style={{ width: PW, height: PH, transform: `scale(${s})`, transformOrigin: "0 0", color: T.ink }}>
           <TopBar view={view} initials={THERAPIST.initials} name={THERAPIST.name} tabs={TABS} help={CHAT} menuItems={MENU} home={`#${HOME}`} />
-          {view === "calendar" ? <KinetoCalendar /> : view === "chat" ? <KinetoChat /> : view === "pacienti" ? <KinetoPatients /> : <Soon view={view} />}
+          {view === "calendar" ? <KinetoCalendar /> : view === "chat" ? <KinetoChat /> : view === "pacienti" ? <KinetoPatients /> : view === "overview" ? <KinetoOverview /> : <Soon view={view} />}
         </div>
       </div>
     </div>
