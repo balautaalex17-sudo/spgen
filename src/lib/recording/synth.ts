@@ -740,3 +740,8 @@ export function synthFrame(motion: MotionKey, t: number, opts: SynthOpts = {}): 
 }
 
 export const motionCamera = (m: MotionKey) => MOTION_CAMERA[m];
+
+/** The 13 posed 3D points (metres, x = the person's left, y up, z forward) before projection, for tests. */
+export function synthPoints(motion: MotionKey, t: number, opts: SynthOpts = {}): V3[] {
+  return GENERATORS[motion](t, opts.flaws ?? {}, opts.repSeconds ?? 3, opts.rest ?? false);
+}
