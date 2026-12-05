@@ -12,6 +12,7 @@ import { MOTION_CAMERA } from "@/lib/recording/synth";
 import { useIsPro } from "@/lib/use-plan";
 import { speak } from "@/lib/voice";
 import { RULE_SHORT, placementLine } from "./copy";
+import { trackedExercise } from "@/lib/motion-exercises";
 import { TrackingWindow } from "./tracking-window";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -176,7 +177,20 @@ export function ExerciseDemo({ slug }: { slug: string }) {
                 </div>
               ))}
             </div>
-            {isPro ? (
+            {/* `next dev` shows it signed out too, as ProOnly lets the camera screen through there. */}
+            {(isPro || process.env.NODE_ENV === "development") && trackedExercise(ex.slug) ? (
+              <>
+                <Link
+                  href={`/exercitiu/${ex.slug}/camera`}
+                  data-testid="incepe-exercitiul"
+                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-ink transition-colors hover:bg-brand-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <Camera className="size-[18px]" aria-hidden />
+                  Începe exercițiul
+                </Link>
+                <p className="mt-2.5 text-center text-[12.5px] text-ink-2">Camera îți numără repetările și îți arată greșelile pe loc. Imaginea rămâne pe dispozitiv.</p>
+              </>
+            ) : isPro ? (
               <>
                 <button
                   type="button"
