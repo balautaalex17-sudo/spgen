@@ -13,10 +13,10 @@ import { T } from "./tokens";
 /** Where the turntable image sits on the 1920 stage: the figure spans y 137-819 as in the picture. */
 export const BODY = { x: 434, y: 56, w: 330, h: Math.round((330 * TURN_IMG.h) / TURN_IMG.w) };
 const pad2 = (i: number) => String(i).padStart(2, "0");
-const bodySrc = (i: number) => `/renders/body-turn/body-${pad2(i)}.webp`;
-const maskSrc = (m: string, i: number) => `/renders/body-turn/mask-${m}-${pad2(i)}.webp`;
+export const bodySrc = (i: number) => `/renders/body-turn/body-${pad2(i)}.webp`;
+export const maskSrc = (m: string, i: number) => `/renders/body-turn/mask-${m}-${pad2(i)}.webp`;
 /** Silver-grey, as the picture's body. */
-const GREY = "grayscale(1) brightness(1.3) contrast(0.92)";
+export const GREY = "grayscale(1) brightness(1.3) contrast(0.92)";
 
 /** Frame where these regions show best (sum of their shows). */
 export function bestFrame(masks: string[]) {
@@ -63,7 +63,7 @@ export function useTurn(first: number) {
 }
 
 /** Loads every frame and the masks in use once, so turning never waits on the network. */
-function usePreload(masks: string[]) {
+export function usePreload(masks: string[]) {
   const key = masks.join(",");
   useEffect(() => {
     const keep: HTMLImageElement[] = [];

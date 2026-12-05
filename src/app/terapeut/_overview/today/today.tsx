@@ -25,7 +25,7 @@ import { SH, T } from "./tokens";
 
 type Model = ReturnType<typeof buildOverview>;
 
-const PLAN = [
+export const PLAN = [
   // Front view: the thigh is the main muscle (bestFrame picks the back, where the glute just wins).
   { slug: "genuflexiune-pe-un-picior", masks: ["quadriceps_r", "gluteal_r"], works: "Coapsa din față și fesierii", frame: 1 },
   { slug: "echilibru-pe-un-picior", masks: ["calf_r", "gluteal_r"], works: "Gamba și fesierii", frame: -1 },
@@ -33,11 +33,11 @@ const PLAN = [
   { slug: "pod-fesier", masks: ["gluteal_r", "hamstrings_r"], works: "Fesierii și coapsa din spate", frame: 9 },
   { slug: "extensie-genunchi-cu-banda", masks: ["quadriceps_r"], works: "Coapsa din față", frame: -1 },
 ].map((p) => ({ ...p, ex: exerciseBySlug(p.slug)!, frame: p.frame >= 0 ? p.frame : bestFrame(p.masks) }));
-const ALL_MASKS = [...new Set(PLAN.flatMap((p) => p.masks))];
+export const ALL_MASKS = [...new Set(PLAN.flatMap((p) => p.masks))];
 const FIRST = 2;
 
 /** Pain after the day's exercises (sample), Monday to today. */
-const WEEK = [
+export const WEEK = [
   { d: "L", v: 5 },
   { d: "Ma", v: 5 },
   { d: "Mi", v: 4 },
@@ -46,10 +46,10 @@ const WEEK = [
   { d: "S", v: 4 },
   { d: "Azi", v: 3 },
 ];
-const PAIN = 3;
-const BEND = { now: 118, goal: 130 };
+export const PAIN = 3;
+export const BEND = { now: 118, goal: 130 };
 
-function painWord(v: number) {
+export function painWord(v: number) {
   if (v === 0) return "fără durere";
   if (v <= 3) return "durere ușoară";
   if (v <= 6) return "durere moderată";

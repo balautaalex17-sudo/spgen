@@ -23,24 +23,24 @@ const DX = { left: -53, body: 44, product: 134 };
 /** The front turntable frame, silver-grey like the Overview's body; its masks colour the items' zones. */
 const BODY_SRC = "/renders/body-turn/body-01.webp";
 const BODY_IMG = { x: 694, y: 103, h: 804, w: Math.round((804 * 537) / 1269) };
-const GREEN = "#4caf6a";
+export const GREEN = "#4caf6a";
 
 type Model = ReturnType<typeof buildOverview>;
 
 /** Secondary text measured from the picture (a step darker than T.mute on white). */
 const MUTE = "#55585c";
 /** Selected card: the picture's warm wash and yellow edge. */
-const WASH = "#fdfae4";
-const EDGE = "#f1e463";
+export const WASH = "#fdfae4";
+export const EDGE = "#f1e463";
 /** The picture's "ai deja" disc. */
-const OWN = "#e5f6e2";
+export const OWN = "#e5f6e2";
 /** The picture's button yellow, fuller than T.yellow. */
-const CTA = "#ffea19";
+export const CTA = "#ffea19";
 /** Thumbnail tile behind each product. */
-const TILE = "#f5f5f6";
+export const TILE = "#f5f5f6";
 
 /** Sample: what Andrei already has at home (the picture's state). */
-const OWNED_SAMPLE: EquipmentKey[] = ["banda", "saltea"];
+export const OWNED_SAMPLE: EquipmentKey[] = ["banda", "saltea"];
 
 type Item = {
   equipment: EquipmentKey;
@@ -61,7 +61,7 @@ type Item = {
 };
 
 // Missing items first, then the ones he has, as in the picture.
-const ITEMS: Item[] = [
+export const ITEMS: Item[] = [
   {
     equipment: "rola",
     zone: "quadriceps_r",
@@ -126,11 +126,11 @@ const ITEMS: Item[] = [
 // Same rows as the Overview's exercise list (117 tall, 30 apart, 248 to 806 in the area).
 const CARD_Y = [298, 445, 592, 739];
 
-function productOf(k: EquipmentKey): Product {
+export function productOf(k: EquipmentKey): Product {
   return productByKey(EQUIPMENT.find((e) => e.key === k)!.product!)!;
 }
 
-const lei = (s: string) => Number(s.replace(",", "."));
+export const lei = (s: string) => Number(s.replace(",", "."));
 
 export function MarketScreen({ m }: { m: Model }) {
   const [sel, setSel] = useState(0);

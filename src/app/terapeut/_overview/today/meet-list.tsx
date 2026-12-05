@@ -19,24 +19,24 @@ import { AREA, ZOOM } from "./today";
 
 type Model = ReturnType<typeof buildOverview>;
 
-const GREEN = "#4caf6a";
+export const GREEN = "#4caf6a";
 const TODAY_ISO = TODAY.split(".").reverse().join("-");
-const SESSIONS = [...LIVE_SESSIONS].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
-const WD = ["du", "lu", "ma", "mi", "jo", "vi", "sâ"];
-const WEEKDAY = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
-const ZONE: Record<string, string> = { genunchi: "Genunchi", umar: "Umăr", glezna: "Gleznă" };
-const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
-const isPast = (l: LiveSession) => l.date < TODAY_ISO;
-const tomorrow = (iso: string) => (day(iso).getTime() - day(TODAY_ISO).getTime()) / 864e5 === 1;
-const when = (l: LiveSession) => `${tomorrow(l.date) ? "Mâine · " : ""}${WEEKDAY[day(l.date).getUTCDay()]} ${Number(l.date.slice(8))} decembrie`;
+export const SESSIONS = [...LIVE_SESSIONS].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+export const WD = ["du", "lu", "ma", "mi", "jo", "vi", "sâ"];
+export const WEEKDAY = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
+export const ZONE: Record<string, string> = { genunchi: "Genunchi", umar: "Umăr", glezna: "Gleznă" };
+export const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
+export const isPast = (l: LiveSession) => l.date < TODAY_ISO;
+export const tomorrow = (iso: string) => (day(iso).getTime() - day(TODAY_ISO).getTime()) / 864e5 === 1;
+export const when = (l: LiveSession) => `${tomorrow(l.date) ? "Mâine · " : ""}${WEEKDAY[day(l.date).getUTCDay()]} ${Number(l.date.slice(8))} decembrie`;
 
 /** The sample patient's seat is the demo room's session; it opens the room that works with no server setup. */
-const MINE = DEMO_ROOM;
+export const MINE = DEMO_ROOM;
 // Every session of this demo opens the one room the server allows without config (MEETING_ROOMS defaults to it).
-const ROOM = "rehab-test-01";
+export const ROOM = "rehab-test-01";
 /** The exercise the trainer supervises in the meeting (pistol squat or shoulder taps, src/lib/meeting/supervise.ts). */
-const EXERCISE: Record<string, string> = { umar: "atingeri de umăr din plank" };
-const exerciseFor = (l: LiveSession) => EXERCISE[l.zone] ?? "genuflexiune pe un picior";
+export const EXERCISE: Record<string, string> = { umar: "atingeri de umăr din plank" };
+export const exerciseFor = (l: LiveSession) => EXERCISE[l.zone] ?? "genuflexiune pe un picior";
 
 const card = "absolute rounded-[28px] bg-white";
 const Dot = () => <span aria-hidden className="mx-[10px] inline-block size-1 rounded-full align-middle" style={{ background: T.mute }} />;
@@ -49,7 +49,7 @@ function Avatar({ t, size = 44, bg = T.well }: { t: string; size?: number; bg?: 
   );
 }
 
-function Seats({ taken, mine }: { taken: number; mine: boolean }) {
+export function Seats({ taken, mine }: { taken: number; mine: boolean }) {
   return (
     <div className="flex gap-1.5" aria-hidden>
       {Array.from({ length: 8 }, (_, i) => {
