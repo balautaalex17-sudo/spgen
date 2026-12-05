@@ -29,7 +29,6 @@ import {
   LayoutGrid,
   ClipboardList,
   ShoppingBag,
-  ShieldCheck,
   LifeBuoy,
   Video,
 } from "lucide-react";
@@ -93,7 +92,6 @@ const PATIENT_NAV: { view: View; label: string; icon: typeof House }[] = [
   { view: "overview", label: "Overview", icon: LayoutGrid },
   { view: "plan", label: "Plan", icon: ClipboardList },
   { view: "marketplace", label: "Marketplace", icon: ShoppingBag },
-  { view: "prevention", label: "Prevention", icon: ShieldCheck },
   { view: "help", label: "Help", icon: LifeBuoy },
   { view: "meet", label: "Meet", icon: Video },
 ];
