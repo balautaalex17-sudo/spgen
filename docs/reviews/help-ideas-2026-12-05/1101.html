@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><title>1101 Help: video pentru Irina</title><link rel="stylesheet" href="base.css">
+<!-- Copies Marco Polo (refs/marco-1.jpg, marco-2.jpg): one big camera frame with the record button, the back-and-forth of videos beside it. -->
+<style>
+  h1 { font-size: 40px; line-height: 46px; font-weight: 600; letter-spacing: -0.025em; }
+  h1 span { color: var(--soft); font-weight: 500; }
+  .step { display: flex; gap: 16px; padding: 26px 0; border-top: 1px solid var(--hair); }
+  .step:first-of-type { border-top: 0; padding-top: 6px; }
+  .step b { display: block; font-size: 18px; font-weight: 600; }
+  .step p { font-size: 15px; line-height: 22px; color: var(--body); margin-top: 3px; }
+  .cam { position: absolute; left: 540px; top: 118px; width: 760px; height: 758px; border-radius: 28px; overflow: hidden; background: #22272b; box-shadow: var(--sh-card); }
+  .cam .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 250px; background: linear-gradient(#2a3034, #30363a); }
+  .cam img { position: absolute; left: 236px; top: 64px; height: 640px; filter: brightness(0.96); }
+  .cam svg.pose { position: absolute; inset: 0; }
+  .polo { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 22px; background: #fff; box-shadow: var(--sh-card); }
+  .polo.me { background: var(--navOn); box-shadow: var(--sh-control); }
+  .thumb { position: relative; flex-shrink: 0; width: 120px; height: 150px; border-radius: 16px; background-color: #22272b; background-image: url(body-front.webp); background-repeat: no-repeat; overflow: hidden; }
+  .thumb i { position: absolute; left: 8px; bottom: 8px; font-style: normal; font-size: 12px; color: #fff; background: rgb(0 0 0 / 0.45); border-radius: 999px; padding: 2px 8px; }
+  .polo b { display: block; font-size: 17px; font-weight: 600; }
+  .polo .when { font-size: 14px; color: var(--mute); margin-top: 2px; }
+  .polo p { font-size: 15px; line-height: 21px; color: var(--body); margin-top: 6px; }
+</style></head>
+<body>
+<script src="bar.js"></script>
+
+<!-- Left: what to film -->
+<div class="abs" style="left:60px;top:118px;width:450px">
+  <h1>Arată-i Irinei<br><span>cum îți iese setul.</span></h1>
+  <p class="mute" style="font-size:16px;line-height:24px;margin-top:14px">Filmează un minut. Irina se uită și îți răspunde tot cu un video, de obicei până seara.</p>
+</div>
+<section class="card" style="left:60px;top:318px;width:450px;height:404px;padding:22px 26px">
+  <div style="font-size:21px;font-weight:600;margin-bottom:14px">Ca să vadă bine</div>
+  <div class="step"><span class="num done" style="width:34px;height:34px;font-size:15px">1</span><div><b>Telefonul la înălțimea șoldului</b><p>Sprijinit de un scaun, la doi pași de tine.</p></div></div>
+  <div class="step"><span class="num done" style="width:34px;height:34px;font-size:15px">2</span><div><b>Din lateral, tot corpul în cadru</b><p>Să se vadă genunchiul și laba piciorului.</p></div></div>
+  <div class="step"><span class="num on" style="width:34px;height:34px;font-size:15px">3</span><div><b>Un set întreg, fără pauză</b><p>Genuflexiune pe un picior, 8 repetări.</p></div></div>
+</section>
+<section class="card" style="left:60px;top:738px;width:450px;height:138px;padding:22px 26px;display:flex;align-items:center;gap:16px">
+  <span class="btn-dark" style="width:56px;height:56px;font-size:18px;font-weight:700">IP</span>
+  <span style="flex:1"><span style="display:block;font-size:19px;font-weight:600">Irina Pavel</span><span class="mute" style="display:block;font-size:15px;margin-top:2px">Kinetoterapeut, Cabinet Mobilis</span></span>
+  <span class="pill" style="width:46px;height:46px;padding:0;justify-content:center">{{phone}}</span>
+</section>
+
+<!-- Centre: the camera -->
+<div class="cam">
+  <div class="floor"></div>
+  <img src="body-front.webp" alt="">
+  <svg class="pose" viewBox="0 0 760 758" fill="none" stroke="#fcf23b" stroke-width="3" stroke-linecap="round">
+    <path d="M343 330 L333 470 L330 610 M418 330 L428 470 L432 610 M343 330 L418 330" opacity="0.9"/>
+    <g fill="#fcf23b" stroke="none"><circle cx="343" cy="330" r="7"/><circle cx="418" cy="330" r="7"/><circle cx="333" cy="470" r="7"/><circle cx="428" cy="470" r="9"/><circle cx="330" cy="610" r="7"/><circle cx="432" cy="610" r="7"/></g>
+    <circle cx="428" cy="470" r="22" stroke-width="2" opacity="0.7"/>
+  </svg>
+  <div class="abs" style="left:28px;top:26px;display:flex;align-items:center;gap:10px;color:#fff;font-size:17px;font-weight:500"><i style="width:10px;height:10px;border-radius:999px;background:#ff4d4d"></i>Filmezi pentru Irina</div>
+  <div class="abs tnum" style="right:28px;top:22px;color:#fff;font-size:17px;background:rgb(255 255 255 / 0.14);border-radius:999px;padding:6px 14px">0:18 din 1:00</div>
+  <div class="abs" style="left:28px;right:28px;bottom:122px"><div class="track" style="background:rgb(255 255 255 / 0.18);box-shadow:none"><i style="width:30%;background:#fff"></i></div></div>
+  <div class="abs" style="left:50%;bottom:28px;transform:translateX(-50%);width:78px;height:78px;border-radius:999px;border:4px solid #fff;display:grid;place-items:center"><span style="width:30px;height:30px;border-radius:8px;background:#ff4d4d"></span></div>
+  <div class="abs" style="left:28px;bottom:50px;color:rgb(255 255 255 / 0.78);font-size:15px;line-height:21px">Repetarea 3 din 8<br>Genunchiul se vede bine</div>
+  <div class="abs" style="right:28px;bottom:44px;display:flex;gap:10px"><span class="pill" style="background:rgb(255 255 255 / 0.14);box-shadow:none;color:#fff">{{upload}} Din telefon</span></div>
+</div>
+
+<!-- Right: the back-and-forth -->
+<div class="abs" style="left:1330px;top:118px;width:546px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:22px;font-weight:600">Tu și Irina</span><span class="mute" style="font-size:15px">3 videouri</span></div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+    <div class="polo"><div class="thumb" style="background-size:300px auto;background-position:-85px -417px"><i class="tnum">0:42</i></div>
+      <div><b>Irina</b><div class="when">ieri, 18:20</div><p><b style="display:inline;font-size:15px">Genunchiul spre exterior</b>, la fiecare coborâre. Coboară mai încet, în fața oglinzii.</p></div></div>
+    <div class="polo me"><div class="thumb" style="background-size:300px auto;background-position:-85px -417px"><i class="tnum">0:58</i></div>
+      <div><b>Tu</b><div class="when">ieri, 09:05</div><p>La a treia repetare simt o înțepătură sub rotulă.</p></div></div>
+    <div class="polo"><div class="thumb" style="background-size:300px auto;background-position:-90px -230px"><i class="tnum">0:31</i></div>
+      <div><b>Irina</b><div class="when">1 decembrie</div><p>Bun venit în săptămâna 6. Azi îți arăt cum ții bazinul drept.</p></div></div>
+  </div>
+  <p class="mute" style="font-size:14px;line-height:20px;margin-top:16px">În demo videoul rămâne în acest browser și nu ajunge la Irina.</p>
+</div>
+<span class="cta abs" style="left:1330px;top:800px;width:546px;height:64px;font-size:19px">{{send}} Trimite-i Irinei</span>
+
+<span class="abs mute" style="right:44px;bottom:4px;font-size:12px">1101 · video dus-întors · date demonstrative</span>
+<script>
+  ICONS.upload = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>';
+  ICONS.send = '<path d="M14.5 21.7a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>';
+  document.body.innerHTML = document.body.innerHTML.replace(/\{\{(\w+)\}\}/g, (_, n) => ic(n, 19, 1.8));
+</script>
+</body></html>

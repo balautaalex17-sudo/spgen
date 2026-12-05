@@ -55,6 +55,7 @@ import { TopBar } from "./today/top-bar";
 import { TodayOverview } from "./today/today";
 import { PlanWeek } from "./today/plan-week";
 import { MarketScreen } from "./today/market";
+import { HELP_PAGE, HelpChat } from "./today/help-chat";
 import { T as TODAY } from "./today/tokens";
 
 function subscribeResize(cb: () => void) {
@@ -196,6 +197,8 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   const planCopy = patientApp && view === "plan" && !proto;
   // Alex's picture of the Marketplace tab (2026-12-05, from idea 902).
   const marketCopy = patientApp && view === "marketplace" && !proto;
+  // Alex's picture of the Help tab (2026-12-05, from idea 1102).
+  const helpCopy = patientApp && view === "help" && !proto;
   const [pid, setPid] = useState<OverviewPatientId>("andrei");
   const m = useMemo(() => buildOverview(pid), [pid]);
   const [tab, setTab] = useState<string | null>(null);
@@ -252,13 +255,13 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   const visitTitle = activeTab === sentTab ? "Set trimis:" : "Exercițiu:";
 
   return (
-    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: planCopy || marketCopy ? "#f8fafb" : today ? TODAY.page : C.page }}>
+    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: helpCopy ? HELP_PAGE : planCopy || marketCopy ? "#f8fafb" : today ? TODAY.page : C.page }}>
       <div className="relative" style={{ width: SW * s, height: SH * s }}>
         <div className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
-          {today || planCopy || marketCopy ? (
+          {today || planCopy || marketCopy || helpCopy ? (
             <>
               <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
-              {today ? <TodayOverview m={m} /> : marketCopy ? <MarketScreen m={m} /> : <PlanWeek m={m} />}
+              {today ? <TodayOverview m={m} /> : marketCopy ? <MarketScreen m={m} /> : helpCopy ? <HelpChat m={m} /> : <PlanWeek m={m} />}
             </>
           ) : (
           <>

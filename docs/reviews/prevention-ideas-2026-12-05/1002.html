@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><title>1002 Prevention: zonă cu zonă</title><link rel="stylesheet" href="base.css">
+<!-- Copies Prehab's Discover (refs/prehab-discover.jpg): a row of body-region tiles, then the workouts of the picked region. -->
+<style>
+  h1 { font-size: 40px; line-height: 46px; font-weight: 600; letter-spacing: -0.025em; }
+  h1 span { color: var(--soft); font-weight: 500; }
+  .tile { position: absolute; top: 262px; width: 442px; height: 300px; padding: 14px 14px 0; border-radius: 28px; background: #fff; box-shadow: var(--sh-card); }
+  .tile.sel { box-shadow: var(--sh-selected); background: var(--yellowWash); }
+  .tile .img { height: 190px; border-radius: 18px; background-color: var(--page); background-repeat: no-repeat; box-shadow: var(--sh-well); }
+  .tile .img.f { background-image: url(body-front.webp); }
+  .tile .img.b { background-image: url(body-back.webp); }
+  .tile .t { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 10px 0; }
+  .tile b { font-size: 21px; font-weight: 600; }
+  .tile .st { display: flex; align-items: center; gap: 8px; padding: 6px 10px 0; font-size: 16px; color: var(--mute); }
+  .tile .st.ink { color: var(--ink); font-weight: 500; }
+  .tile .st i { width: 10px; height: 10px; border-radius: 999px; background: var(--dark); }
+  .tile .st i.y { background: var(--yellow); box-shadow: 0 0 0 1px #d9cf3a; }
+  .tile .st i.o { background: transparent; box-shadow: inset 0 0 0 2px #b9bbbe; }
+  .ex { flex: 1; padding: 6px 24px 0; border-left: 1px solid var(--hair); }
+  .ex:first-child { border-left: 0; padding-left: 0; }
+  .ex b { display: block; font-size: 19px; font-weight: 600; margin-top: 16px; }
+  .ex .dose { font-size: 16px; margin-top: 6px; }
+  .ex .eq { font-size: 15px; color: var(--mute); margin-top: 4px; }
+</style></head>
+<body>
+<script src="bar.js"></script>
+
+<div class="abs" style="left:60px;top:118px;width:1100px">
+  <h1>Ține restul corpului sănătos.<br><span>Ai verificat 2 din 3 zone.</span></h1>
+</div>
+<p class="abs mute" style="left:1300px;top:186px;width:576px;text-align:right;font-size:16px;line-height:23px">Pentru fiecare zonă: trei întrebări, apoi exercițiile.<br>Un singur Da și mergi întâi la medic.</p>
+
+<!-- Region tiles -->
+<div class="tile" style="left:60px">
+  <div class="img f" style="background-size:698px auto;background-position:-147px -1017px"></div>
+  <div class="t"><b>Genunchi</b></div>
+  <div class="st"><i class="o"></i>În planul Irinei, săptămâna 6 din 12</div>
+</div>
+<div class="tile sel" style="left:518px">
+  <div class="img f" style="background-size:591px auto;background-position:-96px -1091px"></div>
+  <div class="t"><b>Gleznă</b><span class="mute" style="font-size:15px">3 exerciții</span></div>
+  <div class="st ink"><i class="y"></i>Deschis: trei de Nu, pe 3 decembrie</div>
+</div>
+<div class="tile" style="left:976px">
+  <div class="img f" style="background-size:591px auto;background-position:-74px -192px"></div>
+  <div class="t"><b>Umăr</b><span class="mute" style="font-size:15px">3 exerciții</span></div>
+  <div class="st ink"><i></i>Mergi întâi la medic</div>
+</div>
+<div class="tile" style="left:1434px">
+  <div class="img b" style="background-size:591px auto;background-position:-74px -367px"></div>
+  <div class="t"><b>Spate</b><span class="mute" style="font-size:15px">2 exerciții</span></div>
+  <div class="st"><i class="o"></i>Neverificat, 3 întrebări</div>
+</div>
+
+<!-- The picked region's exercises -->
+<section class="card" style="left:60px;top:590px;width:1258px;height:286px;padding:26px 30px">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div><div style="font-size:22px;font-weight:600">Gleznă: 3 exerciții, cam 12 minute</div><div class="mute" style="font-size:15px;margin-top:3px">Din Foot and Ankle Conditioning Program, AAOS (OrthoInfo)</div></div>
+    <span class="cta" style="margin-left:auto;height:52px;padding:0 30px;font-size:18px">{{play}} Începe</span>
+  </div>
+  <div style="display:flex;gap:14px;margin-top:22px">
+    <div class="ex"><span class="num on" style="width:36px;height:36px;font-size:15px">1</span><b>Echilibru pe un picior</b><div class="dose tnum">3 × 30 de secunde pe fiecare picior</div><div class="eq">fără echipament</div></div>
+    <div class="ex"><span class="num" style="width:36px;height:36px;font-size:15px">2</span><b>Ridicări pe vârfuri</b><div class="dose tnum">3 serii × 15 repetări</div><div class="eq">un scaun de care te ții</div></div>
+    <div class="ex"><span class="num" style="width:36px;height:36px;font-size:15px">3</span><b>Echilibru pe perna de echilibru</b><div class="dose tnum">3 × 30 de secunde</div><div class="eq">o pernă de echilibru, în Marketplace</div></div>
+  </div>
+</section>
+
+<!-- The doctor outcome, in ink -->
+<section class="card" style="left:1334px;top:590px;width:542px;height:286px;padding:26px 30px">
+  <div style="font-size:22px;font-weight:600">Umăr: întâi la medic</div>
+  <p style="font-size:16px;line-height:24px;color:var(--body);margin-top:10px">Ai spus Da la amorțeală în braț. Asta o vede un medic înainte de orice exercițiu. Celelalte zone rămân deschise.</p>
+  <p style="font-size:16px;line-height:24px;margin-top:10px"><b>Spune-i medicului</b> <span style="color:var(--body)">ce simți în braț, de când și când apare.</span></p>
+  <div class="abs" style="left:30px;right:30px;bottom:24px"><div class="hr"></div>
+  <div style="display:flex;align-items:center;gap:14px;margin-top:16px">
+    <span style="flex:1"><span style="display:block;font-size:17px">Irina Pavel</span><span class="mute" style="display:block;font-size:14px;margin-top:2px">îți spune la ce medic să mergi</span></span>
+    <span class="btn-dark" style="width:46px;height:46px">{{phone}}</span>
+    <span class="pill" style="width:46px;height:46px;padding:0;justify-content:center">{{msg}}</span>
+  </div></div>
+</section>
+
+<span class="abs mute" style="right:44px;bottom:6px;font-size:12px">1002 · zonă cu zonă · date demonstrative</span>
+<script>
+  document.body.innerHTML = document.body.innerHTML.replace(/\{\{(\w+)\}\}/g, (_, n) => n === "play" ? ic(n, 16, 1.8) : ic(n, 19, 1.8));
+</script>
+</body></html>
