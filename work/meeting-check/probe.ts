@@ -48,7 +48,7 @@ for (const standing of [45, 0]) {
     const { img, world } = squatPose(flex, k);
     const r = an.update(img as never, world as never, tt);
     tt += 1 / 30;
-    if (r.event) console.log(`direct (standing ${standing}):`, JSON.stringify(r.event.result.faults ?? r.event.result));
+    if (r.event) console.log(`direct (standing ${standing}):`, JSON.stringify(("faults" in r.event.result && r.event.result.faults) || r.event.result));
   };
   for (let i = 0; i < standing; i++) feed(0, 0);
   for (let i = 0; i <= 30; i++) feed(5 + (60 * i) / 30, kneeIn);
