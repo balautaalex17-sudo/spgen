@@ -1,0 +1,10 @@
+{
+  "name": "meeting-check",
+  "private": true,
+  "type": "module",
+  "description": "Two-browser check of /meeting/[room] against a local livekit-server --dev, with login and token stubbed.",
+  "dependencies": {
+    "livekit-server-sdk": "^2.20.1",
+    "playwright": "^1.65.2"
+  }
+}

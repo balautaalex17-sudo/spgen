@@ -47,8 +47,10 @@ import { TopBar } from "./today/top-bar";
 import { TodayOverview } from "./today/today";
 import { PlanWeek } from "./today/plan-week";
 import { MarketScreen } from "./today/market";
+import { MeetScreen } from "./today/meet-list";
 import { HELP_PAGE, HelpChat } from "./today/help-chat";
 import { T as TODAY } from "./today/tokens";
+import "@/components/lobby/tokens.css";
 
 function subscribeResize(cb: () => void) {
   window.addEventListener("resize", cb);
@@ -71,11 +73,11 @@ const POINT_ICON: Record<BodyPoint, React.ReactNode> = {
 
 const NAV = [
   { label: "Azi", icon: House, href: "/terapeut" },
-  { label: "Ora live", icon: Radio, href: "/terapeut/live" },
+  { label: "Ora live", icon: Radio, href: "/terapeut#meet" },
   { label: "Pacienți", icon: Users, href: "/terapeut", on: true },
-  { label: "Analize", icon: PlayCircle, href: "/terapeut/analize/andrei-genuflexiune" },
-  { label: "Calendar", icon: CalendarDays, href: "/terapeut" },
-  { label: "Mesaje", icon: MessageSquare, href: "/terapeut" },
+  { label: "Analize", icon: PlayCircle, href: "/terapeut/pacient/andrei" },
+  { label: "Calendar", icon: CalendarDays, href: "/terapeut#calendar" },
+  { label: "Mesaje", icon: MessageSquare, href: "/terapeut#chat" },
 ];
 // Centres of the six nav items in the picture.
 const NAV_X = [408, 540, 660, 775, 906, 1071];
@@ -157,7 +159,7 @@ function DayRing({ used, live }: { used: boolean[]; live: boolean[] }) {
  * avatar row. `who="pacient"`: the same frame as the patient's app, with the six tabs in the nav pill;
  * Overview shows this screen's centre and right side, the other tabs swap only that area.
  */
-export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "pacient" }) {
+export function PatientOverview({ who = "terapeut", patient = "andrei" }: { who?: "terapeut" | "pacient"; patient?: OverviewPatientId }) {
   const patientApp = who === "pacient";
   // Left column in the patient app: one darker secondary grey, text edges on x 20 (cards and rows alike).
   const mute = patientApp ? C.mute : C.grey;
@@ -174,7 +176,8 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   const planCopy = patientApp && view === "plan";
   const marketCopy = patientApp && view === "marketplace";
   const helpCopy = patientApp && view === "help";
-  const [pid, setPid] = useState<OverviewPatientId>("andrei");
+  const meetCopy = patientApp && view === "meet";
+  const [pid, setPid] = useState<OverviewPatientId>(patient);
   const m = useMemo(() => buildOverview(pid), [pid]);
   const [tab, setTab] = useState<string | null>(null);
   const activeTab = tab && m.tabs.includes(tab) ? tab : m.exercise.slug;
@@ -230,13 +233,13 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   const visitTitle = activeTab === sentTab ? "Set trimis:" : "Exercițiu:";
 
   return (
-    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: helpCopy ? HELP_PAGE : planCopy || marketCopy ? "#f8fafb" : today ? TODAY.page : C.page }}>
+    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: helpCopy ? HELP_PAGE : today || planCopy || marketCopy || meetCopy ? TODAY.page : C.page }}>
       <div className="relative" style={{ width: SW * s, height: SH * s }}>
-        <div className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
-          {today || planCopy || marketCopy || helpCopy ? (
+        <div data-lobby={patientApp ? "" : undefined} className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
+          {today || planCopy || marketCopy || helpCopy || meetCopy ? (
             <>
               <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
-              {today ? <TodayOverview m={m} /> : marketCopy ? <MarketScreen m={m} /> : helpCopy ? <HelpChat m={m} /> : <PlanWeek m={m} />}
+              {today ? <TodayOverview m={m} /> : marketCopy ? <MarketScreen m={m} /> : helpCopy ? <HelpChat m={m} /> : meetCopy ? <MeetScreen m={m} /> : <PlanWeek m={m} />}
             </>
           ) : (
           <>
@@ -501,7 +504,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
             <a href="tel:" aria-label={patientApp ? `Sună-o pe ${THERAPIST.name}` : `Sună-l pe ${m.patient.name}`} className={cn("absolute grid place-items-center rounded-full text-white", patientApp ? "size-[40px]" : "size-[35px]")} style={{ left: patientApp ? 188 : 173, top: patientApp ? 12 : 7, background: C.dark, boxShadow: patientApp ? ELEV.inner : undefined }}>
               <Phone className="size-4" strokeWidth={1.7} />
             </a>
-            <Link href={patientApp ? "#help" : `/terapeut/analize/${m.review.id}`} aria-label={patientApp ? "Scrie-i kinetoterapeutului" : "Scrie-i un mesaj"} className={cn("absolute grid place-items-center rounded-full bg-white", patientApp ? "size-[40px]" : "size-[35px]")} style={{ left: patientApp ? 238 : 215, top: patientApp ? 12 : 7, boxShadow: patientApp ? ELEV.inner : undefined }}>
+            <Link href={patientApp ? "#help" : "/terapeut#chat"} aria-label={patientApp ? "Scrie-i kinetoterapeutului" : "Scrie-i un mesaj"} className={cn("absolute grid place-items-center rounded-full bg-white", patientApp ? "size-[40px]" : "size-[35px]")} style={{ left: patientApp ? 238 : 215, top: patientApp ? 12 : 7, boxShadow: patientApp ? ELEV.inner : undefined }}>
               <MessageCircle className="size-4" strokeWidth={1.7} />
             </Link>
           </Bubble>
@@ -617,7 +620,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
           <a href="tel:" data-ref="contact-call" aria-label={patientApp ? `Sună-o pe ${THERAPIST.name}` : `Sună-l pe ${m.patient.name}`} className="grid place-items-center rounded-full" style={{ ...box(1154, 190, 53, 53), background: C.surface }}>
             <Phone className="size-[17px]" strokeWidth={1.5} />
           </a>
-          <Link href={patientApp ? "#help" : `/terapeut/analize/${m.review.id}`} data-ref="contact-msg" aria-label={patientApp ? "Scrie-i kinetoterapeutului" : "Răspunde la set"} className="grid place-items-center rounded-full" style={{ ...box(1209, 190, 53, 53), background: C.surface }}>
+          <Link href={patientApp ? "#help" : "/terapeut#chat"} data-ref="contact-msg" aria-label={patientApp ? "Scrie-i kinetoterapeutului" : "Răspunde la set"} className="grid place-items-center rounded-full" style={{ ...box(1209, 190, 53, 53), background: C.surface }}>
             <MessageCircle className="size-[17px]" strokeWidth={1.5} />
           </Link>
 
@@ -658,7 +661,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
           {m.sets.map((st, i) => (
             <Link
               key={st.date + st.exercise}
-              href={patientApp ? "#plan" : st.newest ? `/terapeut/analize/${m.review.id}` : "/terapeut"}
+              href={patientApp ? "#plan" : st.newest ? "/terapeut#chat" : "/terapeut"}
               data-ref={`rec-${i + 1}`}
               className="rounded-[28px] text-white"
               style={{ ...box(685, [365, 511, 655][i], 146, i === 2 ? 142 : 139), background: "old" in st && st.old ? C.recOld : C.rec }}
@@ -700,7 +703,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
             </article>
           ))}
           {!patientApp && (
-            <Link href={`/terapeut/analize/${m.review.id}`} data-ref="issue-add" aria-label="Adaugă o notă" className="grid place-items-center rounded-full" style={{ ...box(1383, 430, 53, 53), background: "#f4f4f2" }}>
+            <Link href="/terapeut#chat" data-ref="issue-add" aria-label="Adaugă o notă" className="grid place-items-center rounded-full" style={{ ...box(1383, 430, 53, 53), background: "#f4f4f2" }}>
               <Plus className="size-5" strokeWidth={1.5} />
             </Link>
           )}
@@ -754,7 +757,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
           })}
           {!patientApp && (
           <Link
-            href={patientApp ? "#help" : `/terapeut/analize/${m.review.id}`}
+            href={patientApp ? "#help" : "/terapeut#chat"}
             data-ref="pin-add"
             aria-label={m.pins.length > 4 ? `Încă ${m.pins.length - 4} repetări` : "Deschide analiza"}
             className="grid place-items-center rounded-full bg-white text-[13px] font-semibold"

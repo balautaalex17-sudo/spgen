@@ -1,6 +1,6 @@
 ---
 name: "Lobby"
-description: "Home physio with camera correction: the patient's app (/app) and the physio's view of one patient (/terapeut)."
+description: "Home physio with camera correction: the patient's app (/app) and the physio's app (/terapeut) and its view of one patient (/terapeut/pacient/[id])."
 colors:
   page: "#f9f7f8"
   card: "#ffffff"
@@ -27,8 +27,9 @@ warm desk" frame, prototypes 301-606) are in the archive: Documents\Bussines\pro
 | Screen | Code | Look |
 | --- | --- | --- |
 | `/app` Overview, Plan, Marketplace, Help | `src/app/terapeut/_overview/today/` | Copies of Alex's pictures (`docs/refs/*.webp`): near-white page, white bubbles, one yellow |
-| `/app` Meet | `_overview/tabs/meet.tsx` inside the old frame (`overview.tsx`, `frame.tsx`, `bubble.tsx`) | Old grey look, under the new top bar |
-| `/terapeut` | `_overview/overview.tsx` | One-to-one copy of `docs/plan/inspo/goal-patient-dashboard.png`; don't restyle |
+| `/app` Meet | `_overview/today/meet-list.tsx` | The month's sessions as one card (mocks 1402 + 1412), camera check before joining |
+| `/terapeut` (kineto app) | `src/app/terapeut/_kineto/` | The patient app's stage, top bar (its own tabs) and look; Calendar is mock 1502, the other tabs wait for picks |
+| `/terapeut/pacient/[id]` | `_overview/overview.tsx` | One-to-one copy of `docs/plan/inspo/goal-patient-dashboard.png`; don't restyle |
 | `/exercitiu/<slug>`, `/camera`, `/live`, `/start`, `/profil`, `/programari` | `src/app/(pacient)/` | Older shell (`components/shell/patient-shell.tsx`), reached from the new screens and the sign-up flow. Plans live here, not on `/app` (Alex, 2026-12-05) |
 
 ## The patient app look
@@ -39,6 +40,8 @@ warm desk" frame, prototypes 301-606) are in the archive: Documents\Bussines\pro
 - **Colour:** one yellow for the logo, the open item (plan row, today's bar, knobs) and the one primary button. The open tab sits in `nav-on`. Everything else is ink and greys.
 - **Text:** Instrument Sans. Secondary text is one darker grey (`mute`, 7:1 on white); never a pale grey. Every number has its word beside it on screen.
 - **Shadows** (`SH` in `today/tokens.ts`): y-only, light from above. Bubbles get a contact plus a short ambient shadow (`SH.card`), controls a smaller pair (`SH.control`), wells are inset (`SH.well`). The open row and the yellow button carry a warm yellow shadow. The gap between stacked cards fades back to the page within about 10 px.
+- **Background (Overview):** a faint posture grid of fine lines that fades out from the body, the camera frame around the body with a scan line gliding up and down, and a turning floor ring with a ripple (`bg-grid`, `bg-frame`, `bg-floor` in `today/today.tsx`), added on Alex's ask 2026-12-05. Plan and Marketplace share the line grid.
+- **Marketplace body:** grey, with the picked item's muscles in colour, owned zones green, missing ones yellow, and a wire from each list card to its dot on the body (`today/market.tsx`).
 - **Body:** the Blender turntable (`today/body.tsx`, frames in `public/renders/body-turn/`, data in `today/turntable-data.ts`), one body only.
 
 ## Known drift (to settle when a screen is touched next)
@@ -50,4 +53,4 @@ Each copy kept its picture's own values: yellow is `#fcf23b` (Overview), `#ffe90
 - No decoration that says nothing: no sparkle icons, stock photos, extra chips, badges or coloured rules.
 - No down chevrons on switchers, no visible scrollbars beside panes, no em dashes in UI copy.
 - Sample data is labelled as sample on screen.
-- `/terapeut` stays pixel-identical to its picture.
+- `/terapeut/pacient/[id]` stays pixel-identical to its picture.

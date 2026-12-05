@@ -13,6 +13,17 @@ import { productByKey, type Product } from "@/lib/data/products";
 import { box } from "../frame";
 import type { buildOverview } from "../model";
 import { SH, T } from "./tokens";
+import { BAR_H } from "./top-bar";
+import { AREA, ZOOM } from "./today";
+
+/** Moves from the picture's stage px (drawn for the old 87 px bar) to the Overview's area: up 50, and each column
+ * sideways so the page edges are 44 and the body sits centred between the list and the product card. */
+const DY = -50;
+const DX = { left: -53, body: 44, product: 134 };
+/** The front turntable frame, silver-grey like the Overview's body; its masks colour the items' zones. */
+const BODY_SRC = "/renders/body-turn/body-01.webp";
+const BODY_IMG = { x: 694, y: 103, h: 804, w: Math.round((804 * 537) / 1269) };
+const GREEN = "#4caf6a";
 
 type Model = ReturnType<typeof buildOverview>;
 
@@ -41,6 +52,8 @@ type Item = {
   spot: string;
   /** Ring position on the body, stage px. */
   at: [number, number];
+  /** The body mask (public/renders/body-turn/mask-<zone>-01.webp) coloured for this item, if one fits. */
+  zone?: "quadriceps_r" | "calf_r" | "knee" | "gluteal_r" | "hamstrings_r";
   /** The exercise it is for, and how to use it in plain words. */
   slug: string;
   how: string;
@@ -51,6 +64,7 @@ type Item = {
 const ITEMS: Item[] = [
   {
     equipment: "rola",
+    zone: "quadriceps_r",
     title: "Rulou de masaj neted",
     where: "coapsa din față",
     spot: "Coapsa din față",
@@ -65,6 +79,7 @@ const ITEMS: Item[] = [
   },
   {
     equipment: "disc",
+    zone: "calf_r",
     title: "Disc de echilibru 100",
     where: "gleznă și genunchi",
     spot: "Glezna",
@@ -79,6 +94,7 @@ const ITEMS: Item[] = [
   },
   {
     equipment: "banda",
+    zone: "knee",
     title: "Bandă elastică 5 kg",
     where: "genunchi",
     spot: "Genunchiul",
@@ -107,7 +123,8 @@ const ITEMS: Item[] = [
   },
 ];
 
-const CARD_Y = [343, 472, 601, 729];
+// Same rows as the Overview's exercise list (117 tall, 30 apart, 248 to 806 in the area).
+const CARD_Y = [298, 445, 592, 739];
 
 function productOf(k: EquipmentKey): Product {
   return productByKey(EQUIPMENT.find((e) => e.key === k)!.product!)!;
@@ -131,16 +148,31 @@ export function MarketScreen({ m }: { m: Model }) {
   const exName = exerciseBySlug(it.slug)?.name ?? "";
 
   return (
-    <main aria-label="Marketplace">
+    <main aria-label="Marketplace" data-ref="market-area" className="absolute" style={{ left: 0, top: BAR_H, width: AREA.w, height: AREA.h, transform: `scale(${ZOOM})`, transformOrigin: "0 0" }}>
+      {/* The Overview's line grid, fading out from the body. */}
+      <div
+        aria-hidden
+        data-ref="bg-grid"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgb(21 25 28 / 0.1) 1px, transparent 1px), linear-gradient(90deg, rgb(21 25 28 / 0.1) 1px, transparent 1px), linear-gradient(rgb(21 25 28 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(21 25 28 / 0.045) 1px, transparent 1px)",
+          backgroundSize: "96px 96px, 96px 96px, 24px 24px, 24px 24px",
+          backgroundPosition: "-15.5px 0, -15.5px 0, 9.5px 0, 9.5px 0",
+          maskImage: "radial-gradient(ellipse 900px 620px at 882px 420px, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 900px 620px at 882px 420px, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%)",
+        }}
+      />
+      <div className="pointer-events-none absolute inset-0 [&>button]:pointer-events-auto [&>section]:pointer-events-auto" style={{ transform: `translate(${DX.left}px, ${DY}px)` }}>
       {/* ---- Lead ---- */}
-      <h1 className="absolute text-[46px] leading-[57px] font-bold tracking-[0.005em]" style={{ left: 115, top: 133, color: T.ink }}>
+      <h1 className="absolute text-[41px] leading-[45px] font-semibold tracking-[-0.025em]" style={{ left: 97, top: 94, color: T.ink }}>
         Ce îți trebuie,
         <span className="block font-medium tracking-[-0.01em]" style={{ color: "#64686d" }}>
           pe locul unde lucrează.
         </span>
       </h1>
-      <p className="absolute text-[20px] leading-[24px]" style={{ left: 117, top: 263, color: "#45474b" }}>
-        {missing} lucruri îți lipsesc, {ITEMS.length - missing} le ai deja <span className="text-[15px]">· date demonstrative</span>
+      <p className="absolute text-[17px] leading-[24px]" style={{ left: 97, top: 196, color: "#45474b" }}>
+        {missing} lucruri îți lipsesc, {ITEMS.length - missing} le ai deja · date demonstrative
       </p>
 
       {/* ---- What the plan needs ---- */}
@@ -158,16 +190,16 @@ export function MarketScreen({ m }: { m: Model }) {
             onClick={() => setSel(i)}
             className="absolute flex items-center rounded-[24px] text-left transition-[box-shadow,transform,background-color] duration-200 ease-out outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-[#15191c] focus-visible:ring-offset-2 active:translate-y-0"
             style={{
-              ...box(97, CARD_Y[i], 488, 108),
+              ...box(97, CARD_Y[i], 488, 117),
               background: on ? WASH : T.card,
               boxShadow: on ? `inset 0 0 0 2px ${EDGE}, 0 1px 2px rgb(120 110 0 / 0.06), 0 14px 30px -16px rgb(170 150 0 / 0.30)` : SH.card,
             }}
           >
-            <span className="absolute grid place-items-center overflow-hidden rounded-[16px]" style={{ ...box(21, 13, 90, 82), background: on ? "#fbf7e0" : TILE, boxShadow: on ? "inset 0 0 0 1px #f0e6a8" : undefined }}>
+            <span className="absolute grid place-items-center overflow-hidden rounded-[16px]" style={{ ...box(21, 17, 90, 82), background: on ? "#fbf7e0" : TILE, boxShadow: on ? "inset 0 0 0 1px #f0e6a8" : undefined }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/products/${pr.key}.png`} alt="" className="max-h-[62px] max-w-[72px] object-contain" />
             </span>
-            <span className="absolute" style={{ left: 132, top: 25 }}>
+            <span className="absolute" style={{ left: 132, top: 29 }}>
               <span className="block text-[20px] leading-[26px] font-semibold" style={{ color: T.ink }}>
                 {name}
               </span>
@@ -177,11 +209,11 @@ export function MarketScreen({ m }: { m: Model }) {
               </span>
             </span>
             {has ? (
-              <span className="absolute grid size-[40px] place-items-center rounded-full" style={{ left: 419, top: 34, background: OWN, color: T.ink }} aria-label="ai deja">
+              <span className="absolute grid size-[40px] place-items-center rounded-full" style={{ left: 419, top: 38, background: OWN, color: T.ink }} aria-label="ai deja">
                 <Check className="size-[20px]" strokeWidth={2.2} />
               </span>
             ) : (
-              <span className="absolute text-right text-[20px] leading-[26px] font-semibold tabular-nums" style={{ right: 25, top: 41, color: T.ink }}>
+              <span className="absolute text-right text-[20px] leading-[26px] font-semibold tabular-nums" style={{ right: 25, top: 45, color: T.ink }}>
                 {pr.priceLei} lei
               </span>
             )}
@@ -189,47 +221,83 @@ export function MarketScreen({ m }: { m: Model }) {
         );
       })}
 
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 [&>button]:pointer-events-auto [&>section]:pointer-events-auto" style={{ transform: `translate(${DX.body}px, ${DY}px)` }}>
       {/* ---- The body, with the picked item's spot ---- */}
       <span className="pointer-events-none absolute rounded-[50%]" style={{ ...box(752, 808, 220, 28), background: "radial-gradient(ellipse at center, rgb(20 24 28 / 0.16) 0%, rgb(20 24 28 / 0.06) 50%, rgb(20 24 28 / 0) 72%)" }} aria-hidden />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/renders/body-turn/body-01.webp" alt="Corpul, din față" className="pointer-events-none absolute select-none" style={{ left: 694, top: 103, height: 804 }} />
-      <motion.div
-        className="pointer-events-none absolute"
-        data-ref="spot"
-        initial={false}
-        animate={{ left: it.at[0], top: it.at[1] }}
-        transition={{ type: "spring", stiffness: 260, damping: 30 }}
-        style={{ width: 0, height: 0 }}
-      >
-        {/* glow + ring */}
-        <span className="absolute rounded-full" style={{ left: -52, top: -52, width: 104, height: 104, background: "radial-gradient(circle, rgb(255 230 0 / 0.5) 0%, rgb(255 230 0 / 0.3) 34%, rgb(255 230 0 / 0) 68%)" }} />
-        <span className="absolute rounded-full" style={{ left: -12, top: -12, width: 24, height: 24, background: "#ffffff", boxShadow: "inset 0 0 0 4px #f5d90a, 0 1px 3px rgb(120 100 0 / 0.30)" }} />
-        {/* connector from the callout to the ring */}
-        <svg className="absolute overflow-visible" style={{ left: -80, top: 0 }} width="80" height="40" fill="none" aria-hidden>
-          <path d="M-6 20 C 14 44, 46 42, 68 8" stroke="#f5d90a" strokeWidth="2.4" strokeLinecap="round" />
-        </svg>
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={it.spot}
-            initial={{ opacity: 0, x: 6 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -6 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute flex items-center gap-[7px] rounded-full bg-white pr-[15px] pl-[13px] text-[14px] font-semibold whitespace-nowrap"
-            style={{ right: 69, top: -18, height: 37, color: T.ink, boxShadow: `inset 0 0 0 2px #f2dc4a, ${SH.control}` }}
-            data-ref="spot-label"
-          >
-            <Target className="size-[17px]" strokeWidth={1.8} aria-hidden />
-            {it.spot}
-          </motion.span>
-        </AnimatePresence>
-      </motion.div>
+      <img src={BODY_SRC} alt="Corpul, din față" className="pointer-events-none absolute select-none" style={{ left: BODY_IMG.x, top: BODY_IMG.y, width: BODY_IMG.w, height: BODY_IMG.h, filter: "grayscale(1) brightness(1.3) contrast(0.92)" }} />
+      {/* Picked item's muscles in their own colour, owned items' zones washed green, missing ones yellow (idea 1301). */}
+      {ITEMS.map((item, i) => {
+        if (!item.zone) return null;
+        const url = `url(/renders/body-turn/mask-${item.zone}-01.webp)`;
+        const m = { maskImage: url, WebkitMaskImage: url, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" } as const;
+        const at = { left: BODY_IMG.x, top: BODY_IMG.y, width: BODY_IMG.w, height: BODY_IMG.h };
+        return i === sel ? (
+          // eslint-disable-next-line @next/next/no-img-element -- the same frame, shown only inside the zone
+          <img key={item.equipment} src={BODY_SRC} alt="" className="pointer-events-none absolute select-none" style={{ ...at, ...m, filter: "saturate(1.45) contrast(1.12) brightness(0.9)" }} />
+        ) : (
+          <span key={item.equipment} aria-hidden className={owned.has(item.equipment) ? "pointer-events-none absolute" : "lb-zone-pulse pointer-events-none absolute"} style={{ ...at, ...m, background: owned.has(item.equipment) ? GREEN : "#fcf23b", opacity: 0.55, mixBlendMode: "multiply" }} />
+        );
+      })}
 
+      {/* Every list card wired to its place on the body (idea 1302): the picked one's line yellow and flowing. */}
+      <svg aria-hidden className="pointer-events-none absolute overflow-visible" style={{ left: 0, top: 0 }} width={1} height={1} fill="none">
+        {ITEMS.map((item, i) => {
+          const x0 = 585 + DX.left - DX.body + 6, y0 = CARD_Y[i] + 58;
+          const [x1, y1] = item.at;
+          const mx = (x0 + x1) / 2;
+          const on = i === sel;
+          return (
+            <path
+              key={item.equipment}
+              d={`M${x0} ${y0} C ${mx} ${y0}, ${mx} ${y1}, ${x1 - 14} ${y1}`}
+              stroke={on ? "#e9d70a" : owned.has(item.equipment) ? GREEN : T.ink}
+              strokeOpacity={on ? 1 : 0.35}
+              strokeWidth={on ? 3 : 2}
+              strokeLinecap="round"
+              strokeDasharray={on ? "6 6" : undefined}
+              className={on ? "lb-wire-flow" : undefined}
+            />
+          );
+        })}
+      </svg>
+      {ITEMS.map((item, i) => {
+        const [x, y] = item.at;
+        const on = i === sel;
+        return (
+          <span key={item.equipment} data-ref={on ? "spot" : undefined} aria-hidden className="pointer-events-none absolute" style={{ left: x - 11, top: y - 11, width: 22, height: 22 }}>
+            <span className="absolute inset-0 rounded-full" style={{ background: on ? "#fcf23b" : owned.has(item.equipment) ? GREEN : T.ink, boxShadow: "0 0 0 4px #fff, 0 2px 6px rgb(0 0 0 / 0.25)" }} />
+            {on && <span className="lb-spot-ring absolute inset-0 rounded-full" style={{ border: "3px solid #fcf23b" }} />}
+          </span>
+        );
+      })}
+
+      {/* Key for the colours, under the feet. */}
+      <p className="absolute flex -translate-x-1/2 gap-[18px] text-[15px] whitespace-nowrap" style={{ left: BODY_IMG.x + BODY_IMG.w / 2, top: BODY_IMG.y + BODY_IMG.h - 44, color: "#3a3c40" }}>
+        <span className="flex items-center gap-[7px]"><i className="size-[12px] rounded-full" style={{ background: "#c0392b" }} />lucrează {EQUIPMENT.find((e) => e.key === it.equipment)!.name.toLowerCase()}</span>
+        <span className="flex items-center gap-[7px]"><i className="size-[12px] rounded-full" style={{ background: "#fcf23b", boxShadow: `inset 0 0 0 1.5px ${T.ink}` }} />îți lipsește</span>
+        <span className="flex items-center gap-[7px]"><i className="size-[12px] rounded-full" style={{ background: GREEN }} />ai deja</span>
+      </p>
+      <style>{`
+        @keyframes lb-zone-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.7; } }
+        @keyframes lb-spot-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.8); opacity: 0; } }
+        @keyframes lb-wire-flow { to { stroke-dashoffset: -24; } }
+        .lb-zone-pulse { animation: lb-zone-pulse 2.4s ease-in-out infinite; }
+        .lb-spot-ring { animation: lb-spot-ring 1.8s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+        .lb-wire-flow { animation: lb-wire-flow 0.8s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .lb-zone-pulse, .lb-spot-ring, .lb-wire-flow { animation: none; } .lb-spot-ring { opacity: 0; } }
+      `}</style>
+
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 [&>button]:pointer-events-auto [&>section]:pointer-events-auto" style={{ transform: `translate(${DX.product}px, ${DY}px)` }}>
       {/* ---- The picked item ---- */}
-      <section data-ref="product" aria-label={eq.name} className="absolute rounded-[32px]" style={{ ...box(1098, 147, 767, 700), background: T.card, boxShadow: SH.card }}>
+      <section data-ref="product" aria-label={eq.name} className="absolute rounded-[28px]" style={{ ...box(1098, 146, 767, 707), background: T.card, boxShadow: SH.card }}>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div key={p.key} className="absolute inset-0" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
-            <div className="absolute text-[16px] tracking-[0.01em] uppercase" style={{ left: 46, top: 38, color: MUTE }}>
+            <div className="absolute text-[15px] tracking-[0.01em] uppercase" style={{ left: 46, top: 38, color: MUTE }}>
               {eq.name}
             </div>
             <h2 className="absolute text-[38px] leading-[44px] font-bold tracking-[-0.02em]" style={{ left: 46, top: 81, width: 420, color: T.ink, whiteSpace: "nowrap" }}>
@@ -274,7 +342,7 @@ export function MarketScreen({ m }: { m: Model }) {
         </div>
         <div className="absolute h-px" style={{ left: 46, top: 429, width: 679, background: "#e6e6e8" }} />
 
-        <h3 className="absolute text-[22px] leading-[28px] font-bold" style={{ left: 46, top: 456, color: T.ink }}>
+        <h3 className="absolute text-[20px] leading-[28px] font-bold" style={{ left: 46, top: 456, color: T.ink }}>
           Cum o folosești
         </h3>
         <p className="absolute text-[18px] leading-[26px] tracking-[0.01em]" style={{ left: 46, top: 492, width: 690, color: "#3a3b3f" }} title={exName}>
@@ -287,14 +355,15 @@ export function MarketScreen({ m }: { m: Model }) {
           target="_blank"
           rel="noopener noreferrer"
           data-ref="buy"
-          className="absolute flex items-center justify-center gap-[14px] rounded-full text-[21px] font-bold outline-none transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-[#15191c] focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.99]"
-          style={{ ...box(45, 590, 680, 64), background: has ? T.card : CTA, color: T.ink, boxShadow: has ? `inset 0 0 0 1.5px #e3e5e7, ${SH.control}` : SH.cta }}
+          className="absolute flex items-center justify-center gap-[14px] rounded-full text-[24px] font-semibold outline-none transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-[#15191c] focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.99]"
+          style={{ ...box(45, 600, 680, 61), background: has ? T.card : CTA, color: T.ink, boxShadow: has ? `inset 0 0 0 1.5px #e3e5e7, ${SH.control}` : SH.cta }}
         >
           {has ? <Check className="mr-[4px] size-[26px]" strokeWidth={2.2} aria-hidden /> : <ShoppingCart className="mr-[4px] size-[29px]" strokeWidth={1.8} aria-hidden />}
           {has ? "Ai deja. Vezi pe Decathlon" : "Vezi pe Decathlon"}
           <ArrowRight className="size-[24px]" strokeWidth={2} aria-hidden />
         </a>
       </section>
+      </div>
     </main>
   );
 }

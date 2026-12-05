@@ -11,7 +11,16 @@ import { THERAPIST } from "@/lib/data/sample";
 import { exerciseBySlug } from "@/lib/data/catalog";
 import { AppLink, box } from "../frame";
 import type { buildOverview } from "../model";
-import { TurnBody, bestFrame, useTurn } from "./body";
+import { BODY, TurnBody, bestFrame, useTurn } from "./body";
+import { BAR_H } from "./top-bar";
+
+/** Tabs under the 68 px bar draw their picture's layout at this size (Plan uses it too). */
+export const ZOOM = 0.94;
+export const AREA = { w: Math.round(1920 / ZOOM), h: Math.round((900 - BAR_H) / ZOOM) };
+/** Centre of the floor under the body's feet, in area px. */
+const FLOOR = { x: BODY.x + BODY.w / 2, y: BODY.y + 692 };
+/** The camera frame drawn around the body, in area px. */
+const VIEW = { x0: BODY.x + 18, y0: BODY.y + 10, x1: BODY.x + BODY.w - 18, y1: BODY.y + 724 };
 import { SH, T } from "./tokens";
 
 type Model = ReturnType<typeof buildOverview>;
@@ -67,9 +76,78 @@ export function TodayOverview({ m }: { m: Model }) {
   const monday = WEEK[0].v - PAIN;
 
   return (
-    <>
+    // Everything under the top bar is drawn 10% smaller (Alex, 2026-12-05: "too big and not enough spacing"):
+    // a 2133 x 924 area scaled by 0.9, with the room that frees spent on margins and gaps.
+    <div data-ref="today" className="absolute" style={{ left: 0, top: BAR_H, width: AREA.w, height: AREA.h, transform: `scale(${ZOOM})`, transformOrigin: "0 0" }}>
+      {/* ---- Page background: a posture grid that fades out from the body, and the turntable's floor rings ---- */}
+      <div
+        aria-hidden
+        data-ref="bg-grid"
+        className="pointer-events-none absolute"
+        style={{
+          left: 0,
+          top: 0,
+          width: AREA.w,
+          height: AREA.h,
+          // A posture grid, as on a physio room's wall: fine lines every 24, stronger every 96, centred on the body.
+          backgroundImage:
+            "linear-gradient(rgb(21 25 28 / 0.1) 1px, transparent 1px), linear-gradient(90deg, rgb(21 25 28 / 0.1) 1px, transparent 1px), linear-gradient(rgb(21 25 28 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(21 25 28 / 0.045) 1px, transparent 1px)",
+          backgroundSize: "96px 96px, 96px 96px, 24px 24px, 24px 24px",
+          backgroundPosition: `${(FLOOR.x % 96) - 0.5}px 0, ${(FLOOR.x % 96) - 0.5}px 0, ${(FLOOR.x % 24) - 0.5}px 0, ${(FLOOR.x % 24) - 0.5}px 0`,
+          maskImage: "radial-gradient(ellipse 900px 620px at 599px 400px, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 900px 620px at 599px 400px, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%)",
+        }}
+      />
+      {/* Turntable floor under the feet: a soft shadow, a slowly turning dashed ring and a ripple every few
+          seconds. Circles drawn round, then flattened with scaleY, so the turn and the ripple are plain transforms. */}
+      <div aria-hidden data-ref="bg-floor" className="pointer-events-none absolute" style={{ left: FLOOR.x - 220, top: FLOOR.y - 60, width: 440, height: 120 }}>
+        <div className="absolute inset-x-[100px] top-[44px] h-[32px] rounded-[50%]" style={{ background: "radial-gradient(closest-side, rgb(21 25 28 / 0.16), transparent)" }} />
+        <div className="absolute top-1/2 left-1/2 size-[410px]" style={{ transform: "translate(-50%, -50%) scaleY(0.137)" }}>
+          <svg viewBox="0 0 410 410" fill="none" className="lb-floor-turn size-full">
+            <circle cx="205" cy="205" r="204" stroke="#15191c" strokeOpacity="0.1" strokeWidth="9" strokeDasharray="2 22" strokeLinecap="round" />
+          </svg>
+        </div>
+        <div className="absolute top-1/2 left-1/2 size-[300px]" style={{ transform: "translate(-50%, -50%) scaleY(0.133)" }}>
+          <div className="lb-floor-ripple size-full rounded-full" style={{ boxShadow: "inset 0 0 0 9px rgb(21 25 28 / 0.14)" }} />
+        </div>
+        <div className="absolute top-1/2 left-1/2 size-[300px]" style={{ transform: "translate(-50%, -50%) scaleY(0.133)" }}>
+          <div className="size-full rounded-full" style={{ boxShadow: "inset 0 0 0 10px rgb(21 25 28 / 0.12)" }} />
+        </div>
+      </div>
+      {/* The camera's frame around the body: corners, a line saying so, and a scan line gliding up and down (idea 1202). */}
+      <div aria-hidden data-ref="bg-frame" className="pointer-events-none absolute" style={{ left: VIEW.x0, top: VIEW.y0, width: VIEW.x1 - VIEW.x0, height: VIEW.y1 - VIEW.y0 }}>
+        <svg className="absolute -inset-[2px] overflow-visible" width={VIEW.x1 - VIEW.x0 + 4} height={VIEW.y1 - VIEW.y0 + 4} fill="none">
+          {[
+            [2, 2, 1, 1],
+            [VIEW.x1 - VIEW.x0 + 2, 2, -1, 1],
+            [2, VIEW.y1 - VIEW.y0 + 2, 1, -1],
+            [VIEW.x1 - VIEW.x0 + 2, VIEW.y1 - VIEW.y0 + 2, -1, -1],
+          ].map(([x, y, dx, dy], i) => (
+            <path key={i} d={`M${x} ${y + dy * 44} V${y} H${x + dx * 44}`} stroke="rgb(21 25 28 / 0.45)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+          ))}
+        </svg>
+        <p className="absolute left-1 -top-[30px] text-[14px] whitespace-nowrap" style={{ color: "rgb(21 25 28 / 0.6)" }}>
+          Camera te urmărește în cadru
+        </p>
+        <div className="absolute inset-x-3 inset-y-0 overflow-hidden">
+          <div className="lb-sweep absolute inset-x-0 top-0 h-[2px]" style={{ background: "linear-gradient(90deg, transparent, rgb(21 25 28 / 0.35), transparent)" }} />
+        </div>
+      </div>
+      <style>{`
+        @keyframes lb-turn { to { transform: rotate(360deg); } }
+        @keyframes lb-ripple { 0% { transform: scale(0.55); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+        @keyframes lb-sweep { from { transform: translateY(0); } to { transform: translateY(${VIEW.y1 - VIEW.y0 - 2}px); } }
+        .lb-floor-turn { animation: lb-turn 40s linear infinite; }
+        .lb-floor-ripple { animation: lb-ripple 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+        .lb-sweep { animation: lb-sweep 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+        @media (prefers-reduced-motion: reduce) {
+          .lb-floor-turn, .lb-floor-ripple, .lb-sweep { animation: none; }
+          .lb-floor-ripple, .lb-sweep { opacity: 0; }
+        }
+      `}</style>
+
       {/* ---- Left: the patient ---- */}
-      <Card refName="name-card" label="Pacient" at={[44, 126, 333, 199]}>
+      <Card refName="name-card" label="Pacient" at={[44, 60, 334, 199]}>
         <h1 className="absolute text-[31px] leading-[33px] font-bold tracking-[-0.02em]" style={{ left: 29, top: 26, color: T.ink }}>
           {m.firstName}
           <br />
@@ -94,7 +172,7 @@ export function TodayOverview({ m }: { m: Model }) {
         </div>
       </Card>
 
-      <Card refName="knee-card" label="Genunchiul drept" at={[44, 343, 334, 444]}>
+      <Card refName="knee-card" label="Genunchiul drept" at={[44, 283, 334, 444]}>
         <h2 className="absolute flex items-center gap-2.5 text-[20px] font-bold" style={{ left: 29, top: 20, color: T.ink }}>
           <span className="size-[10px] rounded-full" style={{ background: T.ink }} aria-hidden />
           Genunchiul drept
@@ -164,7 +242,7 @@ export function TodayOverview({ m }: { m: Model }) {
         </div>
       </Card>
 
-      <Card refName="contact" label="Kinetoterapeutul tău" at={[44, 805, 334, 70]}>
+      <Card refName="contact" label="Kinetoterapeutul tău" at={[44, 751, 334, 70]}>
         <span className="absolute text-[18px]" style={{ left: 29, top: 22, color: T.ink }}>
           {THERAPIST.name}
         </span>
@@ -180,7 +258,7 @@ export function TodayOverview({ m }: { m: Model }) {
       <TurnBody frame={frame} set={set} show={p.masks} all={ALL_MASKS} label={`Corpul tău: ${p.ex.name} lucrează ${p.works.toLowerCase()}`} />
 
       {/* ---- Today's plan ---- */}
-      <div data-ref="lead" className="absolute" style={{ left: 721, top: 145 }}>
+      <div data-ref="lead" className="absolute" style={{ left: 831, top: 76 }}>
         <h2 className="text-[41px] leading-[45px] font-semibold tracking-[-0.025em] whitespace-nowrap" style={{ color: T.ink }}>
           Azi ai {PLAN.length} exerciții,
           <br />
@@ -193,7 +271,7 @@ export function TodayOverview({ m }: { m: Model }) {
         </p>
       </div>
 
-      <div role="radiogroup" aria-label="Exercițiul de azi" data-ref="plan" className="absolute" style={box(710, 306, 528, 537)}>
+      <div role="radiogroup" aria-label="Exercițiul de azi" data-ref="plan" className="absolute" style={box(820, 248, 528, 558)}>
         {PLAN.map((it, i) => {
           const on = i === sel;
           return (
@@ -214,7 +292,7 @@ export function TodayOverview({ m }: { m: Model }) {
               }}
               tabIndex={on ? 0 : -1}
               className="absolute left-0 flex w-full items-center rounded-[24px] text-left transition-[box-shadow,transform,background-color] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
-              style={{ top: [0, 139, 278, 419][i], height: 117, background: on ? T.yellowWash : T.card, boxShadow: on ? SH.selected : SH.card }}
+              style={{ top: [0, 147, 294, 441][i], height: 117, background: on ? T.yellowWash : T.card, boxShadow: on ? SH.selected : SH.card }}
             >
               <span className="ml-[27px] grid size-[48px] shrink-0 place-items-center rounded-full text-[18px] font-semibold tnum" style={{ background: on ? T.yellow : T.well, boxShadow: on ? SH.control : SH.well, color: T.ink }}>
                 {i + 1}
@@ -236,7 +314,7 @@ export function TodayOverview({ m }: { m: Model }) {
       </div>
 
       {/* ---- Right: the picked exercise ---- */}
-      <Card refName="detail" label={p.ex.name} at={[1283, 150, 603, 707]}>
+      <Card refName="detail" label={p.ex.name} at={[1396, 96, 603, 707]}>
         <p className="absolute text-[15px]" style={{ left: 45, top: 44, color: T.mute }}>
           Ce lucrează, colorat pe corp
         </p>
@@ -284,6 +362,6 @@ export function TodayOverview({ m }: { m: Model }) {
           {p.ex.dose}. Camera îți urmărește mișcarea.
         </p>
       </Card>
-    </>
+    </div>
   );
 }

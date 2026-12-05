@@ -5,7 +5,7 @@ import { EQUIPMENT, PROGRAMS, exerciseBySlug, type ProgramKey, type RuleKey } fr
 import { productByKey } from "@/lib/data/products";
 import { PATIENTS, REPS_14_DAYS, REVIEWS, type SamplePatient, type SampleReview } from "@/lib/data/sample";
 import { synthRecording } from "@/lib/recording/recording";
-import { MISTAKES } from "../(sidebar)/analize/_components/shared";
+import { MISTAKES } from "@/lib/data/mistakes";
 
 export const TODAY = "04.12.2026";
 

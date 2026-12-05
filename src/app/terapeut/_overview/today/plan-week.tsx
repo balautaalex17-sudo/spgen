@@ -14,6 +14,8 @@ import { AppLink, box } from "../frame";
 import type { buildOverview } from "../model";
 import { PROGRESS } from "../progress";
 import { SH, T } from "./tokens";
+import { BAR_H } from "./top-bar";
+import { AREA, ZOOM } from "./today";
 
 type Model = ReturnType<typeof buildOverview>;
 
@@ -101,14 +103,16 @@ const THIS_WEEK: { name: string; done: number; of: number; mark: React.ReactNode
 const DAYS_DONE = [57, 66, 62, 72, 69, 86];
 
 /** Calendar geometry inside its card (stage px). */
-const CAL = { x: 371, y: 239, w: 1055, h: 621 };
+const CAL = { x: 392, y: 239, w: 1130, h: 626 };
+/** The right column, moved out to keep 44 at the page edge and 48 between columns at the Overview's size. */
+const RX = 1570;
 const LABEL_W = 148;
 const COL = (CAL.w - LABEL_W - 19) / 7;
 const colX = (i: number) => LABEL_W + i * COL;
 
 function Card({ at, children, label, refName, className }: { at: [number, number, number, number]; children: React.ReactNode; label?: string; refName: string; className?: string }) {
   return (
-    <section data-ref={refName} aria-label={label} className={className} style={{ ...box(...at), background: T.card, borderRadius: 24, boxShadow: CARD_SH }}>
+    <section data-ref={refName} aria-label={label} className={className} style={{ ...box(...at), background: T.card, borderRadius: 28, boxShadow: CARD_SH }}>
       {children}
     </section>
   );
@@ -160,20 +164,38 @@ export function PlanWeek({ m }: { m: Model }) {
   const last = pts[pts.length - 1];
 
   return (
-    <>
+    // Same size and margins as the Overview: the picture's layout (stage px, drawn for the old 87 px bar) scaled by
+    // ZOOM under the 68 px bar and moved up 55 so its heading sits where the Overview's cards start.
+    <div data-ref="plan-area" className="absolute" style={{ left: 0, top: BAR_H, width: AREA.w, height: AREA.h, transform: `scale(${ZOOM})`, transformOrigin: "0 0" }}>
+      {/* The Overview's line grid, fading out from the calendar. */}
+      <div
+        aria-hidden
+        data-ref="bg-grid"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgb(21 25 28 / 0.1) 1px, transparent 1px), linear-gradient(90deg, rgb(21 25 28 / 0.1) 1px, transparent 1px), linear-gradient(rgb(21 25 28 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(21 25 28 / 0.045) 1px, transparent 1px)",
+          backgroundSize: "96px 96px, 96px 96px, 24px 24px, 24px 24px",
+          maskImage: "radial-gradient(ellipse 1100px 640px at 957px 440px, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 1100px 640px at 957px 440px, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%)",
+        }}
+      />
+      <div className="absolute inset-0" style={{ transform: "translateY(-55px)" }}>
       {/* ---- Heading ---- */}
-      <div data-ref="plan-lead" className="absolute" style={{ left: 44, top: 123 }}>
-        <h1 className="text-[52px] leading-[58px] font-bold tracking-[-0.025em] whitespace-nowrap" style={{ color: T.ink }}>
+      {/* Same title as the Overview's and Marketplace's: 41/45 semibold, subtitle 17 at 12 under. 44 down the area (99 - 55),
+          level with the Marketplace title (Alex: "title higher", then "putin mai jos"). */}
+      <div data-ref="plan-lead" className="absolute" style={{ left: 44, top: 99 }}>
+        <h1 className="text-[41px] leading-[45px] font-semibold tracking-[-0.025em] whitespace-nowrap" style={{ color: T.ink }}>
           Planul săptămânii
         </h1>
-        <p className="mt-[-2px] text-[18px] whitespace-nowrap" style={{ color: MUTE }}>
+        <p className="mt-[12px] text-[17px] tracking-[0.005em] whitespace-nowrap" style={{ color: MUTE }}>
           Săptămâna {week} din {PROGRESS.weeks}<Dot />30 noiembrie – 6 decembrie<Dot />de la {THERAPIST.name}<Dot />date demonstrative
         </p>
       </div>
 
       {/* ---- Left: the road ---- */}
       <Card refName="recovery" label="Recuperarea" at={[44, 239, 300, 340]}>
-        <h2 className="absolute text-[21px] font-bold" style={{ left: 25, top: 18, color: T.ink }}>
+        <h2 className="absolute text-[20px] font-bold" style={{ left: 25, top: 18, color: T.ink }}>
           Recuperarea
         </h2>
         <span className="absolute" style={{ left: 258, top: 21, color: T.ink }} title="Bara crește cu fiecare săptămână de plan. Galben: săptămâna de acum.">
@@ -202,8 +224,8 @@ export function PlanWeek({ m }: { m: Model }) {
         </div>
       </Card>
 
-      <Card refName="days-done" label="Zile făcute" at={[44, 599, 300, 266]}>
-        <h2 className="absolute text-[21px] font-bold" style={{ left: 25, top: 16, color: T.ink }}>
+      <Card refName="days-done" label="Zile făcute" at={[44, 603, 300, 262]}>
+        <h2 className="absolute text-[20px] font-bold" style={{ left: 25, top: 16, color: T.ink }}>
           Zile făcute
         </h2>
         <div className="absolute flex items-baseline gap-[10px] whitespace-nowrap" style={{ left: 24, top: 56, color: T.ink }}>
@@ -242,7 +264,7 @@ export function PlanWeek({ m }: { m: Model }) {
       </Card>
 
       {/* ---- Centre: the week ---- */}
-      <section data-ref="calendar" aria-label="Calendarul săptămânii" style={{ ...box(CAL.x, CAL.y, CAL.w, CAL.h), background: T.card, borderRadius: 24, boxShadow: CARD_SH }}>
+      <section data-ref="calendar" aria-label="Calendarul săptămânii" style={{ ...box(CAL.x, CAL.y, CAL.w, CAL.h), background: T.card, borderRadius: 28, boxShadow: CARD_SH }}>
         {/* Today's column */}
         <div aria-hidden className="absolute rounded-[18px]" style={{ left: colX(TODAY) + 1, top: 22, width: COL - 2, height: 559, background: BAND }} />
         {DAYS.map((d, i) => {
@@ -321,8 +343,8 @@ export function PlanWeek({ m }: { m: Model }) {
       </section>
 
       {/* ---- Right: next, this week, Irina ---- */}
-      <Card refName="next" label="Următoarea sesiune" at={[1447, 131, 429, 200]}>
-        <p className="absolute text-[16px]" style={{ left: 29, top: 16, color: T.mute }}>
+      <Card refName="next" label="Următoarea sesiune" at={[RX, 131, 429, 210]}>
+        <p className="absolute text-[15px]" style={{ left: 29, top: 16, color: T.mute }}>
           {head}
         </p>
         <h2 className="absolute text-[31px] leading-[38px] font-bold tracking-[-0.015em] whitespace-nowrap" style={{ left: 28, top: 39, color: T.ink }}>
@@ -337,23 +359,23 @@ export function PlanWeek({ m }: { m: Model }) {
         <Link
           href={`/exercitiu/${FIRST[sel.kind]}/camera`}
           data-ref="start"
-          className="absolute flex items-center justify-center gap-[16px] rounded-full text-[21px] font-semibold transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
-          style={{ left: 25, top: 127, width: 378, height: 51, background: Y, color: T.ink }}
+          className="absolute flex items-center justify-center gap-[16px] rounded-full text-[24px] font-semibold transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
+          style={{ left: 25, top: 127, width: 378, height: 61, background: Y, color: T.ink }}
         >
           <Play className="size-[19px]" fill={T.ink} strokeWidth={0} aria-hidden />
           {state === "done" ? "Repetă" : "Începe"}
         </Link>
       </Card>
 
-      <Card refName="this-week" label="Săptămâna asta" at={[1447, 352, 429, 277]}>
-        <h2 className="absolute text-[21px] font-bold" style={{ left: 29, top: 14, color: T.ink }}>
+      <Card refName="this-week" label="Săptămâna asta" at={[RX, 365, 429, 305]}>
+        <h2 className="absolute text-[20px] font-bold" style={{ left: 29, top: 14, color: T.ink }}>
           Săptămâna asta
         </h2>
         <span className="absolute text-[17px] tnum" style={{ right: 22, top: 17, color: T.mute }}>
           {doneCount} din {ofCount} făcute
         </span>
         {THIS_WEEK.map((r, i) => {
-          const cy = [72, 105, 139, 172, 205, 240][i];
+          const cy = [74, 113, 152, 191, 230, 268][i];
           return (
             <div key={r.name} className="absolute flex items-center" style={{ left: 27, top: cy - 12, width: 388, height: 24, color: T.ink }}>
               <span className="grid w-[22px] place-items-center">{r.mark}</span>
@@ -377,21 +399,22 @@ export function PlanWeek({ m }: { m: Model }) {
         })}
       </Card>
 
-      <Card refName="note" label="Nota kinetoterapeutei" at={[1447, 650, 429, 158]}>
-        <span className="absolute grid size-[46px] place-items-center rounded-full text-[17px] font-bold" style={{ left: 24, top: 16, background: "#fef4b3", color: T.ink }}>
+      <Card refName="note" label="Nota kinetoterapeutei" at={[RX, 694, 429, 171]}>
+        <span className="absolute grid size-[46px] place-items-center rounded-full text-[17px] font-bold" style={{ left: 24, top: 24, background: "#fef4b3", color: T.ink }}>
           {THERAPIST.initials}
         </span>
-        <span className="absolute text-[19px] font-bold" style={{ left: 89, top: 16, color: T.ink }}>
+        <span className="absolute text-[19px] font-bold" style={{ left: 89, top: 24, color: T.ink }}>
           {THERAPIST.name}
         </span>
-        <span className="absolute text-[16px]" style={{ left: 89, top: 40, color: T.mute }}>
+        <span className="absolute text-[16px]" style={{ left: 89, top: 48, color: T.mute }}>
           Kinetoterapeută ta
         </span>
-        <span aria-hidden className="absolute text-[40px] leading-[40px] font-bold" style={{ left: 25, top: 78, color: "#f6e64a" }}>“</span>
-        <p className="absolute text-[15.5px] leading-[24px]" style={{ left: 60, top: 79, width: 356, color: "#3a3c40" }}>
+        <span aria-hidden className="absolute text-[40px] leading-[40px] font-bold" style={{ left: 25, top: 96, color: "#f6e64a" }}>“</span>
+        <p className="absolute text-[15.5px] leading-[24px]" style={{ left: 60, top: 97, width: 356, color: "#3a3c40" }}>
           Bine la echilibru. Dacă azi doare sub 3, săptămâna viitoare creștem la 3 × 10.
         </p>
       </Card>
-    </>
+      </div>
+    </div>
   );
 }

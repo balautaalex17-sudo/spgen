@@ -4,7 +4,7 @@ import { LiveKitRoom } from "@livekit/components-react";
 import { DisconnectReason, MediaDeviceFailure } from "livekit-client";
 import { Loader2, Video } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { authApi, type Account } from "@/lib/auth-api";
 import { requestMeetingToken, type MeetingJoin } from "@/lib/meeting/meeting-api";
 import { MEETING_ROLE_LABEL } from "@/lib/meeting/roles";
@@ -54,6 +54,17 @@ export function MeetingRoom({ room }: { room: string }) {
     };
   }, []);
 
+  // Coming from the patient app's camera check (/app#meet): ?join=1 joins at once, &mic=0 / &cam=0 keep what was turned off there.
+  // Read when the room renders, which is after join() resolves.
+  const start = useRef({ audio: true, video: true });
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("join") !== "1") return;
+    start.current = { audio: q.get("mic") !== "0", video: q.get("cam") !== "0" };
+    join();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function join() {
     setPhase({ kind: "joining" });
     setDeviceError(null);
@@ -68,8 +79,8 @@ export function MeetingRoom({ room }: { room: string }) {
         serverUrl={phase.join.serverUrl}
         token={phase.join.token}
         connect
-        audio
-        video
+        audio={start.current.audio}
+        video={start.current.video}
         options={{ adaptiveStream: true, dynacast: true }}
         onDisconnected={(reason) => setPhase({ kind: "left", message: (reason !== undefined && LEFT_MESSAGES[reason]) || "Ai ieșit din ședință." })}
         onError={(e) => {

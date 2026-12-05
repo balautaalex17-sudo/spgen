@@ -11,7 +11,7 @@ import { SHOWS, TURN_FRAMES, TURN_IMG } from "./turntable-data";
 import { T } from "./tokens";
 
 /** Where the turntable image sits on the 1920 stage: the figure spans y 137-819 as in the picture. */
-export const BODY = { x: 366, y: 116, w: 330, h: Math.round((330 * TURN_IMG.h) / TURN_IMG.w) };
+export const BODY = { x: 434, y: 56, w: 330, h: Math.round((330 * TURN_IMG.h) / TURN_IMG.w) };
 const pad2 = (i: number) => String(i).padStart(2, "0");
 const bodySrc = (i: number) => `/renders/body-turn/body-${pad2(i)}.webp`;
 const maskSrc = (m: string, i: number) => `/renders/body-turn/mask-${m}-${pad2(i)}.webp`;
@@ -135,7 +135,7 @@ export function TurnBody({ frame, set, show, all, label }: { frame: number; set:
           set(frame + s);
         }}
       />
-      <p data-ref="body-hint" className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-2 text-[15px] whitespace-nowrap" style={{ left: 531, top: 848, color: T.mute }}>
+      <p data-ref="body-hint" className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-2 text-[15px] whitespace-nowrap" style={{ left: 599, top: 788, color: T.mute }}>
         <Rotate3d className="size-[17px]" strokeWidth={1.5} aria-hidden />
         Trage ca să-l întorci
       </p>

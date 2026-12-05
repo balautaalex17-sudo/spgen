@@ -1,28 +1,54 @@
 "use client";
 
-// The patient app's top bar from Alex's picture (2026-12-05): a white bar across the stage with a hairline,
-// the yellow logo, plain tabs with the open one in a pale yellow pill, and the account on the right.
-// Help sits apart on the right as its own pill, then a divider, then the account (Alex's Help picture,
-// docs/refs/help.webp). Shared by every tab so the nav never jumps when you switch.
-import { ChevronDown, CircleHelp, ClipboardList, LayoutGrid, PersonStanding, ShoppingBag, Video } from "lucide-react";
+// The patient app's top bar on the Lobby system (DESIGN.md "Top bar", 2026-12-05): 68 tall, white with a hairline,
+// the yellow logo, four tabs that hug their labels (20 px padding, 8 px apart) with one pale yellow pill that slides
+// and resizes to the open tab,
+// Help apart on the right as an outlined pill, a hairline, then the account. Shared by every patient tab.
+import { CircleHelp, ClipboardList, LayoutGrid, ShoppingBag, Video } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { AppLink, PW, box, type View } from "../frame";
-import { SH, T } from "./tokens";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Avatar } from "@/components/lobby";
+import { cn } from "@/lib/utils";
+import { AppLink, PW, box } from "../frame";
 
-const TABS: { view: View; label: string; icon: typeof LayoutGrid; cx: number }[] = [
-  // Prevention is hidden for now. Centres measured from the Help picture (ref px x 1.048).
-  { view: "overview", label: "Overview", icon: LayoutGrid, cx: 566 },
-  { view: "plan", label: "Plan", icon: ClipboardList, cx: 745 },
-  { view: "marketplace", label: "Marketplace", icon: ShoppingBag, cx: 938 },
-  { view: "meet", label: "Meet", icon: Video, cx: 1135 },
+/** A tab in the bar: its hash view, label and lucide icon. The kineto app passes its own (src/app/terapeut/_kineto). */
+export type BarTab = { view: string; label: string; icon: typeof LayoutGrid };
+
+const TABS: BarTab[] = [
+  // Prevention is hidden for now.
+  { view: "overview", label: "Overview", icon: LayoutGrid },
+  { view: "plan", label: "Plan", icon: ClipboardList },
+  { view: "marketplace", label: "Marketplace", icon: ShoppingBag },
+  { view: "meet", label: "Meet", icon: Video },
 ];
-/** Help, apart on the right: a pill that always reads as a button. */
-const HELP = { x: 1355, y: 17, w: 128, h: 52 };
 
-export const BAR_H = 87;
+const HELP: BarTab = { view: "help", label: "Help", icon: CircleHelp };
+const MENU = [
+  { href: "/date-corporale", label: "Datele tale corporale" },
+  { href: "/autentificare", label: "Schimbă contul" },
+];
 
-export function TopBar({ view, initials, name }: { view: View; initials: string; name: string }) {
+export const BAR_H = 68;
+
+/** The defaults are the patient app's; the kineto app passes its tabs, Chat in Help's place, its menu and home tab. */
+export function TopBar({
+  view,
+  initials,
+  name,
+  tabs = TABS,
+  help = HELP,
+  menuItems = MENU,
+  home = "#overview",
+}: {
+  view: string;
+  initials: string;
+  name: string;
+  tabs?: BarTab[];
+  help?: BarTab;
+  menuItems?: { href: string; label: string }[];
+  home?: string;
+}) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -38,78 +64,103 @@ export function TopBar({ view, initials, name }: { view: View; initials: string;
     };
   }, [open]);
 
+  const at = tabs.findIndex((t) => t.view === view);
+  const helpOn = view === help.view;
+  const HelpIcon = help.icon;
+
+  // Tabs hug their labels (same padding, same gap), so the pill takes the open tab's own box:
+  // measured in the unscaled stage (offsetLeft/Width ignore the stage's CSS scale), re-measured when the font swaps in.
+  const list = useRef<HTMLUListElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const ul = list.current;
+    if (!ul) return;
+    const place = () => {
+      const li = ul.children[Math.max(at, 0)] as HTMLElement | undefined;
+      if (li) setPill((p) => (p && p.x === li.offsetLeft && p.w === li.offsetWidth ? p : { x: li.offsetLeft, w: li.offsetWidth }));
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(ul);
+    return () => ro.disconnect();
+  }, [at]);
+
   return (
-    <header data-ref="top-bar" style={{ ...box(0, 0, PW, BAR_H), background: T.bar, borderBottom: `1px solid ${T.hair}`, boxShadow: "0 6px 18px -12px rgb(20 24 28 / 0.05)", zIndex: 30 }}>
-      <AppLink href="#overview" data-ref="logo" aria-label="Lobby, Overview" className="flex items-center gap-[18px] rounded-full" style={box(58, 17, 190, 52)}>
-        <span className="grid size-[52px] place-items-center rounded-full" style={{ background: T.yellow, boxShadow: SH.control }}>
-          <PersonStanding className="size-[27px]" strokeWidth={2} color={T.ink} aria-hidden />
-        </span>
-        <span className="text-[33px] font-semibold tracking-[-0.025em]" style={{ color: T.ink }}>
-          lobby
-        </span>
+    <header data-ref="top-bar" className="lb-ink flex items-center gap-6 border-b border-[color:var(--lb-hair)] bg-white px-8" style={{ ...box(0, 0, PW, BAR_H), zIndex: 30 }}>
+      <AppLink href={home} data-ref="logo" aria-label={`Lobby, ${tabs.find((t) => `#${t.view}` === home)?.label ?? "Overview"}`}className="lb-control flex h-10 shrink-0 items-center gap-3 rounded-full">
+        {/* Alex's runner (public/brand, traced from his picture 2026-12-05), straight on the white bar ("on white"),
+            in the palette's yellow (--lb-yellow-edge #EADC1F, Alex: "still yellow ... match the colour palette"),
+            without the floor line under the feet. */}
+        <Image src="/brand/lobby-mark-yellow.svg" alt="" width={60} height={40} aria-hidden style={{ filter: "drop-shadow(0 1px 1.5px rgba(21, 25, 28, 0.5))" }} />
+
+        <span className="lb-heading">lobby</span>
       </AppLink>
 
-      <nav aria-label="Secțiuni" data-ref="nav">
-        {TABS.map((t) => {
-          const on = t.view === view;
-          const Icon = t.icon;
-          return (
-            <AppLink
-              key={t.view}
-              href={`#${t.view}`}
-              aria-current={on ? "page" : undefined}
-              data-ref={on ? "nav-on" : `nav-${t.view}`}
-              className="absolute flex h-[48px] -translate-x-1/2 items-center gap-3 rounded-full px-[20px] text-[20px] whitespace-nowrap transition-[background-color,color] duration-200 hover:bg-[#f4f4f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15191c]"
-              style={{ left: t.cx, top: 19, color: T.ink, fontWeight: 500, background: on ? T.navOn : undefined }}
-            >
-              <Icon className="size-[26px]" strokeWidth={1.8} aria-hidden />
-              {t.label}
-            </AppLink>
-          );
-        })}
+      <nav aria-label="Secțiuni" data-ref="nav-pill" className="flex min-w-0 flex-1 items-center">
+        <div className="relative mx-auto">
+        {pill && (
+          <span
+            aria-hidden
+            data-ref="tab-pill"
+            className="lb-fill-open lb-slide pointer-events-none absolute top-0 left-0 h-10 rounded-full"
+            style={{ width: pill.w, transform: `translateX(${pill.x}px)`, transitionProperty: "transform, width, opacity", opacity: at < 0 ? 0 : 1 }}
+          />
+        )}
+        <ul ref={list} className="relative flex items-center gap-2">
+          {tabs.map((t, i) => {
+            const on = i === at;
+            const Icon = t.icon;
+            return (
+              <li key={t.view} className="relative">
+                <AppLink
+                  href={`#${t.view}`}
+                  aria-current={on ? "page" : undefined}
+                  data-ref={on ? "nav-on" : `nav-${t.view}`}
+                  className={cn("lb-control lb-body flex h-10 items-center justify-center gap-2 rounded-full px-5 font-medium whitespace-nowrap", on ? "lb-ink" : "lb-fill-ghost")}
+                >
+                  <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                  {t.label}
+                </AppLink>
+              </li>
+            );
+          })}
+        </ul>
+        </div>
         <AppLink
-          href="#help"
-          aria-current={view === "help" ? "page" : undefined}
-          data-ref={view === "help" ? "nav-on" : "nav-help"}
-          className="absolute flex items-center justify-center gap-2.5 rounded-full text-[20px] whitespace-nowrap transition-[background-color,box-shadow] duration-200 hover:bg-[#fcf9d2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15191c]"
-          style={{ ...box(HELP.x, HELP.y, HELP.w, HELP.h), color: T.ink, fontWeight: 500, background: view === "help" ? T.navOn : T.bar, boxShadow: view === "help" ? undefined : `inset 0 0 0 1px ${T.hair}, ${SH.control}` }}
+          href={`#${help.view}`}
+          aria-current={helpOn ? "page" : undefined}
+          data-ref={helpOn ? "nav-on" : `nav-${help.view}`}
+          className={cn("lb-control lb-body flex h-10 shrink-0 items-center gap-2 rounded-full px-5 font-medium whitespace-nowrap", helpOn ? "lb-fill-open" : "lb-fill-outline")}
         >
-          <CircleHelp className="size-[25px]" strokeWidth={1.6} aria-hidden />
-          Help
+          <HelpIcon className="size-5" strokeWidth={1.75} aria-hidden />
+          {help.label}
         </AppLink>
       </nav>
-      <span aria-hidden className="absolute" style={{ ...box(1535, 22, 1, 42), background: T.hair }} />
 
-      <div ref={menu} data-ref="account" style={box(1584, 17, 284, 52)}>
+      <span aria-hidden className="lb-hairline h-8 w-px shrink-0" />
+
+      <div ref={menu} data-ref="account" className="relative shrink-0">
         <button
           type="button"
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`Contul tău, ${name}`}
           onClick={() => setOpen((o) => !o)}
-          className="flex h-[52px] w-full items-center rounded-full pr-2 text-left transition-colors hover:bg-[#f4f4f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15191c]"
+          className="lb-control lb-fill-ghost flex h-11 items-center gap-3 rounded-full pr-4 text-left"
         >
-          <span className="grid size-[52px] shrink-0 place-items-center rounded-full text-[18px] font-bold text-white" style={{ background: T.dark }}>
-            {initials}
+          <Avatar initials={initials} aria-hidden />
+          <span className="flex flex-col">
+            <span className="lb-caption lb-mute">Bună ziua,</span>
+            <span className="lb-body lb-ink font-semibold">{name}</span>
           </span>
-          <span className="ml-[22px] leading-tight">
-            <span className="block text-[16px]" style={{ color: T.mute }}>
-              Bună ziua,
-            </span>
-            <span className="block text-[21px] font-bold" style={{ color: T.ink }}>
-              {name}
-            </span>
-          </span>
-          <ChevronDown className="ml-auto size-[30px]" strokeWidth={2.1} color={T.ink} aria-hidden />
         </button>
         {open && (
-          <div role="menu" className="absolute right-0 mt-2 w-[230px] rounded-[18px] bg-white p-1.5 text-[15px]" style={{ boxShadow: SH.card, border: `1px solid ${T.hair}` }}>
-            <Link role="menuitem" href="/date-corporale" className="block rounded-[12px] px-3.5 py-2.5 hover:bg-[#f4f4f2]">
-              Datele tale corporale
-            </Link>
-            <Link role="menuitem" href="/autentificare" className="block rounded-[12px] px-3.5 py-2.5 hover:bg-[#f4f4f2]">
-              Schimbă contul
-            </Link>
+          <div role="menu" className="lb-card absolute top-full right-0 mt-2 flex w-60 flex-col p-2">
+            {menuItems.map((it) => (
+              <Link key={it.href} role="menuitem" href={it.href} className="lb-control lb-fill-ghost lb-body flex h-10 items-center rounded-[12px] px-4">
+                {it.label}
+              </Link>
+            ))}
           </div>
         )}
       </div>
