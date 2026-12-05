@@ -214,6 +214,13 @@ All in `src/app/terapeut/_overview/bubble.tsx`; use them instead of hand-styled 
 
 **The Type Scale Rule.** The patient app uses only 13 (label), 14 (pill), 15 (body and section heads), 17 (card title), 27 (name, ring count) and 30 (head and the set's summary). The top nav's logo (21) is the one exception.
 
+## The patient Overview from Alex's picture (2026-12-05)
+
+Alex sent a finished picture of the Overview ("Azi ai 4 exerciții", `docs/reviews/overview-copy-2026-12-05/ref.webp`) and asked for a copy "with more visual depth and shadows to the bubbles and components". It replaces the sections above for the patient Overview only (`_overview/today/`, tokens in `today/tokens.ts`). The rules there:
+- Near-white page `#f9f7f8`, white bubbles (radius 28, plan rows 24), one yellow `#fcf23b` for the logo, the open item (plan row, number, today's bar, knobs) and the one primary button. The open tab sits in a pale `#fcf9d2` pill. No lime on this screen.
+- **Two-step shadows (overrides "Don't add shadows stronger than Raised" for this screen):** every bubble has a contact shadow plus a short ambient one (`SH.card`), every control inside a smaller pair (`SH.control`), wells are inset (`SH.well`). The open plan row and the yellow button carry a warm yellow shadow. Keep the gap between stacked cards fading back to the page within about 10 px: a longer shadow filled the gaps with a grey trough (critic round 2).
+- Secondary text `#56595d`, the heading's second line `#68676e`: halfway between the picture's lighter grey and the "no pale grey" rule.
+
 ## Not yet on the system
 
 The other patient tabs (Plan, Marketplace, Prevention, Help, Meet) still use `Panel`, `PillRow` and `HeadCard` from `frame.tsx`: a panel from y 168 running to the window edge, tabs floating above it and a head card pushed into its corner. They should move to the Overview's geometry.

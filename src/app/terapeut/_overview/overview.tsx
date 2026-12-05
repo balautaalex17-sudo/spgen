@@ -51,6 +51,10 @@ import { BandRadial, RepTracker, RepsArea, dayDate, fmtDay } from "./widgets";
 import { RecoveryCard } from "./progress";
 import { Bubble, ELEV, Pill } from "./bubble";
 import { SentSetPanel } from "./sent-set";
+import { useProto } from "./proto/shared";
+import { TopBar } from "./today/top-bar";
+import { TodayOverview } from "./today/today";
+import { T as TODAY } from "./today/tokens";
 
 function subscribeResize(cb: () => void) {
   window.addEventListener("resize", cb);
@@ -184,6 +188,10 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   const LW = patientApp ? 300 : 272;
   const hashView = useView();
   const view: View = patientApp ? hashView : "overview";
+  // Alex's picture of the patient Overview (2026-12-05) replaces the copied dashboard there; `?proto=`
+  // keeps the old frame, which the Movra prototypes paint over.
+  const proto = useProto();
+  const today = patientApp && view === "overview" && !proto;
   const [pid, setPid] = useState<OverviewPatientId>("andrei");
   const m = useMemo(() => buildOverview(pid), [pid]);
   const [tab, setTab] = useState<string | null>(null);
@@ -240,11 +248,20 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
   const visitTitle = activeTab === sentTab ? "Set trimis:" : "Exercițiu:";
 
   return (
-    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: C.page }}>
+    <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: today ? TODAY.page : C.page }}>
       <div className="relative" style={{ width: SW * s, height: SH * s }}>
         <div className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
+          {today ? (
+            <>
+              <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
+              <TodayOverview m={m} />
+            </>
+          ) : (
+          <>
           {/* ---- Top bar ---- */}
-          {patientApp ? (
+          {patientApp && !proto ? (
+            <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
+          ) : patientApp ? (
             <>
               {/* Only the logo here: the physio avatar and "+" repeated the contact row and the Prevention tab. */}
               <Link href="#overview" data-ref="logo-pill" aria-label="Lobby, Overview" className="flex items-center gap-3 rounded-full bg-white pl-[7px]" style={box(32, 16, LW, 56)}>
@@ -844,6 +861,8 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
           <button type="button" data-ref="timeline-out" aria-label="Mai multe zile" onClick={() => setDayCount((c) => Math.min(14, c + 2))} className="grid place-items-center rounded-full bg-white" style={box(1440, 829, 60, 60)}>
             <Minus className="size-5" strokeWidth={1.5} />
           </button>
+          </>
+          )}
           </>
           )}
         </div>
