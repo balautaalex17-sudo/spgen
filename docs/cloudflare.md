@@ -1,6 +1,6 @@
 # Deploying to Cloudflare Workers (OpenNext)
 
-The whole Next.js app runs as one Cloudflare Worker, built by `@opennextjs/cloudflare`. Live: **https://spgen.savapass-alex.workers.dev** (Cloudflare account balautaalex17, first deployed 2026-12-05). A fixed HTTPS link, with no laptop or tunnel running. Supabase and LiveKit Cloud stay where they are.
+The whole Next.js app runs as one Cloudflare Worker, built by `@opennextjs/cloudflare`. Live: **https://lobby-recuperare.savapass-alex.workers.dev** (Worker `lobby-recuperare`, Cloudflare account balautaalex17; renamed from `spgen` on 2026-12-05, whose old Worker at spgen.savapass-alex.workers.dev still serves an older build). A fixed HTTPS link, with no laptop or tunnel running. Supabase and LiveKit Cloud stay where they are.
 
 ## Files
 
