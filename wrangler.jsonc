@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Lobby (spgen) on Cloudflare Workers via OpenNext. Build + deploy: npm run deploy (docs/cloudflare.md).
+  "name": "spgen",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  // nodejs_compat: required by OpenNext (the Next.js server uses Node APIs).
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "spgen" }],
+  "observability": { "enabled": true }
+}

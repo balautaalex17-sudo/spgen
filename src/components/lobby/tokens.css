@@ -1,0 +1,135 @@
+/*
+ * Lobby design system tokens (DESIGN.md, "The system"). Scoped to [data-lobby], the patient app's stage,
+ * so /terapeut and the shared Tailwind theme keep their look. Values are 1920 x 900 stage px.
+ * Only variables and ::selection sit on [data-lobby] itself (the older tabs live under it too);
+ * everything else is an opt-in `lb-*` class in the components layer, so Tailwind utilities still win.
+ */
+[data-lobby] {
+  /* Colour */
+  --lb-page: #f9f7f8;
+  --lb-card: #ffffff;
+  --lb-well: #ebeaea;
+  --lb-track: #e3e5e7;
+  --lb-hair: #eeedee;
+  --lb-ink: #15191c;
+  --lb-dark: #1d2226;
+  --lb-mute: #56595d;
+  --lb-yellow: #fcf23b;
+  --lb-yellow-edge: #eadc1f;
+  --lb-yellow-wash: #fcfbef;
+  --lb-nav-on: #fcf9d2;
+  --lb-positive: #e5f6e2;
+
+  /* Space (4-based) */
+  --lb-s1: 4px;
+  --lb-s2: 8px;
+  --lb-s3: 12px;
+  --lb-s4: 16px;
+  --lb-s6: 24px;
+  --lb-s8: 32px;
+  --lb-s12: 48px;
+
+  /* Shape */
+  --lb-r-well: 12px;
+  --lb-r-row: 16px;
+  --lb-r-card: 24px;
+  --lb-r-full: 9999px;
+
+  /* Depth: y-only, light from above (today/tokens.ts SH) */
+  --lb-sh-card: 0 1px 3px rgb(20 24 28 / 0.025), 0 4px 10px -3px rgb(20 24 28 / 0.05), 0 12px 24px -10px rgb(20 24 28 / 0.1);
+  --lb-sh-control: 0 1px 2px rgb(20 24 28 / 0.08), 0 3px 8px -3px rgb(20 24 28 / 0.1);
+  --lb-sh-well: inset 0 1px 2px rgb(20 24 28 / 0.07);
+  --lb-sh-selected: 0 0 0 2px #eadc1f, 0 1px 2px rgb(120 110 0 / 0.08), 0 16px 34px -16px rgb(170 150 0 / 0.32);
+  --lb-sh-cta: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 2px 4px rgb(140 125 0 / 0.18), 0 14px 28px -10px rgb(190 170 0 / 0.55);
+  --lb-sh-dark: 0 2px 4px rgb(20 24 28 / 0.18), 0 8px 16px -6px rgb(20 24 28 / 0.3);
+
+  /* Motion */
+  --lb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --lb-d-press: 120ms;
+  --lb-d-hover: 150ms;
+  --lb-d-slide: 200ms;
+}
+
+[data-lobby] ::selection {
+  background: var(--lb-yellow);
+  color: var(--lb-ink);
+}
+
+@layer components {
+  /* Type roles (size / line, weight) */
+  .lb-display { font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.02em; }
+  .lb-heading { font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.015em; }
+  .lb-title { font-size: 20px; line-height: 26px; font-weight: 600; }
+  .lb-body { font-size: 16px; line-height: 24px; font-weight: 400; }
+  .lb-label { font-size: 14px; line-height: 20px; font-weight: 400; }
+  .lb-caption { font-size: 13px; line-height: 18px; font-weight: 400; }
+
+  .lb-ink { color: var(--lb-ink); }
+  .lb-mute { color: var(--lb-mute); }
+
+  /* Numbers line up and don't jump. */
+  .lb-num { font-variant-numeric: tabular-nums; }
+
+  /* Every control: hover fill step, press scale, focus ring, disabled. */
+  .lb-control {
+    transition-property: transform, background-color, color, box-shadow;
+    transition-duration: var(--lb-d-press), var(--lb-d-hover), var(--lb-d-hover), var(--lb-d-hover);
+    transition-timing-function: var(--lb-ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lb-control:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(0.97); }
+  .lb-control:focus-visible,
+  .lb-focus:focus-visible {
+    outline: 2px solid var(--lb-ink);
+    outline-offset: 2px;
+  }
+  .lb-control:disabled,
+  .lb-control[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Sliding marks (tab pill, open row): transform only. */
+  .lb-slide {
+    transition-property: transform, opacity;
+    transition-duration: var(--lb-d-slide);
+    transition-timing-function: var(--lb-ease-out);
+  }
+
+  .lb-no-scrollbar { scrollbar-width: none; }
+  .lb-no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Surfaces */
+  .lb-page { background-color: var(--lb-page); }
+  .lb-card { background-color: var(--lb-card); border-radius: var(--lb-r-card); box-shadow: var(--lb-sh-card); color: var(--lb-ink); }
+  .lb-well { background-color: var(--lb-well); box-shadow: var(--lb-sh-well); }
+  .lb-track { background-color: var(--lb-track); box-shadow: var(--lb-sh-well); }
+  .lb-hairline { background-color: var(--lb-hair); }
+  .lb-selected { background-color: var(--lb-yellow-wash); box-shadow: var(--lb-sh-selected); }
+  .lb-knob { background-color: var(--lb-yellow); box-shadow: inset 0 0 0 2px var(--lb-ink), var(--lb-sh-control); }
+
+  /* Control fills (Button, IconButton, Chip, tabs) */
+  .lb-fill-primary { background-color: var(--lb-yellow); color: var(--lb-ink); box-shadow: var(--lb-sh-cta); }
+  .lb-fill-dark { background-color: var(--lb-dark); color: var(--lb-card); box-shadow: var(--lb-sh-dark); }
+  .lb-fill-outline { background-color: var(--lb-card); color: var(--lb-ink); box-shadow: inset 0 0 0 1px var(--lb-hair), var(--lb-sh-control); }
+  .lb-fill-ghost { background-color: transparent; color: var(--lb-ink); }
+  .lb-fill-open { background-color: var(--lb-nav-on); color: var(--lb-ink); }
+  @media (hover: hover) {
+    .lb-fill-primary:hover:not(:disabled) { background-color: var(--lb-yellow-edge); }
+    .lb-fill-dark:hover:not(:disabled) { background-color: var(--lb-ink); }
+    .lb-fill-outline:hover:not(:disabled),
+    .lb-fill-ghost:hover:not(:disabled) { background-color: var(--lb-hair); }
+    .lb-fill-open:hover:not(:disabled) { background-color: var(--lb-nav-on); }
+    /* Transparent rows over their own plate: a faint ink step. */
+    .lb-fill-row:hover:not(:disabled) { background-color: rgb(21 25 28 / 0.03); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep colour fades, drop movement. */
+  .lb-control,
+  .lb-slide {
+    transition-property: background-color, color, box-shadow, opacity;
+  }
+  .lb-control:active:not(:disabled):not([aria-disabled="true"]) { transform: none; }
+}

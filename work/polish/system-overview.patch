@@ -1,0 +1,691 @@
+diff --git a/src/app/terapeut/_overview/overview.tsx b/src/app/terapeut/_overview/overview.tsx
+index 6ebbf76..375b8c9 100644
+--- a/src/app/terapeut/_overview/overview.tsx
++++ b/src/app/terapeut/_overview/overview.tsx
+@@ -49,6 +49,7 @@ import { PlanWeek } from "./today/plan-week";
+ import { MarketScreen } from "./today/market";
+ import { HELP_PAGE, HelpChat } from "./today/help-chat";
+ import { T as TODAY } from "./today/tokens";
++import "@/components/lobby/tokens.css";
+ 
+ function subscribeResize(cb: () => void) {
+   window.addEventListener("resize", cb);
+@@ -232,7 +233,7 @@ export function PatientOverview({ who = "terapeut" }: { who?: "terapeut" | "paci
+   return (
+     <div className="h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: helpCopy ? HELP_PAGE : planCopy || marketCopy ? "#f8fafb" : today ? TODAY.page : C.page }}>
+       <div className="relative" style={{ width: SW * s, height: SH * s }}>
+-        <div className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
++        <div data-lobby={patientApp ? "" : undefined} className="absolute top-0 left-0 font-sans" style={{ width: SW, height: SH, transform: `scale(${s})`, transformOrigin: "0 0", color: C.ink }}>
+           {today || planCopy || marketCopy || helpCopy ? (
+             <>
+               <TopBar view={view} initials={m.patient.initials} name={m.patient.name} />
+diff --git a/src/app/terapeut/_overview/today/body.tsx b/src/app/terapeut/_overview/today/body.tsx
+index b957df0..a9aaf0a 100644
+--- a/src/app/terapeut/_overview/today/body.tsx
++++ b/src/app/terapeut/_overview/today/body.tsx
+@@ -6,12 +6,16 @@
+ // Ported from the Movra 606 prototype (proto/movra-shared.tsx), which is slated for deletion.
+ import { Rotate3d } from "lucide-react";
+ import { useCallback, useEffect, useRef, useState } from "react";
+-import { box } from "../frame";
+ import { SHOWS, TURN_FRAMES, TURN_IMG } from "./turntable-data";
+-import { T } from "./tokens";
+ 
+-/** Where the turntable image sits on the 1920 stage: the figure spans y 137-819 as in the picture. */
+-export const BODY = { x: 366, y: 116, w: 330, h: Math.round((330 * TURN_IMG.h) / TURN_IMG.w) };
++/** Size of the turntable image; TurnBody centres it at the top of its grid cell (the Overview's body column). */
++export const BODY = { w: 330, h: Math.round((330 * TURN_IMG.h) / TURN_IMG.w) };
++/** Empty band above the head in the frames (36-43 of 1269 image px), pulled up so the head meets the cards' top. */
++const HEAD_GAP = 22;
++/** Lowest opaque row over all 24 frames (1160 of 1269 image px), in cell px: the hint sits 12 under it. */
++const FEET = Math.round((1160 * BODY.h) / TURN_IMG.h) - HEAD_GAP;
++/** The drag area over the figure. */
++const HIT_W = 250;
+ const pad2 = (i: number) => String(i).padStart(2, "0");
+ const bodySrc = (i: number) => `/renders/body-turn/body-${pad2(i)}.webp`;
+ const maskSrc = (m: string, i: number) => `/renders/body-turn/mask-${m}-${pad2(i)}.webp`;
+@@ -81,10 +85,9 @@ function usePreload(masks: string[]) {
+ export function TurnBody({ frame, set, show, all, label }: { frame: number; set: (f: number) => void; show: string[]; all: string[]; label: string }) {
+   usePreload(all);
+   const drag = useRef<{ x: number; f: number; scale: number } | null>(null);
+-  const hit: [number, number, number, number] = [BODY.x + 40, BODY.y + 10, BODY.w - 80, 720];
+   return (
+-    <>
+-      <div data-ref="body" role="img" aria-label={label} className="pointer-events-none" style={{ ...box(BODY.x, BODY.y, BODY.w, BODY.h), isolation: "isolate" }}>
++    <div className="relative size-full">
++      <div data-ref="body" role="img" aria-label={label} className="pointer-events-none absolute" style={{ top: -HEAD_GAP, left: `calc(50% - ${BODY.w / 2}px)`, width: BODY.w, height: BODY.h, isolation: "isolate" }}>
+         {/* eslint-disable-next-line @next/next/no-img-element -- turntable frames swap on every drag step */}
+         <img src={bodySrc(frame)} alt="" decoding="sync" draggable={false} className="absolute inset-0 size-full select-none" style={{ filter: GREY }} />
+         {all.map((m) => (
+@@ -117,11 +120,11 @@ export function TurnBody({ frame, set, show, all, label }: { frame: number; set:
+         aria-valuemax={345}
+         aria-valuenow={frame * (360 / TURN_FRAMES)}
+         aria-valuetext={`${frame * (360 / TURN_FRAMES)} de grade`}
+-        className="cursor-grab touch-none rounded-[30px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#15191c] active:cursor-grabbing"
+-        style={box(...hit)}
++        className="lb-focus absolute top-2 cursor-grab touch-none rounded-[24px] active:cursor-grabbing"
++        style={{ left: `calc(50% - ${HIT_W / 2}px)`, width: HIT_W, height: 720 }}
+         onPointerDown={(e) => {
+           e.currentTarget.setPointerCapture(e.pointerId);
+-          drag.current = { x: e.clientX, f: frame, scale: e.currentTarget.getBoundingClientRect().width / hit[2] };
++          drag.current = { x: e.clientX, f: frame, scale: e.currentTarget.getBoundingClientRect().width / e.currentTarget.offsetWidth };
+         }}
+         onPointerMove={(e) => {
+           const d = drag.current;
+@@ -135,10 +138,10 @@ export function TurnBody({ frame, set, show, all, label }: { frame: number; set:
+           set(frame + s);
+         }}
+       />
+-      <p data-ref="body-hint" className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-2 text-[15px] whitespace-nowrap" style={{ left: 531, top: 848, color: T.mute }}>
+-        <Rotate3d className="size-[17px]" strokeWidth={1.5} aria-hidden />
++      <p data-ref="body-hint" style={{ top: FEET + 12 }} className="lb-label lb-mute pointer-events-none absolute inset-x-0 flex items-center justify-center gap-2 whitespace-nowrap">
++        <Rotate3d className="size-4" strokeWidth={1.5} aria-hidden />
+         Trage ca să-l întorci
+       </p>
+-    </>
++    </div>
+   );
+ }
+diff --git a/src/app/terapeut/_overview/today/today.tsx b/src/app/terapeut/_overview/today/today.tsx
+index a05e3ce..4e5e875 100644
+--- a/src/app/terapeut/_overview/today/today.tsx
++++ b/src/app/terapeut/_overview/today/today.tsx
+@@ -1,18 +1,18 @@
+ "use client";
+ 
+-// The patient Overview as Alex's picture (2026-12-05, docs/refs/overview.webp): the
+-// patient and the knee on the left, the body in the middle with today's exercise in colour, today's plan,
+-// and the picked exercise's card on the right. 1920 x 900 patient-stage px. All values are sample data.
++// The patient Overview (Alex's picture, 2026-12-05, docs/refs/overview.webp) on the Lobby system (DESIGN.md
++// "The system"): a CSS grid in the 832 stage px under the 68 px top bar. Left: the patient, the knee and the
++// physio. Middle: the body with the picked exercise's muscles in colour. Then today's plan, and the picked
++// exercise on the right. All values are sample data.
+ import NumberFlow from "@number-flow/react";
+ import { MessageCircle, Phone, Play } from "lucide-react";
+-import Link from "next/link";
+ import { useState } from "react";
++import { ButtonLink, Card, Chip, DayBars, IconButton, KeyValue, Meter, Row, RowStack, SectionTitle, Stat, Steps } from "@/components/lobby";
+ import { THERAPIST } from "@/lib/data/sample";
+-import { exerciseBySlug } from "@/lib/data/catalog";
+-import { AppLink, box } from "../frame";
++import { cn } from "@/lib/utils";
++import { CUES, exerciseBySlug } from "@/lib/data/catalog";
+ import type { buildOverview } from "../model";
+ import { TurnBody, bestFrame, useTurn } from "./body";
+-import { SH, T } from "./tokens";
+ 
+ type Model = ReturnType<typeof buildOverview>;
+ 
+@@ -37,6 +37,20 @@ const WEEK = [
+   { d: "S", v: 4 },
+   { d: "Azi", v: 3 },
+ ];
++
++/** "3 serii × 10 repetări, 2 s sus" -> 3 serii / 10 repetări / 2 s sus. A bare first number is the sets. */
++function doseParts(dose: string) {
++  return dose
++    .split(/×|,/)
++    .map((s) => s.trim())
++    .filter(Boolean)
++    .map((s, i) => {
++      const m = s.match(/^(\d+)\s*(.*)$/);
++      if (!m) return { n: s, word: undefined };
++      return { n: m[1], word: m[2] || (i === 0 ? "serii" : undefined) };
++    });
++}
++
+ const PAIN = 3;
+ const BEND = { now: 118, goal: 130 };
+ 
+@@ -47,15 +61,6 @@ function painWord(v: number) {
+   return "durere puternică";
+ }
+ 
+-/** White bubble with the deeper two-step shadow. */
+-function Card({ at, children, className, label, refName }: { at: [number, number, number, number]; children: React.ReactNode; className?: string; label?: string; refName: string }) {
+-  return (
+-    <section data-ref={refName} aria-label={label} className={className} style={{ ...box(...at), background: T.card, borderRadius: 28, boxShadow: SH.card }}>
+-      {children}
+-    </section>
+-  );
+-}
+-
+ export function TodayOverview({ m }: { m: Model }) {
+   const [sel, setSel] = useState(FIRST);
+   const { frame, set, turnTo } = useTurn(PLAN[FIRST].frame);
+@@ -67,223 +72,165 @@ export function TodayOverview({ m }: { m: Model }) {
+   const monday = WEEK[0].v - PAIN;
+ 
+   return (
+-    <>
+-      {/* ---- Left: the patient ---- */}
+-      <Card refName="name-card" label="Pacient" at={[44, 126, 333, 199]}>
+-        <h1 className="absolute text-[31px] leading-[33px] font-bold tracking-[-0.02em]" style={{ left: 29, top: 26, color: T.ink }}>
+-          {m.firstName}
+-          <br />
+-          {m.lastName}
+-        </h1>
+-        <p className="absolute text-[16px]" style={{ left: 29, top: 98, color: T.mute }}>
+-          {m.shortDiagnosis}
+-        </p>
+-        <div className="absolute flex gap-[13px]" style={{ left: 29, top: 136 }}>
+-          <span className="flex h-[42px] items-center gap-1.5 rounded-full px-[18px] text-[16px] font-semibold tnum" style={{ background: T.card, boxShadow: `${SH.control}, inset 0 0 0 1px ${T.hair}`, color: T.ink }} title="Sesiuni făcute din cele planificate, ultimele 14 zile">
+-            <NumberFlow value={m.patient.adherence} format={{ style: "percent", maximumFractionDigits: 0 }} locales="ro-RO" />
+-            <span className="font-normal" style={{ color: T.mute }}>
+-              făcute
+-            </span>
+-          </span>
+-          <span className="flex h-[42px] items-center gap-1.5 rounded-full px-[18px] text-[16px] font-semibold tnum" style={{ background: T.card, boxShadow: `${SH.control}, inset 0 0 0 1px ${T.hair}`, color: T.ink }}>
+-            săpt. {m.patient.week ?? 1}
+-            <span className="font-normal" style={{ color: T.mute }}>
+-              din 12
+-            </span>
+-          </span>
+-        </div>
+-      </Card>
++    <div
++      data-ref="today"
++      className="lb-ink absolute inset-x-0 top-17 bottom-0 grid grid-cols-[320px_344px_528px_minmax(0,1fr)] gap-x-6 px-8 py-6"
++    >
++      {/* ---- Left: the patient, the knee, the physio ---- */}
++      <div className="flex min-h-0 flex-col gap-4">
++        <Card data-ref="name-card" aria-label="Pacient">
++          <h1 className="lb-title whitespace-nowrap">
++            {m.firstName} {m.lastName}
++          </h1>
++          <p className="lb-body lb-mute mt-1">{m.shortDiagnosis}</p>
++          <div className="mt-4 flex gap-2">
++            <Chip title="Sesiuni făcute din cele planificate, ultimele 14 zile">
++              <span className="lb-num font-semibold">
++                <NumberFlow value={m.patient.adherence} format={{ style: "percent", maximumFractionDigits: 0 }} locales="ro-RO" />
++              </span>
++              <span className="lb-mute">făcute</span>
++            </Chip>
++            <Chip>
++              <span className="lb-num font-semibold">săpt. {m.patient.week ?? 1}</span>
++              <span className="lb-mute">din 12</span>
++            </Chip>
++          </div>
++        </Card>
++
++        <Card data-ref="knee-card" aria-labelledby="knee-title" className="flex min-h-0 flex-1 flex-col gap-6">
++          <div className="flex flex-col gap-3">
++            <SectionTitle as="h2" id="knee-title" sub="După genuflexiuni - azi, 18:40">
++              Genunchiul drept
++            </SectionTitle>
++            <div className="flex items-baseline justify-between gap-4">
++              <Stat size="heading" value={<NumberFlow value={PAIN} />} word="/10" />
++              <span className="lb-label lb-mute">{painWord(PAIN)}</span>
++            </div>
++            <Meter kind="steps" value={PAIN} max={10} label="Durerea de azi" valueText={`${PAIN} din 10, ${painWord(PAIN)}`} />
++          </div>
++
++          <div className="flex min-h-0 flex-1 flex-col gap-3">
++            <SectionTitle size="body" trailing={monday > 0 ? `${monday} mai puțin decât luni` : monday < 0 ? `${-monday} mai mult decât luni` : "la fel ca luni"}>
++              Ultimele 7 zile
++            </SectionTitle>
++            <DayBars className="flex-1" days={WEEK} max={Math.max(...WEEK.map((w) => w.v))} label={`Durerea pe zile, din 10: ${WEEK.map((w) => `${w.d} ${w.v}`).join(", ")}`} />
++          </div>
++
++          <div className="flex flex-col gap-3">
++            <SectionTitle
++              size="body"
++              trailing={
++                <>
++                  <span className="lb-body lb-ink font-medium">{BEND.now}°</span> ținta {BEND.goal}°
++                </>
++              }
++            >
++              Îndoire
++            </SectionTitle>
++            <Meter value={BEND.now} max={BEND.goal} label="Cât se îndoaie genunchiul" valueText={`${BEND.now} de grade din ${BEND.goal}`} />
++          </div>
++        </Card>
++
++        <Card data-ref="contact" aria-label="Kinetoterapeutul tău" padding={16} className="flex items-center gap-2">
++          <span className="lb-body flex-1 pl-2 font-medium">{THERAPIST.name}</span>
++          <IconButton href="tel:" variant="dark" label={`Sună-o pe ${THERAPIST.name}`}>
++            <Phone className="size-5" strokeWidth={1.75} aria-hidden />
++          </IconButton>
++          <IconButton href="#help" label="Scrie-i kinetoterapeutului">
++            <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden />
++          </IconButton>
++        </Card>
++      </div>
+ 
+-      <Card refName="knee-card" label="Genunchiul drept" at={[44, 343, 334, 444]}>
+-        <h2 className="absolute flex items-center gap-2.5 text-[20px] font-bold" style={{ left: 29, top: 20, color: T.ink }}>
+-          <span className="size-[10px] rounded-full" style={{ background: T.ink }} aria-hidden />
+-          Genunchiul drept
+-        </h2>
+-        <p className="absolute text-[15px]" style={{ left: 29, top: 53, color: T.mute }}>
+-          După genuflexiuni - azi, 18:40
+-        </p>
+-        <div className="absolute flex items-baseline gap-1.5 tnum" style={{ left: 29, top: 86, color: T.ink }}>
+-          <span className="text-[32px] leading-[36px] font-semibold">
+-            <NumberFlow value={PAIN} />
+-          </span>
+-          <span className="text-[16px]" style={{ color: T.mute }}>
+-            /10
+-          </span>
+-        </div>
+-        <span className="absolute text-[15px]" style={{ right: 28, top: 97, color: "#3d4246" }}>
+-          {painWord(PAIN)}
+-        </span>
+-        {/* Ten steps of pain, the knob on today's value. */}
+-        <div role="img" aria-label={`Durere ${PAIN} din 10`} className="absolute flex items-center gap-[6px]" style={{ left: 29, top: 145, width: 277, height: 22 }}>
+-          {Array.from({ length: 10 }, (_, i) =>
+-            i + 1 === PAIN ? (
+-              <span key={i} className="h-[22px] w-[27px] shrink-0 rounded-full" style={{ background: T.yellow, boxShadow: `inset 0 0 0 2px ${T.ink}, ${SH.control}` }} />
+-            ) : (
+-              <span key={i} className="h-[8px] flex-1 rounded-full" style={{ background: T.track, boxShadow: SH.well }} />
+-            ),
+-          )}
++      {/* ---- Middle: the body, the picked exercise in colour ---- */}
++      <div className="relative min-h-0">
++        <TurnBody frame={frame} set={set} show={p.masks} all={ALL_MASKS} label={`Corpul tău: ${p.ex.name} lucrează ${p.works.toLowerCase()}`} />
++      </div>
++
++      {/* ---- Today's plan ---- */}
++      <div className="flex min-h-0 flex-col gap-6">
++        <div data-ref="lead" className="flex flex-col gap-2">
++          <h2 className="lb-display whitespace-nowrap">
++            Azi ai {PLAN.length} exerciții,
++            <br />
++            <span className="lb-mute">cam 20 de minute.</span>
++          </h2>
++          <p className="lb-body lb-mute">date demonstrative · planul de la {THERAPIST.name}</p>
+         </div>
+ 
+-        <h3 className="absolute text-[16px] font-semibold" style={{ left: 29, top: 196, color: T.ink }}>
+-          Ultimele 7 zile
+-        </h3>
+-        <span className="absolute text-[13px]" style={{ right: 28, top: 199, color: "#3d4246" }}>
+-          {monday > 0 ? `${monday} mai puțin decât luni` : monday < 0 ? `${-monday} mai mult decât luni` : "la fel ca luni"}
+-        </span>
+-        {/* Pain per day: taller = more pain. Today in yellow. */}
+-        <div role="img" aria-label={`Durerea pe zile: ${WEEK.map((w) => `${w.d} ${w.v}`).join(", ")}`} className="absolute" style={{ left: 29, top: 236, width: 277, height: 90 }}>
+-          {WEEK.map((w, i) => {
+-            const today = i === WEEK.length - 1;
+-            const h = 12 + w.v * 6 + (today ? 3 : 0);
++        <RowStack role="radiogroup" aria-label="Exercițiul de azi" data-ref="plan" count={PLAN.length} selected={sel} className="flex-1">
++          {PLAN.map((it, i) => {
++            const on = i === sel;
+             return (
+-              <div key={w.d} className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: 16 + i * 40.8, top: 0, width: 36 }}>
+-                <span className="flex h-[62px] items-end">
+-                  <span className="block rounded-full" style={{ width: today ? 16 : 11, height: h, background: today ? T.yellow : T.dark, boxShadow: today ? `inset 0 0 0 2px ${T.ink}, ${SH.control}` : "0 2px 4px -1px rgb(20 24 28 / 0.25)" }} />
+-                </span>
+-                <span className={today ? "mt-[10px] text-[13px] font-semibold" : "mt-[10px] text-[13px]"} style={{ color: today ? T.ink : T.mute }}>
+-                  {w.d}
+-                </span>
+-              </div>
++              <Row
++                key={it.slug}
++                surface="none"
++                role="radio"
++                aria-checked={on}
++                data-ref={`plan-${i}`}
++                selected={on}
++                number={i + 1}
++                title={it.ex.name}
++                tabIndex={on ? 0 : -1}
++                className="h-full rounded-[24px] px-6"
++                onClick={() => pick(i)}
++                onKeyDown={(e) => {
++                  const s = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.key];
++                  if (s === undefined) return;
++                  e.preventDefault();
++                  const n = (i + s + PLAN.length) % PLAN.length;
++                  pick(n);
++                  e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="radio"]')[n]?.focus();
++                }}
++              >
++                <span className="lb-body lb-ink font-medium">{it.ex.dose}</span>
++                <span className="lb-body lb-mute">{it.works}</span>
++              </Row>
+             );
+           })}
+-        </div>
+-
+-        <h3 className="absolute text-[16px] font-semibold" style={{ left: 29, top: 369, color: T.ink }}>
+-          Îndoire
+-        </h3>
+-        <span className="absolute text-[14px] tnum" style={{ right: 28, top: 370, color: "#3d4246" }}>
+-          <b className="text-[16px] font-semibold" style={{ color: T.ink }}>
+-            {BEND.now}°
+-          </b>{" "}
+-          din {BEND.goal}°, ținta
+-        </span>
+-        <div role="img" aria-label={`Genunchiul se îndoaie ${BEND.now} de grade din ${BEND.goal}`} className="absolute" style={{ left: 29, top: 400, width: 277, height: 16 }}>
+-          <span className="absolute top-[5px] h-[6px] w-full rounded-full" style={{ background: T.track, boxShadow: SH.well }} />
+-          <span className="absolute top-[5px] h-[6px] rounded-full" style={{ width: `${(BEND.now / BEND.goal) * 100}%`, background: T.dark }} />
+-          <span className="absolute top-0 size-[17px] -translate-x-1/2 rounded-full" style={{ left: `${(BEND.now / BEND.goal) * 100}%`, background: T.yellow, boxShadow: `inset 0 0 0 2px ${T.ink}, ${SH.control}` }} />
+-        </div>
+-      </Card>
+-
+-      <Card refName="contact" label="Kinetoterapeutul tău" at={[44, 805, 334, 70]}>
+-        <span className="absolute text-[18px]" style={{ left: 29, top: 22, color: T.ink }}>
+-          {THERAPIST.name}
+-        </span>
+-        <a href="tel:" aria-label={`Sună-o pe ${THERAPIST.name}`} className="absolute grid size-[42px] place-items-center rounded-full text-white transition-transform hover:-translate-y-px" style={{ left: 207, top: 14, background: T.dark, boxShadow: SH.dark }}>
+-          <Phone className="size-[18px]" strokeWidth={1.7} />
+-        </a>
+-        <AppLink href="#help" aria-label="Scrie-i kinetoterapeutului" className="absolute grid size-[42px] place-items-center rounded-full transition-transform hover:-translate-y-px" style={{ left: 266, top: 14, background: T.card, boxShadow: `${SH.control}, inset 0 0 0 1px ${T.hair}`, color: T.ink }}>
+-          <MessageCircle className="size-[18px]" strokeWidth={1.7} />
+-        </AppLink>
+-      </Card>
+-
+-      {/* ---- Middle: the body, today's exercise in colour ---- */}
+-      <TurnBody frame={frame} set={set} show={p.masks} all={ALL_MASKS} label={`Corpul tău: ${p.ex.name} lucrează ${p.works.toLowerCase()}`} />
+-
+-      {/* ---- Today's plan ---- */}
+-      <div data-ref="lead" className="absolute" style={{ left: 721, top: 145 }}>
+-        <h2 className="text-[41px] leading-[45px] font-semibold tracking-[-0.025em] whitespace-nowrap" style={{ color: T.ink }}>
+-          Azi ai {PLAN.length} exerciții,
+-          <br />
+-          <span className="text-[41px] font-medium" style={{ color: T.soft }}>
+-            cam 20 de minute.
+-          </span>
+-        </h2>
+-        <p className="mt-[12px] text-[17px]" style={{ color: T.mute }}>
+-          date demonstrative{"  ·  "}<span style={{ color: "#3d4246" }}>planul de la {THERAPIST.name}</span>
+-        </p>
++        </RowStack>
+       </div>
+ 
+-      <div role="radiogroup" aria-label="Exercițiul de azi" data-ref="plan" className="absolute" style={box(710, 306, 528, 537)}>
++      {/* ---- Right: the picked exercise ---- */}
++      {/* One pane per exercise, only the picked one shown. The card always fills the column: the dose sits under
++          the title, the button at the foot, and the spare height is shared between the groups (never one hole). */}
++      <Card data-ref="detail" aria-labelledby="detail-title" className="grid min-h-0">
+         {PLAN.map((it, i) => {
+           const on = i === sel;
+           return (
+-            <button
+-              key={it.slug}
+-              type="button"
+-              role="radio"
+-              aria-checked={on}
+-              data-ref={`plan-${i}`}
+-              onClick={() => pick(i)}
+-              onKeyDown={(e) => {
+-                const s = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+-                if (s === undefined) return;
+-                e.preventDefault();
+-                const n = (i + s + PLAN.length) % PLAN.length;
+-                pick(n);
+-                (e.currentTarget.parentElement?.children[n] as HTMLElement | undefined)?.focus();
+-              }}
+-              tabIndex={on ? 0 : -1}
+-              className="absolute left-0 flex w-full items-center rounded-[24px] text-left transition-[box-shadow,transform,background-color] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
+-              style={{ top: [0, 139, 278, 419][i], height: 117, background: on ? T.yellowWash : T.card, boxShadow: on ? SH.selected : SH.card }}
+-            >
+-              <span className="ml-[27px] grid size-[48px] shrink-0 place-items-center rounded-full text-[18px] font-semibold tnum" style={{ background: on ? T.yellow : T.well, boxShadow: on ? SH.control : SH.well, color: T.ink }}>
+-                {i + 1}
+-              </span>
+-              <span className="ml-[25px] min-w-0">
+-                <span className="block text-[21px] leading-[26px] font-semibold" style={{ color: T.ink }}>
++            <div key={it.slug} data-ref={on ? "detail-open" : undefined} aria-hidden={!on || undefined} inert={!on} className={cn("flex min-h-0 flex-col justify-between gap-6 [grid-area:1/1]", !on && "hidden")}>
++              <div className="flex flex-col gap-4">
++                <SectionTitle as="h2" id={on ? "detail-title" : undefined} size="heading" sub={`Lucrează ${it.works.toLowerCase()}`}>
+                   {it.ex.name}
+-                </span>
+-                <span className="mt-[3px] block text-[17px] leading-[22px]" style={{ color: T.mute }}>
+-                  {it.ex.dose}
+-                </span>
+-                <span className="mt-[5px] block text-[17px] leading-[22px]" style={{ color: "#3a3c40" }}>
+-                  {it.works}
+-                </span>
+-              </span>
+-            </button>
+-          );
+-        })}
+-      </div>
++                </SectionTitle>
++                <div data-ref={on ? "dose" : undefined} className="flex flex-wrap gap-x-8 gap-y-2" aria-label={`Doza: ${it.ex.dose}`}>
++                  {doseParts(it.ex.dose).map((d, k) => (
++                    <Stat key={k} size="title" wordSize="label" value={d.n} word={d.word} />
++                  ))}
++                </div>
++              </div>
+ 
+-      {/* ---- Right: the picked exercise ---- */}
+-      <Card refName="detail" label={p.ex.name} at={[1283, 150, 603, 707]}>
+-        <p className="absolute text-[15px]" style={{ left: 45, top: 44, color: T.mute }}>
+-          Ce lucrează, colorat pe corp
+-        </p>
+-        <h2 className="absolute text-[37.5px] leading-[42px] font-medium tracking-[-0.015em] whitespace-nowrap" style={{ left: 44, top: 72, color: T.ink }}>
+-          {p.works}
+-        </h2>
+-        <h3 className="absolute text-[20px] font-bold" style={{ left: 45, top: 150, color: T.ink }}>
+-          Cum se face
+-        </h3>
+-        <ol className="absolute flex flex-col gap-[10px]" style={{ left: 42, top: 187, width: 516 }}>
+-          {p.ex.steps.map((s, i) => (
+-            <li key={i} className="flex gap-[16px] text-[18px] leading-[22px]" style={{ color: T.ink }}>
+-              <span className="grid size-[32px] shrink-0 place-items-center rounded-full text-[15px] font-semibold tnum" style={{ background: T.well, boxShadow: SH.well }}>
+-                {i + 1}
+-              </span>
+-              <span className="pt-[5px]">{s}</span>
+-            </li>
+-          ))}
+-        </ol>
+-        <h3 className="absolute text-[20px] font-semibold" style={{ left: 45, top: 395, color: T.ink }}>
+-          Ce urmărește camera
+-        </h3>
+-        <dl className="absolute" style={{ left: 45, top: 434, width: 510 }}>
+-          {p.ex.targets.map((t, i) => (
+-            <div key={t.label} className="flex h-[42px] items-center text-[18px]" style={{ borderTop: i ? `1px solid ${T.hair}` : undefined }}>
+-              <dt className="w-[180px] shrink-0 pl-[12px]" style={{ color: T.ink }}>
+-                {t.label}
+-              </dt>
+-              <dd className="font-semibold" style={{ color: T.ink }}>
+-                {t.value}
+-              </dd>
++              <div className="flex flex-col gap-3">
++                <SectionTitle>Cum se face</SectionTitle>
++                <Steps steps={it.ex.steps} />
++              </div>
++
++              <div className="flex flex-col gap-3">
++                <SectionTitle>Ce urmărește camera</SectionTitle>
++                <KeyValue items={[...it.ex.targets, { label: "Te corectează", value: it.ex.rules.map((r) => CUES[r]).join(", ") }]} />
++              </div>
++
++              <div className="flex flex-col gap-3">
++                <ButtonLink href={`/exercitiu/${it.ex.slug}/camera`} data-ref={on ? "start" : undefined} variant="primary" size={52} className="w-full">
++                  <Play className="size-5" fill="currentColor" strokeWidth={0} aria-hidden />
++                  Începe: {it.ex.name}
++                </ButtonLink>
++                <p className="lb-label lb-mute text-center">Camera îți urmărește mișcarea.</p>
++              </div>
+             </div>
+-          ))}
+-        </dl>
+-        <Link
+-          href={`/exercitiu/${p.ex.slug}/camera`}
+-          data-ref="start"
+-          className="absolute flex items-center justify-center gap-[22px] rounded-full text-[24px] font-semibold transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
+-          style={{ left: 42, top: 577, width: 524, height: 61, background: T.yellow, boxShadow: SH.cta, color: T.ink }}
+-        >
+-          <Play className="size-[22px]" fill={T.ink} strokeWidth={0} aria-hidden />
+-          Începe: {p.ex.name}
+-        </Link>
+-        <p className="absolute w-full text-center text-[16px]" style={{ left: 0, top: 651, color: "#3a3c40" }}>
+-          {p.ex.dose}. Camera îți urmărește mișcarea.
+-        </p>
++          );
++        })}
+       </Card>
+-    </>
++    </div>
+   );
+ }
+diff --git a/src/app/terapeut/_overview/today/top-bar.tsx b/src/app/terapeut/_overview/today/top-bar.tsx
+index f83e8e0..77a64ce 100644
+--- a/src/app/terapeut/_overview/today/top-bar.tsx
++++ b/src/app/terapeut/_overview/today/top-bar.tsx
+@@ -1,26 +1,24 @@
+ "use client";
+ 
+-// The patient app's top bar from Alex's picture (2026-12-05): a white bar across the stage with a hairline,
+-// the yellow logo, plain tabs with the open one in a pale yellow pill, and the account on the right.
+-// Help sits apart on the right as its own pill, then a divider, then the account (Alex's Help picture,
+-// docs/refs/help.webp). Shared by every tab so the nav never jumps when you switch.
+-import { ChevronDown, CircleHelp, ClipboardList, LayoutGrid, PersonStanding, ShoppingBag, Video } from "lucide-react";
++// The patient app's top bar on the Lobby system (DESIGN.md "Top bar", 2026-12-05): 68 tall, white with a hairline,
++// the yellow logo, four equal tabs with one pale yellow pill that slides to the open tab (transform only),
++// Help apart on the right as an outlined pill, a hairline, then the account. Shared by every patient tab.
++import { CircleHelp, ClipboardList, LayoutGrid, PersonStanding, ShoppingBag, Video } from "lucide-react";
+ import Link from "next/link";
+ import { useEffect, useRef, useState } from "react";
++import { Avatar } from "@/components/lobby";
++import { cn } from "@/lib/utils";
+ import { AppLink, PW, box, type View } from "../frame";
+-import { SH, T } from "./tokens";
+ 
+-const TABS: { view: View; label: string; icon: typeof LayoutGrid; cx: number }[] = [
+-  // Prevention is hidden for now. Centres measured from the Help picture (ref px x 1.048).
+-  { view: "overview", label: "Overview", icon: LayoutGrid, cx: 566 },
+-  { view: "plan", label: "Plan", icon: ClipboardList, cx: 745 },
+-  { view: "marketplace", label: "Marketplace", icon: ShoppingBag, cx: 938 },
+-  { view: "meet", label: "Meet", icon: Video, cx: 1135 },
++const TABS: { view: View; label: string; icon: typeof LayoutGrid }[] = [
++  // Prevention is hidden for now.
++  { view: "overview", label: "Overview", icon: LayoutGrid },
++  { view: "plan", label: "Plan", icon: ClipboardList },
++  { view: "marketplace", label: "Marketplace", icon: ShoppingBag },
++  { view: "meet", label: "Meet", icon: Video },
+ ];
+-/** Help, apart on the right: a pill that always reads as a button. */
+-const HELP = { x: 1355, y: 17, w: 128, h: 52 };
+ 
+-export const BAR_H = 87;
++export const BAR_H = 68;
+ 
+ export function TopBar({ view, initials, name }: { view: View; initials: string; name: string }) {
+   const [open, setOpen] = useState(false);
+@@ -38,76 +36,75 @@ export function TopBar({ view, initials, name }: { view: View; initials: string;
+     };
+   }, [open]);
+ 
++  const at = TABS.findIndex((t) => t.view === view);
++  const helpOn = view === "help";
++
+   return (
+-    <header data-ref="top-bar" style={{ ...box(0, 0, PW, BAR_H), background: T.bar, borderBottom: `1px solid ${T.hair}`, boxShadow: "0 6px 18px -12px rgb(20 24 28 / 0.05)", zIndex: 30 }}>
+-      <AppLink href="#overview" data-ref="logo" aria-label="Lobby, Overview" className="flex items-center gap-[18px] rounded-full" style={box(58, 17, 190, 52)}>
+-        <span className="grid size-[52px] place-items-center rounded-full" style={{ background: T.yellow, boxShadow: SH.control }}>
+-          <PersonStanding className="size-[27px]" strokeWidth={2} color={T.ink} aria-hidden />
+-        </span>
+-        <span className="text-[33px] font-semibold tracking-[-0.025em]" style={{ color: T.ink }}>
+-          lobby
++    <header data-ref="top-bar" className="lb-ink flex items-center gap-6 border-b border-[color:var(--lb-hair)] bg-white px-8" style={{ ...box(0, 0, PW, BAR_H), zIndex: 30 }}>
++      <AppLink href="#overview" data-ref="logo" aria-label="Lobby, Overview" className="lb-control flex h-10 shrink-0 items-center gap-3 rounded-full">
++        <span className="lb-fill-primary grid size-10 place-items-center rounded-full" style={{ boxShadow: "var(--lb-sh-control)" }}>
++          <PersonStanding className="size-5" strokeWidth={1.75} aria-hidden />
+         </span>
++        <span className="lb-heading">lobby</span>
+       </AppLink>
+ 
+-      <nav aria-label="Secțiuni" data-ref="nav">
+-        {TABS.map((t) => {
+-          const on = t.view === view;
+-          const Icon = t.icon;
+-          return (
+-            <AppLink
+-              key={t.view}
+-              href={`#${t.view}`}
+-              aria-current={on ? "page" : undefined}
+-              data-ref={on ? "nav-on" : `nav-${t.view}`}
+-              className="absolute flex h-[48px] -translate-x-1/2 items-center gap-3 rounded-full px-[20px] text-[20px] whitespace-nowrap transition-[background-color,color] duration-200 hover:bg-[#f4f4f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15191c]"
+-              style={{ left: t.cx, top: 19, color: T.ink, fontWeight: 500, background: on ? T.navOn : undefined }}
+-            >
+-              <Icon className="size-[26px]" strokeWidth={1.8} aria-hidden />
+-              {t.label}
+-            </AppLink>
+-          );
+-        })}
++      <nav aria-label="Secțiuni" data-ref="nav-pill" className="flex min-w-0 flex-1 items-center">
++        <div className="relative mx-auto">
++        <span aria-hidden data-ref="tab-pill" className="lb-fill-open lb-slide pointer-events-none absolute top-0 left-0 h-10 w-40 rounded-full" style={{ transform: `translateX(${Math.max(at, 0) * 100}%)`, opacity: at < 0 ? 0 : 1 }} />
++        <ul className="relative grid grid-cols-4">
++          {TABS.map((t, i) => {
++            const on = i === at;
++            const Icon = t.icon;
++            return (
++              <li key={t.view} className="relative w-40">
++                <AppLink
++                  href={`#${t.view}`}
++                  aria-current={on ? "page" : undefined}
++                  data-ref={on ? "nav-on" : `nav-${t.view}`}
++                  className={cn("lb-control lb-body flex h-10 items-center justify-center gap-2 rounded-full px-4 font-medium whitespace-nowrap", on ? "lb-ink" : "lb-fill-ghost")}
++                >
++                  <Icon className="size-5" strokeWidth={1.75} aria-hidden />
++                  {t.label}
++                </AppLink>
++              </li>
++            );
++          })}
++        </ul>
++        </div>
+         <AppLink
+           href="#help"
+-          aria-current={view === "help" ? "page" : undefined}
+-          data-ref={view === "help" ? "nav-on" : "nav-help"}
+-          className="absolute flex items-center justify-center gap-2.5 rounded-full text-[20px] whitespace-nowrap transition-[background-color,box-shadow] duration-200 hover:bg-[#fcf9d2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15191c]"
+-          style={{ ...box(HELP.x, HELP.y, HELP.w, HELP.h), color: T.ink, fontWeight: 500, background: view === "help" ? T.navOn : T.bar, boxShadow: view === "help" ? undefined : `inset 0 0 0 1px ${T.hair}, ${SH.control}` }}
++          aria-current={helpOn ? "page" : undefined}
++          data-ref={helpOn ? "nav-on" : "nav-help"}
++          className={cn("lb-control lb-body flex h-10 shrink-0 items-center gap-2 rounded-full px-4 font-medium whitespace-nowrap", helpOn ? "lb-fill-open" : "lb-fill-outline")}
+         >
+-          <CircleHelp className="size-[25px]" strokeWidth={1.6} aria-hidden />
++          <CircleHelp className="size-5" strokeWidth={1.75} aria-hidden />
+           Help
+         </AppLink>
+       </nav>
+-      <span aria-hidden className="absolute" style={{ ...box(1535, 22, 1, 42), background: T.hair }} />
+ 
+-      <div ref={menu} data-ref="account" style={box(1584, 17, 284, 52)}>
++      <span aria-hidden className="lb-hairline h-8 w-px shrink-0" />
++
++      <div ref={menu} data-ref="account" className="relative shrink-0">
+         <button
+           type="button"
+           aria-haspopup="menu"
+           aria-expanded={open}
+           aria-label={`Contul tău, ${name}`}
+           onClick={() => setOpen((o) => !o)}
+-          className="flex h-[52px] w-full items-center rounded-full pr-2 text-left transition-colors hover:bg-[#f4f4f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15191c]"
++          className="lb-control lb-fill-ghost flex h-11 items-center gap-3 rounded-full pr-4 text-left"
+         >
+-          <span className="grid size-[52px] shrink-0 place-items-center rounded-full text-[18px] font-bold text-white" style={{ background: T.dark }}>
+-            {initials}
+-          </span>
+-          <span className="ml-[22px] leading-tight">
+-            <span className="block text-[16px]" style={{ color: T.mute }}>
+-              Bună ziua,
+-            </span>
+-            <span className="block text-[21px] font-bold" style={{ color: T.ink }}>
+-              {name}
+-            </span>
++          <Avatar initials={initials} aria-hidden />
++          <span className="flex flex-col">
++            <span className="lb-caption lb-mute">Bună ziua,</span>
++            <span className="lb-body lb-ink font-semibold">{name}</span>
+           </span>
+-          <ChevronDown className="ml-auto size-[30px]" strokeWidth={2.1} color={T.ink} aria-hidden />
+         </button>
+         {open && (
+-          <div role="menu" className="absolute right-0 mt-2 w-[230px] rounded-[18px] bg-white p-1.5 text-[15px]" style={{ boxShadow: SH.card, border: `1px solid ${T.hair}` }}>
+-            <Link role="menuitem" href="/date-corporale" className="block rounded-[12px] px-3.5 py-2.5 hover:bg-[#f4f4f2]">
++          <div role="menu" className="lb-card absolute top-full right-0 mt-2 flex w-60 flex-col p-2">
++            <Link role="menuitem" href="/date-corporale" className="lb-control lb-fill-ghost lb-body flex h-10 items-center rounded-[12px] px-4">
+               Datele tale corporale
+             </Link>
+-            <Link role="menuitem" href="/autentificare" className="block rounded-[12px] px-3.5 py-2.5 hover:bg-[#f4f4f2]">
++            <Link role="menuitem" href="/autentificare" className="lb-control lb-fill-ghost lb-body flex h-10 items-center rounded-[12px] px-4">
+               Schimbă contul
+             </Link>
+           </div>
