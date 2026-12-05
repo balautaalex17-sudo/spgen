@@ -1,6 +1,6 @@
 """Detailed anatomy body for the Overview figure, built from BodyParts3D 4.0 (CC BY 4.0).
 
-Steps (plan: docs/plan/body-hd-plan.md):
+Steps (plan: spgen-archive/plan/body-hd-plan.md):
   import  read selection.json (from select.py), import each element OBJ, convert to the frame of
           public/models/anatomy-male.glb, one object per structure in collections
           skeleton / muscles / tendons. Muscles get their local Z on their long axis, so one

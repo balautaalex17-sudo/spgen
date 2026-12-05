@@ -43,9 +43,10 @@ yarn-error.log*
 /work/goal/interact/
 /work/goal/app-tabs/
 
-# third-party reference videos downloaded by scouts (about 155 MB; their frames and the board stay tracked)
-/docs/reviews/health-layout-refs-2026-12-05/raw/*.mp4
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright MCP session logs
+/.playwright-mcp/

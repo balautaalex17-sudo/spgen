@@ -3,7 +3,7 @@
 // The patient app's top bar from Alex's picture (2026-12-05): a white bar across the stage with a hairline,
 // the yellow logo, plain tabs with the open one in a pale yellow pill, and the account on the right.
 // Help sits apart on the right as its own pill, then a divider, then the account (Alex's Help picture,
-// docs/reviews/help-copy-2026-12-05/ref.webp). Shared by every tab so the nav never jumps when you switch.
+// docs/refs/help.webp). Shared by every tab so the nav never jumps when you switch.
 import { ChevronDown, CircleHelp, ClipboardList, LayoutGrid, PersonStanding, ShoppingBag, Video } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";

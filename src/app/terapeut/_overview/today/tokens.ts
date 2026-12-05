@@ -1,5 +1,5 @@
 // Tokens for the patient Overview copied from Alex's picture (2026-12-05, "Azi ai 4 exerciții"): a near-white
-// page, white bubbles, one yellow. Colours are sampled from docs/reviews/overview-copy-2026-12-05/ref-1920.png.
+// page, white bubbles, one yellow. Colours are sampled from docs/refs/overview.webp.
 // Alex asked for more depth than the picture: every bubble gets a two-step y-only shadow (contact + ambient),
 // every control inside one a smaller pair. /terapeut and the other tabs keep frame.tsx's C and bubble.tsx's ELEV.
 

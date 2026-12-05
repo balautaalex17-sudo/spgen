@@ -1,6 +1,6 @@
 "use client";
 
-// The patient Marketplace tab as Alex's picture (2026-12-05, docs/reviews/marketplace-copy-2026-12-05/ref.webp,
+// The patient Marketplace tab as Alex's picture (2026-12-05, docs/refs/marketplace.webp,
 // built from idea 902): what the plan needs on the left, the body in the middle with a ring on the spot the
 // picked item works, the picked item big on the right with its Decathlon link. Prices, ratings and photos are
 // the decathlon.ro pages read on 2026-12-04 (src/lib/data/products.ts); what Andrei already owns is sample data.

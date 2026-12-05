@@ -1,6 +1,6 @@
 "use client";
 
-// The patient Help tab as Alex's picture (2026-12-05, docs/reviews/help-copy-2026-12-05/ref.webp, from idea
+// The patient Help tab as Alex's picture (2026-12-05, docs/refs/help.webp, from idea
 // 1102): Irina's card and four ways to start a message on the left, the thread with her in the middle, the
 // exercise she sent open on the right. Every box is measured from the picture (ref px x 1.048 = stage px).
 // The earlier exchange is sample data. Messages typed here stay on this screen; a video picked with "Video"

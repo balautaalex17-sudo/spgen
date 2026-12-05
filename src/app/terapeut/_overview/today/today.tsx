@@ -1,6 +1,6 @@
 "use client";
 
-// The patient Overview as Alex's picture (2026-12-05, docs/reviews/overview-copy-2026-12-05/ref.webp): the
+// The patient Overview as Alex's picture (2026-12-05, docs/refs/overview.webp): the
 // patient and the knee on the left, the body in the middle with today's exercise in colour, today's plan,
 // and the picked exercise's card on the right. 1920 x 900 patient-stage px. All values are sample data.
 import NumberFlow from "@number-flow/react";

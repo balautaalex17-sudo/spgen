@@ -1,6 +1,6 @@
 "use client";
 
-// The patient Plan tab as Alex's picture (2026-12-05, docs/reviews/plan-copy-2026-12-05/ref.webp): the week
+// The patient Plan tab as Alex's picture (2026-12-05, docs/refs/plan.webp): the week
 // as a calendar (one row per kind of exercise, today's column in yellow), the whole 12-week road on the left,
 // the next session and this week's counts on the right. The picture is 1536 x 864, the same scale as the stage
 // at 900/864, but narrower: the side columns keep its sizes and the calendar takes the extra width.

@@ -13,8 +13,8 @@ What Alex has picked and rejected, as rules a builder or a critic can check a sc
 
 - Text first: a bold lead line, then plain text. One conclusion per card, in plain words ("de obicei", "de 22 de ori mai multe"), no stats jargon.
 - Every number has its word beside it on screen.
-- Colour only where it means something: a few marks (lime = now / you are here / the reps with a mistake). Black, white and ink for everything else; white or ink for the primary action.
-- One secondary grey, dark enough to read (`mute`, 5.4:1). Never pale grey text.
+- Colour only where it means something: a few marks (one yellow = now / you are here / the one primary button). Black, white and ink for everything else; white or ink for the primary action.
+- One secondary grey, dark enough to read (`mute` in `today/tokens.ts`, 7:1 on white). Never pale grey text.
 - Keep every bubble and rounded corner through any restyle.
 - Line icons for actions, real object icons (folders, brand logos) for things. Small marks drawn as SVG with a clear silhouette.
 - When something is removed, give its space to a neighbour with something to show. Never leave a hole, never a short side card beside a long list.
@@ -27,7 +27,7 @@ What Alex has picked and rejected, as rules a builder or a critic can check a sc
 - Chips, count badges, pill tags, coloured rules, label columns, grey boxes, faint underlines, status colours and decorated rows stacked together.
 - Tinted card fills, a rainbow of hues, one loud accent taking over, amber/red status text.
 - Sparkle icons for AI, stock photos, decorative pixel art, stick figures or product photos that say nothing.
-- Nested cards (a bubble inside a bubble), glows, borders around bubbles, shadows stronger than Raised.
+- Nested cards (a bubble inside a bubble), glows, borders around bubbles, long soft shadows that fill the gap between cards with a grey trough.
 - Down chevrons on title switchers or status buttons (a hover fill shows they open).
 - Visible native scrollbars beside a pane (`scrollbar-width: none`).
 - Em dashes in UI copy, generic subtitles, lone action rows.
@@ -57,8 +57,9 @@ A critic scores the whole screen he sees, not a region, against the references i
 - 2026-12-05: set-panel prototypes 301-303 asked for "wow clean less text more space" (pick pending).
 - 2026-12-05: components board 401-486 asked for "health related as much"; health prototypes 501-503 built from it. Verdict on all three: "a bit too boring and the layout and hierarchy doesnt make a lot of sense" (3 critic rounds had plateaued at 6-7). His diagnosis: "doesn't attract attention with the components and charisma enough", and "everything including and below the new nav bar makes no sense" (the exercise switch moved mid-panel, the set result and mistake cards under it). He chose: copy a real app's screen, with motion and interaction. Critic lessons from those rounds: measure the knee, not habits (sleep and steps repeated other cards); one rule per ring or axis, stated once; no unexplained score in the centre; number sizes on the type scale.
 - 2026-12-05: picked board 604 (Movra, "A clearer view of recovery") for the Overview: cards on the left, a line to the knee, the body in the middle, a big card on the right; 470 Scrubber for the check-in; "keep old colours only for cards", the body brings its own colours. A new white Blender mannequin was rejected ("use the one from other chat"), and a second figure in the panel next to the centre body was "two human skeletons": one body per screen. Prototypes 604-606 built (pick pending).
-- 2026-12-05: Plan tab ideation, mocks 801-803 in `docs/reviews/plan-ideas-2026-12-05/` (801 Movexa ACL protocol, 802 Alveo care-plan calendar, 803 Runna week list), pick pending.
+- 2026-12-05: Plan tab ideation, mocks 801-803 in `spgen-archive/reviews/plan-ideas-2026-12-05/` (801 Movexa ACL protocol, 802 Alveo care-plan calendar, 803 Runna week list), pick pending.
 - 2026-12-05: sent a finished picture of the Overview (yellow, near-white page, white cards, today's 4 exercises with the body showing the picked one's muscles, its steps on the right) and asked to "loop until it copies everything", with one change: "more visual depth and shadows to the bubbles and components". Copied in `_overview/today/`. Shadows must read as depth in a still, but a long soft shadow between stacked cards read as a grey trough, so keep it short.
-- 2026-12-05: Prevention tab ideation, mocks 1001-1003 in `docs/reviews/prevention-ideas-2026-12-05/` (1001 Prehab body scan, 1002 Prehab Discover zone tiles, 1003 Bend labelled body + player), pick pending.
-- 2026-12-05: Help tab ideation, mocks 1101-1103 in `docs/reviews/help-ideas-2026-12-05/` (1101 Marco Polo video back-and-forth, 1102 Sword care-team chat, 1103 PhysiApp pain check that answers with today's plan), pick pending.
+- 2026-12-05: Prevention tab ideation, mocks 1001-1003 in `spgen-archive/reviews/prevention-ideas-2026-12-05/` (1001 Prehab body scan, 1002 Prehab Discover zone tiles, 1003 Bend labelled body + player), pick pending.
+- 2026-12-05: Help tab ideation, mocks 1101-1103 in `spgen-archive/reviews/help-ideas-2026-12-05/` (1101 Marco Polo video back-and-forth, 1102 Sword care-team chat, 1103 PhysiApp pain check that answers with today's plan), pick pending.
 - 2026-12-05: picked Help idea 1102 (Sword-style chat) and sent a refined picture: "loop help until like this and make nav bar like this too" (Help moved out of the tabs to its own pill on the right, before the account). Copied in `today/help-chat.tsx`; 3 critic rounds plateaued at 8.5 (icons and imagery, not layout).
+- 2026-12-05: "clean up the repo ... many versions with different colours and layouts": prototypes 301-606, the old grey Plan/Marketplace/Help tabs and the pre-/app patient routes were deleted; boards moved to `Documents\Bussines\projects\spgen-archive`. The four picked pictures are in `docs/refs/`.
