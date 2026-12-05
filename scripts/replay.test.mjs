@@ -52,8 +52,9 @@ test("recorder: coach taps give a clean right tap then a clean left tap", () => 
 test("recorder: sample reps carry their faults", () => {
   const [sq] = recordClip(sample.clips.single_leg_half_squat.frames, "squat", sample.fps);
   assert.equal(sq.clean, false);
-  // The sample's hip tilts about 9°, inside the 15° limit, so only these two show.
-  for (const f of ["knee-drift", "trunk-lean"]) assert.ok(sq.faults.includes(f), f);
+  // The sample's hip tilts about 9°, inside the 15° limit, and its knee moves
+  // less than the 8 cm limit, so only the trunk lean shows.
+  assert.ok(sq.faults.includes("trunk-lean"));
   assert.ok(!sq.faults.includes("pelvis-drop"));
   assert.ok(faultSpans(sq).length > 0);
   const taps = recordClip(sample.clips.plank_shoulder_taps.frames, "taps", sample.fps);

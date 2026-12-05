@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import dynamic from "next/dynamic";
 import type { HolisticLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
 import {
   FAULT_TEXT,
@@ -17,28 +16,8 @@ import {
   type SquatFrame,
   type TapFrame,
 } from "@/lib/motion";
-import { FAULT_SHORT as SHORT, FacingFix, RepRecorder, relabel, type RecordedRep } from "@/lib/replay";
+import { FAULT_SHORT as SHORT, FacingFix, relabel } from "@/lib/replay";
 import { drawSkeleton, highlightFor } from "@/lib/skeleton-draw";
-import type { LiveFrame } from "./LiveMannequin";
-
-// three.js stays out of the first load: the 3D views come in their own chunks.
-const LiveMannequin = dynamic(() => import("./LiveMannequin"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-[#232326] bg-[#0f0f11] text-[#9a9aa1]">
-      Loading the 3D mannequin…
-    </div>
-  ),
-});
-const ReplayViewer = dynamic(() => import("./ReplayViewer"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex aspect-[16/7] items-center justify-center rounded-xl border border-[#232326] bg-[#121214] text-[#9a9aa1]">
-      Loading the replay viewer…
-    </div>
-  ),
-});
-
 // Loaded from public CDNs at runtime, so the demo needs internet.
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POSE_MODEL = (v: "full" | "heavy") =>
@@ -116,12 +95,9 @@ export default function DemoClient() {
   const tapsRef = useRef(new ShoulderTapAnalyzer());
   const smootherRef = useRef(new LandmarkSmoother());
   const eventRef = useRef<string | null>(null);
-  const recorderRef = useRef(new RepRecorder());
   const facingRef = useRef(new FacingFix());
-  const liveRef = useRef<LiveFrame | null>(null);
 
   const [mode, setMode] = useState<Mode>("pose");
-  const [reps, setReps] = useState<RecordedRep[]>([]);
   const [exercise, setExercise] = useState<Exercise>("squat");
   const [source, setSource] = useState<Source>("none");
   const [status, setStatus] = useState<Status>({ kind: "loading" });
@@ -270,12 +246,10 @@ export default function DemoClient() {
 
         let faults: Fault[] = [];
         let stance: Side | null = null;
-        let recorded: RecordedRep | null = null;
         if (exerciseRef.current === "squat") {
           const an = squatRef.current;
           an.aspect = video.videoWidth / video.videoHeight;
           const out = an.update(img, wld, tSec);
-          recorded = recorderRef.current.pushSquat(tSec, wld, out, an);
           squat = out.frame;
           faults = out.frame.faults;
           stance = out.frame.stance;
@@ -290,7 +264,6 @@ export default function DemoClient() {
           }
         } else {
           const out = tapsRef.current.update(wld, tSec);
-          recorded = recorderRef.current.pushTap(tSec, wld, out);
           taps = out.frame;
           faults = out.frame.faults;
           if (out.event) {
@@ -300,20 +273,8 @@ export default function DemoClient() {
             }`;
           }
         }
-        if (recorded) {
-          const rep = recorded;
-          setReps((prev) => [rep, ...prev].slice(0, 8));
-        }
-        liveRef.current = {
-          world: wld,
-          exercise: exerciseRef.current,
-          stance,
-          faults,
-          flexion: squat?.kneeFlexion ?? null,
-        };
         if (ctx) drawSkeleton(ctx, canvas.width, canvas.height, img, hands, highlightFor(faults, stance));
       } else {
-        liveRef.current = null;
         smoother.reset();
         facingRef.current.reset();
         ctx?.clearRect(0, 0, canvas.width, canvas.height);
@@ -390,7 +351,6 @@ export default function DemoClient() {
   function chooseExercise(next: Exercise) {
     exerciseRef.current = next;
     setExercise(next);
-    recorderRef.current.reset();
     facingRef.current.reset();
     smootherRef.current.reset();
     eventRef.current = null;
@@ -400,8 +360,6 @@ export default function DemoClient() {
   function resetCounts() {
     squatRef.current.reset();
     tapsRef.current.reset();
-    recorderRef.current.reset();
-    setReps([]);
     eventRef.current = null;
     setLastEvent(null);
   }
@@ -451,7 +409,7 @@ export default function DemoClient() {
 
       <main className="grid flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="flex min-w-0 flex-col gap-3">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-start">
+          <div>
             <div
               className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#232326] bg-black"
               onClick={togglePause}
@@ -501,7 +459,6 @@ export default function DemoClient() {
                 </div>
               )}
             </div>
-            <LiveMannequin live={liveRef} exercise={exercise} mirrored={mirrored} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -546,7 +503,6 @@ export default function DemoClient() {
             between the shoulders and hips, not tracked.
           </p>
 
-          <ReplayViewer reps={reps} exercise={exercise} />
         </section>
 
         <aside className="flex flex-col gap-4">

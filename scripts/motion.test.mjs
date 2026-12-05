@@ -102,18 +102,18 @@ test("jitter around the thresholds counts once", () => {
   assert.equal(reps.length, 1);
 });
 
-test("standing knee moving 9 cm sideways makes the rep not clean", () => {
+test("standing knee moving 12 cm sideways makes the rep not clean", () => {
   const an = new HalfSquatAnalyzer(1);
-  const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: 0.09 });
+  const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: 0.12 });
   assert.equal(ev.length, 1);
   assert.equal(ev[0].result.clean, false);
   assert.ok(ev[0].result.faults.includes("knee-drift"));
-  assert.ok(an.stats.left.worstDrift > 5);
+  assert.ok(an.stats.left.worstDrift > 8);
 });
 
-test("knee moving 9 cm the other way is flagged too", () => {
+test("knee moving 12 cm the other way is flagged too", () => {
   const an = new HalfSquatAnalyzer(1);
-  const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: -0.09 });
+  const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: -0.12 });
   assert.ok(ev[0].result.faults.includes("knee-drift"));
 });
 
@@ -122,6 +122,12 @@ test("knee moving 3 cm sideways stays clean", () => {
   const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: 0.03 });
   assert.equal(ev[0].result.clean, true);
   assert.ok(an.stats.left.worstDrift < 5);
+});
+
+test("knee moving 6 cm sideways stays clean (limit 8 cm)", () => {
+  const an = new HalfSquatAnalyzer(1);
+  const ev = runSquat(an, [...ramp(5, 65, 20), ...ramp(65, 5, 20)], { kneeIn: 0.06 });
+  assert.equal(ev[0].result.clean, true);
 });
 
 test("the lifted leg is not scored", () => {
