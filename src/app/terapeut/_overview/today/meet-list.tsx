@@ -22,21 +22,21 @@ import { AREA, ZOOM } from "./today";
 
 type Model = ReturnType<typeof buildOverview>;
 
-const GREEN = "#4caf6a";
-const SESSIONS = PATIENT_GROUPS;
-const WD = ["du", "lu", "ma", "mi", "jo", "vi", "sâ"];
-const WEEKDAY = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
-const ZONE: Record<string, string> = { genunchi: "Genunchi", umar: "Umăr", glezna: "Gleznă" };
-const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
+export const GREEN = "#4caf6a";
+export const SESSIONS = PATIENT_GROUPS;
+export const WD = ["du", "lu", "ma", "mi", "jo", "vi", "sâ"];
+export const WEEKDAY = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
+export const ZONE: Record<string, string> = { genunchi: "Genunchi", umar: "Umăr", glezna: "Gleznă" };
+export const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const TODAY_ISO = `${GROUP_NOW.getFullYear()}-${String(GROUP_NOW.getMonth() + 1).padStart(2, "0")}-${String(GROUP_NOW.getDate()).padStart(2, "0")}`;
 const daysAway = (iso: string) => (day(iso).getTime() - day(TODAY_ISO).getTime()) / 864e5;
-const when = (l: GroupSession) => `${daysAway(l.date) === 0 ? "Azi · " : daysAway(l.date) === 1 ? "Mâine · " : ""}${WEEKDAY[day(l.date).getUTCDay()]} ${Number(l.date.slice(8))} decembrie`;
+export const when = (l: GroupSession) => `${daysAway(l.date) === 0 ? "Azi · " : daysAway(l.date) === 1 ? "Mâine · " : ""}${WEEKDAY[day(l.date).getUTCDay()]} ${Number(l.date.slice(8))} decembrie`;
 
 // Every session of this demo opens the one room the server allows without config (MEETING_ROOMS defaults to it).
-const ROOM = GROUP_ROOM;
+export const ROOM = GROUP_ROOM;
 /** The exercise the trainer supervises in the meeting (pistol squat or shoulder taps, src/lib/meeting/supervise.ts). */
-const EXERCISE: Record<string, string> = { umar: "atingeri de umăr din plank" };
-const exerciseFor = (l: GroupSession) => EXERCISE[l.zone] ?? "genuflexiune pe un picior";
+export const EXERCISE: Record<string, string> = { umar: "atingeri de umăr din plank" };
+export const exerciseFor = (l: GroupSession) => EXERCISE[l.zone] ?? "genuflexiune pe un picior";
 
 const card = "absolute rounded-[28px] bg-white";
 const Dot = () => <span aria-hidden className="mx-[10px] inline-block size-1 rounded-full align-middle" style={{ background: T.mute }} />;
@@ -49,7 +49,7 @@ function Avatar({ t, size = 44, bg = T.well }: { t: string; size?: number; bg?: 
   );
 }
 
-function Seats({ taken, mine }: { taken: number; mine: boolean }) {
+export function Seats({ taken, mine }: { taken: number; mine: boolean }) {
   return (
     <div className="flex gap-1.5" aria-hidden>
       {Array.from({ length: 8 }, (_, i) => {

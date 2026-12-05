@@ -26,14 +26,14 @@ const BAND = "#fef8d3";
 const MUTE = "#45474b";
 const Dot = () => <span className="mx-[4px]">·</span>;
 /** The picture's accent is a warmer, fuller yellow than the Overview's; used only on this screen. */
-const Y = "#ffe904";
+export const Y = "#ffe904";
 /** Cool card shadow measured from the picture (blue-grey base). */
 const CARD_SH = "0 1px 3px rgb(30 40 50 / 0.03), 0 4px 10px -3px rgb(30 40 50 / 0.05), 0 10px 20px -10px rgb(30 40 50 / 0.09)";
 /** Icon disc: white with a hairline ring, as in the picture. */
 const DISC = { background: "#fff", boxShadow: "inset 0 0 0 1px #e7e7e7" };
 
 /** A runner, for the Mobilitate row (lucide has none). */
-function Runner({ size = 24 }: { size?: number }) {
+export function Runner({ size = 24 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <circle cx="15.5" cy="4" r="2" fill="currentColor" stroke="none" />
@@ -44,7 +44,7 @@ function Runner({ size = 24 }: { size?: number }) {
   );
 }
 /** A dumbbell lying flat, like the picture's (lucide's is tilted). */
-function Bell({ size = 24 }: { size?: number }) {
+export function Bell({ size = 24 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M8 12h8" />
@@ -55,7 +55,7 @@ function Bell({ size = 24 }: { size?: number }) {
   );
 }
 /** Small marks for the week list, drawn like the picture's (stairs, band, dashed square, roller). */
-function Mark({ kind }: { kind: "stairs" | "band" | "dash" | "roll" }) {
+export function Mark({ kind }: { kind: "stairs" | "band" | "dash" | "roll" }) {
   const p = { viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: 2.1, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   if (kind === "stairs") return <svg {...p}><path d="M4 20h4v-5h4v-5h4V5h4" /></svg>;
   if (kind === "band") return <svg {...p}><ellipse cx="12" cy="12" rx="9" ry="5.5" /></svg>;
@@ -63,14 +63,14 @@ function Mark({ kind }: { kind: "stairs" | "band" | "dash" | "roll" }) {
   return <svg {...p}><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v4h-4" /></svg>;
 }
 
-type Kind = "forta" | "echilibru" | "mobilitate";
-type State = "done" | "planned" | "next";
-const ROWS: { kind: Kind; name: string; sub: string; minutes: number; icon: React.ReactNode; top: number; h: number }[] = [
+export type Kind = "forta" | "echilibru" | "mobilitate";
+export type State = "done" | "planned" | "next";
+export const ROWS: { kind: Kind; name: string; sub: string; minutes: number; icon: React.ReactNode; top: number; h: number }[] = [
   { kind: "forta", name: "Forță", sub: "3 exerciții", minutes: 15, icon: <Bell />, top: 131, h: 128 },
   { kind: "echilibru", name: "Echilibru", sub: "2 exerciții", minutes: 5, icon: <Scale className="size-[23px]" strokeWidth={2.25} color="#000" aria-hidden />, top: 290, h: 128 },
   { kind: "mobilitate", name: "Mobilitate", sub: "pași cu bandă", minutes: 8, icon: <Runner />, top: 449, h: 118 },
 ];
-const DAYS = [
+export const DAYS = [
   { d: "Lu", n: 30, date: "luni, 30 noiembrie" },
   { d: "Ma", n: 1, date: "marți, 1 decembrie" },
   { d: "Mi", n: 2, date: "miercuri, 2 decembrie" },
@@ -79,18 +79,18 @@ const DAYS = [
   { d: "Sâ", n: 5, date: "azi" },
   { d: "Du", n: 6, date: "duminică, 6 decembrie" },
 ];
-const TODAY = 5;
-const REST = 2;
+export const TODAY = 5;
+export const REST = 2;
 /** Sessions per row and day (sample). Wednesday is the rest day. */
-const WEEK: Record<Kind, (State | null)[]> = {
+export const WEEK: Record<Kind, (State | null)[]> = {
   forta: ["done", null, null, "done", null, "next", null],
   echilibru: ["done", "done", null, "done", "done", "planned", "planned"],
   mobilitate: [null, "done", null, "done", null, null, "planned"],
 };
 /** First exercise of each kind, for the camera link. */
-const FIRST: Record<Kind, string> = { forta: "genuflexiune-pe-un-picior", echilibru: "echilibru-pe-un-picior", mobilitate: "pasi-laterali-cu-banda" };
+export const FIRST: Record<Kind, string> = { forta: "genuflexiune-pe-un-picior", echilibru: "echilibru-pe-un-picior", mobilitate: "pasi-laterali-cu-banda" };
 
-const THIS_WEEK: { name: string; done: number; of: number; mark: React.ReactNode; need?: string }[] = [
+export const THIS_WEEK: { name: string; done: number; of: number; mark: React.ReactNode; need?: string }[] = [
   { name: "Genuflexiune pe un picior", done: 2, of: 4, mark: <Bell /> },
   { name: "Echilibru pe un picior", done: 4, of: 6, mark: <Scale className="size-[23px]" strokeWidth={2.25} color="#000" aria-hidden /> },
   { name: "Pod fesier", done: 2, of: 4, mark: <Mark kind="stairs" /> },
@@ -100,7 +100,7 @@ const THIS_WEEK: { name: string; done: number; of: number; mark: React.ReactNode
 ];
 
 /** Share of planned days done, per week of the plan so far (sample; week 6 is still running). */
-const DAYS_DONE = [57, 66, 62, 72, 69, 86];
+export const DAYS_DONE = [57, 66, 62, 72, 69, 86];
 
 /** Calendar geometry inside its card (stage px). */
 const CAL = { x: 392, y: 239, w: 1130, h: 626 };

@@ -18,14 +18,14 @@ type Model = ReturnType<typeof buildOverview>;
 
 /** Colours sampled from the picture. */
 export const HELP_PAGE = "#f4f6f8";
-const MUTE = "#55585c";
+export const MUTE = "#55585c";
 const BODY = "#24272b";
-const PATIENT = "#fdf6c3";
-const CTA = "#ffea19";
-const WELL = "#f2f3f5";
-const GREEN = "#34c759";
+export const PATIENT = "#fdf6c3";
+export const CTA = "#ffea19";
+export const WELL = "#f2f3f5";
+export const GREEN = "#34c759";
 
-const STARTERS: { icon: LucideIcon; label: string; text: string }[] = [
+export const STARTERS: { icon: LucideIcon; label: string; text: string }[] = [
   { icon: Play, label: "Mă doare la un exercițiu", text: "Mă doare la exercițiul " },
   { icon: CircleCheck, label: "Nu știu dacă îl fac corect", text: "Nu știu dacă fac corect exercițiul " },
   { icon: Zap, label: "Pot să alerg, să urc scări?", text: "Pot să alerg sau să urc scări în săptămâna asta?" },
@@ -35,15 +35,15 @@ const ROW_Y = [569, 636, 700, 766];
 
 type Sent = { id: string; text: string; at: number; video?: { url: string; durationMs: number } };
 
-const hhmm = (ms: number) => {
+export const hhmm = (ms: number) => {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
-const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, "0")}`;
-const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
+export const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, "0")}`;
+export const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
 /** Reads a picked video's length; 0 if the browser can't tell. */
-function videoLength(url: string): Promise<number> {
+export function videoLength(url: string): Promise<number> {
   return new Promise((resolve) => {
     const v = document.createElement("video");
     v.preload = "metadata";
@@ -361,7 +361,7 @@ function Time({ y, left, right, children }: { y: number; left?: number; right?: 
 }
 
 /** The picture's yellow glutes mark: two solid lobes with a thin outline and short hip lines. */
-function Glutes() {
+export function Glutes() {
   return (
     <svg aria-hidden width="62" height="48" viewBox="0 0 54 42">
       <g style={{ fill: "#fde74c", stroke: T.ink, strokeWidth: 1.4, strokeLinejoin: "round" }}>
@@ -374,7 +374,7 @@ function Glutes() {
 }
 
 /** The picture's yellow band: a flat stretched loop seen from the side. */
-function Band() {
+export function Band() {
   return (
     <svg aria-hidden width="70" height="30" viewBox="0 0 64 26">
       <g transform="rotate(-3 32 13)">
