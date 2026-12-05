@@ -86,5 +86,8 @@ Next.js 16 (App Router, `src/`, TypeScript, Tailwind 4, ESLint). Repo: github.co
 - Second worktree dev server: `npm --prefix <worktree> run dev -- --port 3218` from a terminal tab (editing the main checkout's `.claude/launch.json` was refused).
 - End-to-end test without a person: `blender/render_test_video.py <out> squat|taps` renders the mannequin headless (taps: camera low at 45° from the head end); encode to mp4 and set it on the file input. Seen 2026-12-05: MediaPipe tracks it, but the front camera reads its 65° knee bend as about 28°, so every rep is "not deep enough". Unchecked on real people; check before trusting the 55° rep threshold. `scripts/fixtures/taps-tracked.json` holds three tracked plank moments from that video for the tests. A left-leg squat clip is the right-leg one flipped (`ffmpeg -vf hflip`). The live checks so far ran on these rendered clips only, not on a person.
 
+- The shared `TopBar` (`_overview/today/top-bar.tsx`, patient app and kineto app) shows the signed-in account's name and initials (`/api/auth/me`); its `name`/`initials` props are only the sample person shown when signed out.
+- Test accounts on the live Supabase project (seeded by SQL 2026-12-05, confirmed, `.test` addresses receive no mail): `pacient@spgen.test` (Pro, body data filled) and `terapeut@spgen.test`. Passwords are kept out of the repo; ask the owner.
+
 ## Keeping this file current
 At the end of every task, add project-specific lessons here (commands, gotchas, decisions); correct or delete anything that turned out wrong. Keep it short: when a version is replaced, replace its notes instead of adding beside them.

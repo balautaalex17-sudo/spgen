@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/lobby";
+import { authApi } from "@/lib/auth-api";
 import { cn } from "@/lib/utils";
 import { AppLink, PW, box } from "../frame";
 
@@ -31,11 +32,38 @@ const MENU = [
 
 export const BAR_H = 68;
 
+/** "Ana Maria Pop" → "AP"; one word → its first letter. */
+function initialsOf(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  const pick = words.length > 1 ? [words[0], words[words.length - 1]] : [words[0]];
+  return pick.map((w) => w[0]).join("").toUpperCase();
+}
+
+/** The signed-in account's name and initials; null while loading or signed out (the bar then keeps its sample name). */
+function useSignedInName() {
+  const [who, setWho] = useState<{ name: string; initials: string } | null>(null);
+  useEffect(() => {
+    let live = true;
+    authApi.me().then((r) => {
+      if (!live || !r.ok) return;
+      const a = r.data.account;
+      if (!a) return;
+      const name = a.fullName?.trim() || a.email.split("@")[0];
+      setWho({ name, initials: initialsOf(name) });
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return who;
+}
+
 /** The defaults are the patient app's; the kineto app passes its tabs, Chat in Help's place, its menu and home tab. */
 export function TopBar({
   view,
-  initials,
-  name,
+  initials: sampleInitials,
+  name: sampleName,
   tabs = TABS,
   help = HELP,
   menuItems = MENU,
@@ -49,6 +77,10 @@ export function TopBar({
   menuItems?: { href: string; label: string }[];
   home?: string;
 }) {
+  // The real account when signed in; the sample person (passed in) when not.
+  const signedIn = useSignedInName();
+  const name = signedIn?.name ?? sampleName;
+  const initials = signedIn?.initials ?? sampleInitials;
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
