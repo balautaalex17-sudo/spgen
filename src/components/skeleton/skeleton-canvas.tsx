@@ -26,7 +26,7 @@ export type SkeletonCanvasProps = {
   label?: string;
 };
 
-const ACCENT = "#f0532b";
+const ACCENT = "#eadc1f";
 
 const TONES: Record<SkeletonTone, { bone: string; joint: string; outline?: string; ghost: string; floor: string }> = {
   ink: { bone: "#1a1814", joint: "#1a1814", ghost: "rgba(26,24,20,0.14)", floor: "rgba(26,24,20,0.12)" },
@@ -145,7 +145,7 @@ export function SkeletonCanvas({ frame, getFrame, red, getRed, ghost, aspect, to
           const px = X(fr[i].x);
           const py = Y(fr[i].y);
           if (isRed(i)) {
-            c.fillStyle = "rgba(240,83,43,0.22)";
+            c.fillStyle = "rgba(234,220,31,0.3)";
             c.beginPath();
             c.arc(px, py, jr * 5, 0, Math.PI * 2);
             c.fill();

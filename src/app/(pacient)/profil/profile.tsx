@@ -158,7 +158,7 @@ function PlanCard() {
       ) : (
         <>
           <p className="mt-3 text-[15px] text-ink">{sub ? `Planul ${PLAN_INFO[sub.plan].name} e anulat din ${fmtDate(sub.canceledAt ?? sub.startedAt)}.` : "Nu ai ales încă un plan."}</p>
-          <button type="button" onClick={() => router.push("/alege-plan")} className={cn(linkBtn, "mt-4 border-0 bg-brand text-white hover:bg-brand-ink")}>
+          <button type="button" onClick={() => router.push("/alege-plan")} className={cn(linkBtn, "mt-4 border-0 bg-brand text-ink hover:bg-brand-ink")}>
             Alege un plan
           </button>
         </>
@@ -178,7 +178,7 @@ function PlanCard() {
             <button type="button" onClick={() => setConfirming(false)} className={linkBtn}>
               Păstrez planul
             </button>
-            <button type="button" onClick={cancel} disabled={busy} className={cn(linkBtn, "border-0 bg-brand text-white hover:bg-brand-ink disabled:opacity-60")} data-testid="confirma-anularea">
+            <button type="button" onClick={cancel} disabled={busy} className={cn(linkBtn, "border-0 bg-brand text-ink hover:bg-brand-ink disabled:opacity-60")} data-testid="confirma-anularea">
               {busy ? "Un moment…" : "Da, anulează"}
             </button>
           </DialogFooter>

@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Lobby tokens: warm white surfaces, one ink, one secondary grey, one orange-red accent. */
+/* Lobby tokens: warm white surfaces, one ink, one secondary grey, one yellow accent (the Lobby app's --lb-yellow). */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -66,9 +66,9 @@
   --ink-2: #57524b;
   --sunken: #eeebe6;
   --hair: #e3dfd8;
-  --brand: #f0532b;
-  --brand-soft: #fde7df;
-  --brand-ink: #c2391a;
+  --brand: #fcf23b; /* fills only: text on it is ink */
+  --brand-soft: #fcf9d2;
+  --brand-ink: #eadc1f; /* hover fill and borders, never text */
 
   /* shadcn mapping */
   --background: var(--page);
@@ -78,19 +78,19 @@
   --popover: #ffffff;
   --popover-foreground: var(--ink);
   --primary: var(--brand);
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--ink);
   --secondary: var(--sunken);
   --secondary-foreground: var(--ink);
   --muted: var(--sunken);
   --muted-foreground: var(--ink-2);
   --accent: var(--sunken);
   --accent-foreground: var(--ink);
-  --destructive: var(--brand-ink);
+  --destructive: var(--ink);
   --border: var(--hair);
   --input: var(--hair);
-  --ring: color-mix(in oklab, var(--brand) 55%, transparent);
+  --ring: color-mix(in oklab, var(--ink) 35%, transparent);
   --chart-1: var(--brand);
-  --chart-2: #f6a184;
+  --chart-2: var(--brand-ink);
   --chart-3: var(--ink);
   --chart-4: #a39d94;
   --chart-5: #d8d3cb;

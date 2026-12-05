@@ -19,7 +19,7 @@ export function CueDemo({ className }: { className?: string }) {
       <div
         className={cn(
           "absolute inset-x-4 top-12 z-10 rounded-full px-4 py-2 text-center text-[14px] font-bold transition-all duration-200",
-          red ? "translate-y-0 bg-brand text-white opacity-100" : "-translate-y-1 bg-white/10 text-white/0 opacity-0",
+          red ? "translate-y-0 bg-brand text-ink opacity-100" : "-translate-y-1 bg-white/10 text-white/0 opacity-0",
         )}
         aria-live="polite"
       >

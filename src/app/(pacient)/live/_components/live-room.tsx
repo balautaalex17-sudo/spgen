@@ -399,7 +399,7 @@ export function LiveRoom() {
             <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
               <button
                 type="submit"
-                className="flex h-12 items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-white transition-colors hover:bg-brand-ink"
+                className="flex h-12 items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-ink transition-colors hover:bg-brand-ink"
               >
                 <Camera className="size-[18px]" aria-hidden />
                 Intră cu camera
@@ -507,7 +507,7 @@ export function LiveRoom() {
           )}
           {cueCard && (
             <div className="absolute inset-x-3 top-14 lg:inset-x-5 lg:top-16" aria-live="assertive">
-              <div key={cueCard.key} className="animate-in rounded-2xl bg-brand p-4 text-white shadow-[0_16px_40px_-16px_rgba(240,83,43,0.8)] duration-200 fade-in slide-in-from-top-2 lg:p-5">
+              <div key={cueCard.key} className="animate-in rounded-2xl bg-brand p-4 text-ink shadow-[0_16px_40px_-16px_rgba(190,170,0,0.5)] duration-200 fade-in slide-in-from-top-2 lg:p-5">
                 <p className="text-[13px] font-semibold">{cueCard.from} îți spune</p>
                 <p className="mt-1 text-[26px] leading-[1.1] font-extrabold tracking-[-0.025em] lg:text-[32px]">{cueCard.text}</p>
               </div>

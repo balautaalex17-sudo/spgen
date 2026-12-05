@@ -22,7 +22,7 @@ export function ProgramSummary({ program }: { program: Program }) {
             <span className="w-4 shrink-0 text-[12.5px] font-semibold text-ink-2 tnum">{i + 1}</span>
             <span className="min-w-0 flex-1 leading-snug font-semibold text-ink">
               {e.name}
-              {e.star && <span className="ml-2 inline-block translate-y-[-1px] rounded-full bg-brand-soft px-2 py-px align-middle text-[11.5px] font-bold text-brand-ink">recomandat</span>}
+              {e.star && <span className="ml-2 inline-block translate-y-[-1px] rounded-full bg-brand-soft px-2 py-px align-middle text-[11.5px] font-bold text-ink">recomandat</span>}
             </span>
             <span className="shrink-0 text-[12.5px] text-ink-2">{equipmentLabel(e.equipment)}</span>
           </li>

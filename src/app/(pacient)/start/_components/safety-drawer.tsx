@@ -57,7 +57,7 @@ export function SafetyDrawer({
           {stop ? (
             <div data-testid="ecran-medic">
               <DrawerTitle className="text-[24px] leading-tight font-bold tracking-[-0.03em] text-ink">Mergi întâi la un medic</DrawerTitle>
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-[13px] font-bold text-brand-ink">
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-[13px] font-bold text-ink">
                 Ai răspuns „Da”: {stop.short.toLocaleLowerCase("ro")}
               </p>
               <DrawerDescription className="mt-3 text-[15px] leading-relaxed text-pretty text-ink">{WHY[stop.key]}</DrawerDescription>

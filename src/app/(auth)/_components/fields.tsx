@@ -34,7 +34,7 @@ export function SubmitButton({ busy, children }: { busy: boolean; children: Reac
     <button
       type="submit"
       disabled={busy}
-      className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full bg-brand text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(240,83,43,0.9)] transition-colors hover:bg-brand-ink disabled:opacity-60"
+      className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full bg-brand text-[15px] font-bold text-ink shadow-[0_10px_24px_-12px_rgba(190,170,0,0.55)] transition-colors hover:bg-brand-ink disabled:opacity-60"
     >
       {busy ? "Un moment…" : children}
     </button>
@@ -44,7 +44,7 @@ export function SubmitButton({ busy, children }: { busy: boolean; children: Reac
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-xl bg-brand-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-brand-ink">
+    <p role="alert" className="rounded-xl bg-brand-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-ink">
       {message}
     </p>
   );
