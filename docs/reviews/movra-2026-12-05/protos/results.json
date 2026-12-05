@@ -1,0 +1,371 @@
+{
+ "604": {
+  "start": {
+   "lead": "Durerea a scăzutla jumătate.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere ușoară",
+   "turn": "0",
+   "bodyFilter": "none",
+   "reveals": [],
+   "ring": "1",
+   "line": "1",
+   "brokenImgs": 0
+  },
+  "afterDrag": {
+   "lead": "Durerea a scăzutla jumătate.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere ușoară",
+   "turn": "180",
+   "bodyFilter": "none",
+   "reveals": [],
+   "ring": "0",
+   "line": "0",
+   "brokenImgs": 0
+  },
+  "afterKey": "195",
+  "afterDblClick": "0",
+  "pain80": {
+   "lead": "Durerea a crescutde la 6 la 8 din 10.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere puternică",
+   "turn": "0",
+   "bodyFilter": "none",
+   "reveals": [],
+   "ring": "1",
+   "line": "1",
+   "brokenImgs": 0
+  },
+  "painKeys": "6",
+  "radioChecked": "true",
+  "sendText": "Trimis",
+  "layout": {
+   "clipped": [],
+   "right-panel": [
+    710,
+    96,
+    1178,
+    788
+   ],
+   "knee-card": [
+    32,
+    308,
+    300,
+    496
+   ],
+   "check-in": [
+    0,
+    0,
+    1920,
+    0
+   ],
+   "body": [
+    352,
+    75,
+    358,
+    846
+   ],
+   "body-drag": [
+    402,
+    95,
+    258,
+    800
+   ],
+   "send": [
+    1331,
+    768,
+    517,
+    48
+   ],
+   "lead": [
+    750,
+    136,
+    293,
+    98
+   ],
+   "connector": [
+    332,
+    629,
+    157,
+    16
+   ]
+  },
+  "errors": []
+ },
+ "605": {
+  "start": {
+   "lead": "Durerea a scăzutla jumătate.",
+   "kneeCard": "Genunchiul drept |  | Săptămâna 6 din 12, media zilelor |  | /10 | durere ușoară",
+   "turn": "0",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "0.5"
+   ],
+   "ring": null,
+   "line": "1",
+   "brokenImgs": 0
+  },
+  "afterDrag": {
+   "lead": "Durerea a scăzutla jumătate.",
+   "kneeCard": "Genunchiul drept |  | Săptămâna 6 din 12, media zilelor |  | /10 | durere ușoară",
+   "turn": "180",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "0.5"
+   ],
+   "ring": null,
+   "line": "0",
+   "brokenImgs": 0
+  },
+  "afterKey": "195",
+  "afterDblClick": "0",
+  "week1": {
+   "lead": "În prima săptămânăte durea 6 din 10.",
+   "kneeCard": "Genunchiul drept |  | Săptămâna 1 din 12, media zilelor |  | /10 | durere moderată",
+   "turn": "0",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "1"
+   ],
+   "ring": null,
+   "line": "1",
+   "brokenImgs": 0
+  },
+  "week1Value": "1",
+  "week3": {
+   "lead": "În săptămâna 3te durea 5 din 10.",
+   "kneeCard": "Genunchiul drept |  | Săptămâna 3 din 12, media zilelor |  | /10 | durere moderată",
+   "turn": "0",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "0.833333"
+   ],
+   "ring": null,
+   "line": "1",
+   "brokenImgs": 0
+  },
+  "playing": "În săptămâna 3te durea 5 din 10.",
+  "afterPlay": {
+   "lead": "Durerea a scăzutla jumătate.",
+   "kneeCard": "Genunchiul drept |  | Săptămâna 6 din 12, media zilelor |  | /10 | durere ușoară",
+   "turn": "0",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "0.5"
+   ],
+   "ring": null,
+   "line": "1",
+   "brokenImgs": 0
+  },
+  "afterPlayValue": "6",
+  "layout": {
+   "clipped": [],
+   "right-panel": [
+    710,
+    96,
+    1178,
+    788
+   ],
+   "knee-card": [
+    32,
+    308,
+    300,
+    496
+   ],
+   "body": [
+    352,
+    75,
+    358,
+    846
+   ],
+   "body-drag": [
+    402,
+    95,
+    258,
+    800
+   ],
+   "lead": [
+    750,
+    136,
+    253,
+    98
+   ],
+   "connector": [
+    332,
+    629,
+    157,
+    16
+   ],
+   "road": [
+    750,
+    650,
+    1098,
+    194
+   ],
+   "week-scrubber": [
+    810,
+    270,
+    1038,
+    44
+   ],
+   "play": [
+    750,
+    268,
+    48,
+    48
+   ]
+  },
+  "errors": []
+ },
+ "606": {
+  "start": {
+   "lead": "Azi ai 4 exerciții,cam 20 de minute.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere ușoară",
+   "turn": "45",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "1",
+    "1",
+    "0",
+    "0"
+   ],
+   "ring": null,
+   "line": "1",
+   "brokenImgs": 0
+  },
+  "afterDrag": {
+   "lead": "Azi ai 4 exerciții,cam 20 de minute.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere ușoară",
+   "turn": "225",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "1",
+    "1",
+    "0",
+    "0"
+   ],
+   "ring": null,
+   "line": "0",
+   "brokenImgs": 0
+  },
+  "afterKey": "240",
+  "afterDblClick": "0",
+  "plan2": {
+   "lead": "Azi ai 4 exerciții,cam 20 de minute.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere ușoară",
+   "turn": "135",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "0",
+    "1",
+    "0",
+    "1"
+   ],
+   "ring": null,
+   "line": "0",
+   "brokenImgs": 0,
+   "checked": "true",
+   "title": "Fesierii și coapsa din spate"
+  },
+  "plan1": {
+   "lead": "Azi ai 4 exerciții,cam 20 de minute.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere ușoară",
+   "turn": "135",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "0",
+    "1",
+    "1",
+    "0"
+   ],
+   "ring": null,
+   "line": "0",
+   "brokenImgs": 0,
+   "checked": "true",
+   "title": "Gamba și fesierii"
+  },
+  "plan3": {
+   "lead": "Azi ai 4 exerciții,cam 20 de minute.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere ușoară",
+   "turn": "0",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "1",
+    "0",
+    "0",
+    "0"
+   ],
+   "ring": null,
+   "line": "1",
+   "brokenImgs": 0,
+   "checked": "true",
+   "title": "Coapsa din față"
+  },
+  "plan0": {
+   "lead": "Azi ai 4 exerciții,cam 20 de minute.",
+   "kneeCard": "Genunchiul drept |  | După genuflexiuni · azi, 18:40 |  | /10 | durere ușoară",
+   "turn": "45",
+   "bodyFilter": "grayscale(1) brightness(1.3) contrast(0.78)",
+   "reveals": [
+    "1",
+    "1",
+    "0",
+    "0"
+   ],
+   "ring": null,
+   "line": "1",
+   "brokenImgs": 0,
+   "checked": "true",
+   "title": "Coapsa din față și fesierii"
+  },
+  "sendText": "Pornit",
+  "layout": {
+   "clipped": [],
+   "right-panel": [
+    710,
+    96,
+    1178,
+    788
+   ],
+   "knee-card": [
+    32,
+    308,
+    300,
+    496
+   ],
+   "body": [
+    352,
+    75,
+    358,
+    846
+   ],
+   "body-drag": [
+    402,
+    95,
+    258,
+    800
+   ],
+   "send": [
+    1318,
+    768,
+    530,
+    48
+   ],
+   "lead": [
+    750,
+    136,
+    254,
+    98
+   ],
+   "connector": [
+    332,
+    632,
+    165,
+    16
+   ],
+   "plan-detail": [
+    1318,
+    268,
+    530,
+    576
+   ]
+  },
+  "errors": []
+ }
+}

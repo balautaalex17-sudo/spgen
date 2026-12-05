@@ -1,0 +1,4 @@
+{
+  "health-03": "xpath=//*[local-name()='svg' and contains(@class,'body-chart-svg')]/ancestor::div[4]",
+  "health-08": "xpath=(//h2[normalize-space(.)='Example'])[1]/following::div[contains(@class,'border')][1]"
+}

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "A",
+    "title": "Genunchiul tău, mare, cu unghiul pe el",
+    "question": "Mă fac bine?",
+    "first": "Genunchiul randat mare în stânga panoului (avem deja randarea oaselor genunchiului și corpul 3D), cu arcul îndoirii desenat chiar pe articulație: 95° în prima săptămână (șters), 118° acum (negru, punct lime la capăt), 130° ținta (o linie).",
+    "then": "O propoziție mare lângă el: „Îndoi genunchiul 118°. Mai ai 12° până la țintă.” Sub ea, mic, durerea (3 din 10, la jumătate) și forța (78 % din piciorul stâng).",
+    "motion": "La deschidere arcul se întinde de la 95° la 118° și piciorul se îndoaie odată cu el. Tragi de un cursor cu săptămânile 1-6 și vezi genunchiul de atunci.",
+    "data": "Există: PROGRESS (îndoire și durere pe săptămâni), public/renders/genunchi-bones.png, corpul 3D. Forța e dată demonstrativă nouă.",
+    "refs": ["d237", "d207", "old-77", "d73", "d232"]
+  },
+  {
+    "id": "B",
+    "title": "Ultimul tău set, reluat",
+    "question": "Am făcut bine exercițiile?",
+    "first": "Omulețul tău din setul trimis, care se mișcă, lângă mișcarea corectă desenată șters în spatele lui. La greșeală, segmentul care greșește (genunchiul) se colorează.",
+    "then": "Sub el, cele 8 repetări ca 8 puncte (lime = cu greșeală). Apeși un punct și reluarea sare la acea repetare, cu o propoziție: „La repetarea 3 genunchiul cade spre interior.” și exercițiul care te ajută.",
+    "motion": "Reluarea merge singură, în buclă; punctul repetării curente se aprinde. Apeși pe greșeală și se oprește acolo.",
+    "data": "Există tot: înregistrarea setului are pozițiile corpului pe fiecare cadru, iar aplicația are deja playerul și omulețul cu „ghost” și segment roșu (folosite pe ecranul terapeutului).",
+    "refs": ["old-53", "d5", "d167"]
+  },
+  {
+    "id": "C",
+    "title": "Drumul înapoi pe teren",
+    "question": "Cât mai am?",
+    "first": "Un drum pe toată lățimea panoului, cu cele 12 săptămâni ca opriri: „mers fără cârje” (bifat, săpt. 3), tu (săpt. 6, punctul lime), „scări fără sprijin” (8), „alergare ușoară” (10), „înapoi la fotbal” (12).",
+    "then": "Deasupra drumului: „Ești la jumătate. Următoarea oprire: scări fără sprijin, în 2 săptămâni.” La fiecare oprire trecută, cifrele de atunci (unghi, durere).",
+    "motion": "Drumul se desenează până la săptămâna de azi, apoi omulețul pășește pe el. Treci cu mouse-ul pe o oprire și vezi săptămâna aceea.",
+    "data": "Parțial: PROGRESS are două repere (săpt. 3 și 8); „alergare ușoară” și „înapoi la fotbal” ar fi date demonstrative noi. Ar lua locul cardului Recuperare din stânga, ca să nu se repete.",
+    "refs": ["gentler-t6", "d271", "old-67", "d283"]
+  },
+  {
+    "id": "D",
+    "title": "Gata pentru azi?",
+    "question": "Ce fac azi?",
+    "first": "Un singur verdict mare, în cuvinte: „Azi poți face setul întreg” sau „Azi ia-o ușor, durerea a crescut”, peste o fotografie sau un fundal care își schimbă tonul după verdict.",
+    "then": "Sesiunea de azi ca un card cu Start (3 exerciții, 14 minute), iar dedesubt de ce: durerea de ieri, setul de ieri, cum ai dormit.",
+    "motion": "Verdictul apare cifră cu cifră, fundalul trece lent în tonul zilei; la Start cardul se deschide în exercițiu.",
+    "data": "Nou: o întrebare de 2 atingeri la deschidere („Cum e genunchiul azi?”). Restul există (planul, setul de ieri). Fără scor neexplicat: verdictul e o propoziție.",
+    "refs": ["oura-p1", "bevel-p6", "d205", "ultrahuman-p4"]
+  },
+  {
+    "id": "E",
+    "title": "Înainte și acum",
+    "question": "Chiar a contat?",
+    "first": "Același moment din exercițiu, săptămâna 1 și săptămâna 6, unul lângă altul, cu un glisor între ele; pe fiecare genunchi, unghiul desenat (95° și 118°).",
+    "then": "O propoziție: „În 5 săptămâni ai câștigat 23°.” și dedesubt cele două cifre care s-au schimbat cel mai mult.",
+    "motion": "Tragi glisorul și vezi cum se schimbă poziția; la deschidere glisorul alunecă singur o dată.",
+    "data": "În demo: corpul 3D pus în cele două poziții (avem pagina care randează corpul). Cu pacienți reali: cadre din filmările lor.",
+    "refs": ["d73", "d162", "old-77"],
+    "board401": "471 (Compare Slider) și 472 (Kibo Comparison) de pe tabla 401+"
+  }
+]

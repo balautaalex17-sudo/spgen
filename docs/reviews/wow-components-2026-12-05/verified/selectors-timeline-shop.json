@@ -1,0 +1,19 @@
+{
+ "timeline-calendar-02": { "url": "https://cdn.21st.dev/bidyut10/booking-slot-calendar/default/bundle.1790815935031-97b97b89-aa57-4ff7-b744-83580fe4f9e1.html", "content": true },
+ "timeline-calendar-03": { "url": "https://cdn.21st.dev/infiniterraetincelle/project-timeline/default/bundle.1795957795205-0eb0643b-e666-4d2b-9ca1-cb6a76b22352.html", "content": true, "wait": 1000 },
+ "timeline-calendar-04": { "url": "https://cdn.21st.dev/f0rextasy/deploy-timeline/default/bundle.1792639383773-bff92644-17e6-4d21-907d-2c44a6f0e595.html", "content": true },
+ "timeline-calendar-05": { "selector": "[class*=ComponentTabs__Content]", "wait": 1500 },
+ "timeline-calendar-06": { "url": "https://cdn.21st.dev/larsen66/motion-along-path/default/bundle.1786969554999-c22869f1-25f5-483a-b0f0-0cd3a212644e.html", "content": true },
+ "timeline-calendar-08": { "selector": "div:has(> div > [data-rwp])" },
+ "timeline-calendar-09": { "url": "https://cdn.21st.dev/infiniterraetincelle/habit-tracker/default/bundle.1795955840645-fabe7f50-bc9f-4c12-bc54-9af8537a6399.html", "content": true },
+ "timeline-calendar-10": { "selector": "article img >> nth=2", "wait": 1500 },
+ "timeline-calendar-11": { "url": "https://cdn.21st.dev/originui/stepper/default/bundle.1788794365120-5fbbe83a-13f7-4439-b509-84358c2a9435.html", "content": true },
+ "timeline-calendar-12": { "url": "https://unovis.dev/gallery/view?collection=Heatmaps&example=bike-demand-heatmap", "selector": "#vis-container", "wait": 2000 },
+ "timeline-calendar-13": { "url": "https://unovis.dev/gallery/view?collection=Line%20Charts&example=basic-timeline", "selector": "#vis-container", "wait": 2000 },
+ "timeline-calendar-15": { "url": "https://cdn.21st.dev/ibrandify/scroll-timeline/default/bundle.1790957586697-bc56f092-5525-43f6-898c-a4763071b437.html", "content": true, "scrollBy": 1200 },
+ "shop-media-quiz-01": { "selector": "div:has(> h3:text-is('With Results'))", "clicks": ["div:has(> h3:text-is('With Results')) >> text=Slack", "div:has(> h3:text-is('With Results')) >> button:has-text('Submit Vote')"], "clickWait": 1500 },
+ "shop-media-quiz-03": { "selector": "[data-slot=preview]", "waitFor": "[data-slot=preview]", "wait": 1500, "clicks": ["[data-slot=preview] >> text=Account"], "clickWait": 1500 },
+ "shop-media-quiz-06": { "selector": "[role=dialog]", "clicks": ["text=EB27"], "clickWait": 1500 },
+ "shop-media-quiz-05": { "selector": "[data-slot=preview]", "wait": 9000 },
+ "shop-media-quiz-09": { "selector": ".preview-stage", "waitFor": ".preview-stage", "wait": 1500 }
+}

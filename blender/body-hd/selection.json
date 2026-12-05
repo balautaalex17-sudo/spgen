@@ -1,0 +1,4048 @@
+[
+ {
+  "fj": "FJ1254",
+  "name": "left lower first secondary molar tooth",
+  "key": "lower_first_secondary_molar_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1255",
+  "name": "left lower first secondary premolar tooth",
+  "key": "lower_first_secondary_premolar_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1256",
+  "name": "left lower second secondary molar tooth",
+  "key": "lower_second_secondary_molar_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1257",
+  "name": "left lower second secondary premolar tooth",
+  "key": "lower_second_secondary_premolar_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1258",
+  "name": "left lower central secondary incisor tooth",
+  "key": "lower_central_secondary_incisor_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1259",
+  "name": "left lower lateral secondary incisor tooth",
+  "key": "lower_lateral_secondary_incisor_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1260",
+  "name": "left lower secondary canine tooth",
+  "key": "lower_secondary_canine_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1261",
+  "name": "left upper first secondary molar tooth",
+  "key": "upper_first_secondary_molar_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1262",
+  "name": "left upper first secondary premolar tooth",
+  "key": "upper_first_secondary_premolar_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1263",
+  "name": "left upper second secondary molar tooth",
+  "key": "upper_second_secondary_molar_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1264",
+  "name": "left upper second secondary premolar tooth",
+  "key": "upper_second_secondary_premolar_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1265",
+  "name": "left upper central secondary incisor tooth",
+  "key": "upper_central_secondary_incisor_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1266",
+  "name": "left upper lateral secondary incisor tooth",
+  "key": "upper_lateral_secondary_incisor_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1267",
+  "name": "left upper secondary canine tooth",
+  "key": "upper_secondary_canine_tooth_l",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1268",
+  "name": "right lower first secondary molar tooth",
+  "key": "lower_first_secondary_molar_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1269",
+  "name": "right lower first secondary premolar tooth",
+  "key": "lower_first_secondary_premolar_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1270",
+  "name": "right lower second secondary molar tooth",
+  "key": "lower_second_secondary_molar_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1271",
+  "name": "right lower second secondary premolar tooth",
+  "key": "lower_second_secondary_premolar_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1272",
+  "name": "right lower central secondary incisor tooth",
+  "key": "lower_central_secondary_incisor_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1273",
+  "name": "right lower lateral secondary incisor tooth",
+  "key": "lower_lateral_secondary_incisor_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1274",
+  "name": "right lower secondary canine tooth",
+  "key": "lower_secondary_canine_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1275",
+  "name": "right upper second secondary molar tooth",
+  "key": "upper_second_secondary_molar_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1276",
+  "name": "right upper first secondary molar tooth",
+  "key": "upper_first_secondary_molar_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1277",
+  "name": "right upper first secondary premolar tooth",
+  "key": "upper_first_secondary_premolar_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1278",
+  "name": "right upper second secondary premolar tooth",
+  "key": "upper_second_secondary_premolar_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1279",
+  "name": "right upper central secondary incisor tooth",
+  "key": "upper_central_secondary_incisor_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1280",
+  "name": "right upper lateral secondary incisor tooth",
+  "key": "upper_lateral_secondary_incisor_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1281",
+  "name": "right upper secondary canine tooth",
+  "key": "upper_secondary_canine_tooth_r",
+  "layer": "skeleton",
+  "group": "teeth"
+ },
+ {
+  "fj": "FJ1297",
+  "name": "left iris",
+  "key": "iris_l",
+  "layer": "eyes",
+  "group": "head"
+ },
+ {
+  "fj": "FJ1305",
+  "name": "left lens",
+  "key": "lens_l",
+  "layer": "eyes",
+  "group": "head"
+ },
+ {
+  "fj": "FJ1317",
+  "name": "left sclera",
+  "key": "sclera_l",
+  "layer": "eyes",
+  "group": "head"
+ },
+ {
+  "fj": "FJ1320",
+  "name": "suspensory ligament of left lens",
+  "key": "suspensory_ligament_of_lens_l",
+  "layer": "eyes",
+  "group": "head"
+ },
+ {
+  "fj": "FJ1348",
+  "name": "right iris",
+  "key": "iris_r",
+  "layer": "eyes",
+  "group": "head"
+ },
+ {
+  "fj": "FJ1356",
+  "name": "right lens",
+  "key": "lens_r",
+  "layer": "eyes",
+  "group": "head"
+ },
+ {
+  "fj": "FJ1368",
+  "name": "right sclera",
+  "key": "sclera_r",
+  "layer": "eyes",
+  "group": "head"
+ },
+ {
+  "fj": "FJ1371",
+  "name": "suspensory ligament of right lens",
+  "key": "suspensory_ligament_of_lens_r",
+  "layer": "eyes",
+  "group": "head"
+ },
+ {
+  "fj": "FJ1383",
+  "name": "first lumbrical of right foot",
+  "key": "first_lumbrical_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1383M",
+  "name": "first lumbrical of left foot",
+  "key": "first_lumbrical_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1384",
+  "name": "first plantar interosseous of right foot",
+  "key": "first_plantar_interosseous_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1384M",
+  "name": "first plantar interosseous of left foot",
+  "key": "first_plantar_interosseous_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1385",
+  "name": "second lumbrical of right foot",
+  "key": "second_lumbrical_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1385M",
+  "name": "second lumbrical of left foot",
+  "key": "second_lumbrical_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1386",
+  "name": "second plantar interosseous of right foot",
+  "key": "second_plantar_interosseous_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1386M",
+  "name": "second plantar interosseous of left foot",
+  "key": "second_plantar_interosseous_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1387",
+  "name": "third lumbrical of right foot",
+  "key": "third_lumbrical_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1387M",
+  "name": "third lumbrical of left foot",
+  "key": "third_lumbrical_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1388",
+  "name": "third plantar interosseous of right foot",
+  "key": "third_plantar_interosseous_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1388M",
+  "name": "third plantar interosseous of left foot",
+  "key": "third_plantar_interosseous_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1389",
+  "name": "fourth lumbrical of right foot",
+  "key": "fourth_lumbrical_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1389M",
+  "name": "fourth lumbrical of left foot",
+  "key": "fourth_lumbrical_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1390",
+  "name": "abductor digiti minimi of right foot",
+  "key": "abductor_digiti_minimi_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1390M",
+  "name": "abductor digiti minimi of left foot",
+  "key": "abductor_digiti_minimi_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1391",
+  "name": "flexor digiti minimi brevis of right foot",
+  "key": "flexor_digiti_minimi_brevis_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1391M",
+  "name": "flexor digiti minimi brevis of left foot",
+  "key": "flexor_digiti_minimi_brevis_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1393",
+  "name": "lateral head of right flexor hallucis brevis",
+  "key": "lateral_head_of_flexor_hallucis_brevis_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1393M",
+  "name": "lateral head of left flexor hallucis brevis",
+  "key": "lateral_head_of_flexor_hallucis_brevis_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1394",
+  "name": "lateral head of right gastrocnemius",
+  "key": "lateral_head_of_gastrocnemius_r",
+  "layer": "muscles",
+  "group": "calf_r"
+ },
+ {
+  "fj": "FJ1394M",
+  "name": "lateral head of left gastrocnemius",
+  "key": "lateral_head_of_gastrocnemius_l",
+  "layer": "muscles",
+  "group": "calf_l"
+ },
+ {
+  "fj": "FJ1395",
+  "name": "long head of right biceps femoris",
+  "key": "long_head_of_biceps_femoris_r",
+  "layer": "muscles",
+  "group": "hamstrings_r"
+ },
+ {
+  "fj": "FJ1395M",
+  "name": "long head of left biceps femoris",
+  "key": "long_head_of_biceps_femoris_l",
+  "layer": "muscles",
+  "group": "hamstrings_l"
+ },
+ {
+  "fj": "FJ1396",
+  "name": "medial head of right flexor hallucis brevis",
+  "key": "medial_head_of_flexor_hallucis_brevis_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1396M",
+  "name": "medial head of left flexor hallucis brevis",
+  "key": "medial_head_of_flexor_hallucis_brevis_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1397",
+  "name": "medial head of right gastrocnemius",
+  "key": "medial_head_of_gastrocnemius_r",
+  "layer": "muscles",
+  "group": "calf_r"
+ },
+ {
+  "fj": "FJ1397M",
+  "name": "medial head of left gastrocnemius",
+  "key": "medial_head_of_gastrocnemius_l",
+  "layer": "muscles",
+  "group": "calf_l"
+ },
+ {
+  "fj": "FJ1398",
+  "name": "oblique head of right adductor hallucis",
+  "key": "oblique_head_of_adductor_hallucis_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1398M",
+  "name": "oblique head of left adductor hallucis",
+  "key": "oblique_head_of_adductor_hallucis_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1399",
+  "name": "opponens digiti minimi of right foot",
+  "key": "opponens_digiti_minimi_of_foot_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1399M",
+  "name": "opponens digiti minimi of left foot",
+  "key": "opponens_digiti_minimi_of_foot_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1400",
+  "name": "right abductor hallucis",
+  "key": "abductor_hallucis_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1400M",
+  "name": "left abductor hallucis",
+  "key": "abductor_hallucis_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1401",
+  "name": "right adductor brevis",
+  "key": "adductor_brevis_r",
+  "layer": "muscles",
+  "group": "adductors_r"
+ },
+ {
+  "fj": "FJ1401M",
+  "name": "left adductor brevis",
+  "key": "adductor_brevis_l",
+  "layer": "muscles",
+  "group": "adductors_l"
+ },
+ {
+  "fj": "FJ1402",
+  "name": "right adductor longus",
+  "key": "adductor_longus_r",
+  "layer": "muscles",
+  "group": "adductors_r"
+ },
+ {
+  "fj": "FJ1402M",
+  "name": "left adductor longus",
+  "key": "adductor_longus_l",
+  "layer": "muscles",
+  "group": "adductors_l"
+ },
+ {
+  "fj": "FJ1403",
+  "name": "right adductor magnus",
+  "key": "adductor_magnus_r",
+  "layer": "muscles",
+  "group": "adductors_r"
+ },
+ {
+  "fj": "FJ1403M",
+  "name": "left adductor magnus",
+  "key": "adductor_magnus_l",
+  "layer": "muscles",
+  "group": "adductors_l"
+ },
+ {
+  "fj": "FJ1404",
+  "name": "right adductor minimus",
+  "key": "adductor_minimus_r",
+  "layer": "muscles",
+  "group": "adductors_r"
+ },
+ {
+  "fj": "FJ1404M",
+  "name": "left adductor minimus",
+  "key": "adductor_minimus_l",
+  "layer": "muscles",
+  "group": "adductors_l"
+ },
+ {
+  "fj": "FJ1405",
+  "name": "right calcaneal tendon",
+  "key": "calcaneal_tendon_r",
+  "layer": "tendons",
+  "group": "calf_r"
+ },
+ {
+  "fj": "FJ1405M",
+  "name": "left calcaneal tendon",
+  "key": "calcaneal_tendon_l",
+  "layer": "tendons",
+  "group": "calf_l"
+ },
+ {
+  "fj": "FJ1406",
+  "name": "right extensor digitorum longus",
+  "key": "extensor_digitorum_longus_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1406M",
+  "name": "left extensor digitorum longus",
+  "key": "extensor_digitorum_longus_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1407",
+  "name": "right extensor hallucis brevis",
+  "key": "extensor_hallucis_brevis_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1407M",
+  "name": "left extensor hallucis brevis",
+  "key": "extensor_hallucis_brevis_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1408",
+  "name": "right extensor hallucis longus",
+  "key": "extensor_hallucis_longus_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1408M",
+  "name": "left extensor hallucis longus",
+  "key": "extensor_hallucis_longus_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1409",
+  "name": "right fibularis brevis",
+  "key": "fibularis_brevis_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1409M",
+  "name": "left fibularis brevis",
+  "key": "fibularis_brevis_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1410",
+  "name": "right fibularis longus",
+  "key": "fibularis_longus_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1410M",
+  "name": "left fibularis longus",
+  "key": "fibularis_longus_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1411",
+  "name": "right fibularis tertius",
+  "key": "fibularis_tertius_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1411M",
+  "name": "left fibularis tertius",
+  "key": "fibularis_tertius_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1412",
+  "name": "right flexor accessorius",
+  "key": "flexor_accessorius_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1412M",
+  "name": "left flexor accessorius",
+  "key": "flexor_accessorius_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1413",
+  "name": "right flexor digitorum brevis",
+  "key": "flexor_digitorum_brevis_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1413M",
+  "name": "left flexor digitorum brevis",
+  "key": "flexor_digitorum_brevis_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1414",
+  "name": "right flexor digitorum longus",
+  "key": "flexor_digitorum_longus_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1414M",
+  "name": "left flexor digitorum longus",
+  "key": "flexor_digitorum_longus_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1415",
+  "name": "right flexor hallucis longus",
+  "key": "flexor_hallucis_longus_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1415M",
+  "name": "left flexor hallucis longus",
+  "key": "flexor_hallucis_longus_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1416",
+  "name": "right gemellus inferior",
+  "key": "gemellus_inferior_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1416M",
+  "name": "left gemellus inferior",
+  "key": "gemellus_inferior_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1417",
+  "name": "right gemellus superior",
+  "key": "gemellus_superior_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1417M",
+  "name": "left gemellus superior",
+  "key": "gemellus_superior_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1418",
+  "name": "right gluteus maximus",
+  "key": "gluteus_maximus_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1418M",
+  "name": "left gluteus maximus",
+  "key": "gluteus_maximus_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1419",
+  "name": "right gluteus medius",
+  "key": "gluteus_medius_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1419M",
+  "name": "left gluteus medius",
+  "key": "gluteus_medius_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1420",
+  "name": "right gluteus minimus",
+  "key": "gluteus_minimus_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1420M",
+  "name": "left gluteus minimus",
+  "key": "gluteus_minimus_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1421",
+  "name": "right gracilis",
+  "key": "gracilis_r",
+  "layer": "muscles",
+  "group": "adductors_r"
+ },
+ {
+  "fj": "FJ1421M",
+  "name": "left gracilis",
+  "key": "gracilis_l",
+  "layer": "muscles",
+  "group": "adductors_l"
+ },
+ {
+  "fj": "FJ1422",
+  "name": "right iliacus",
+  "key": "iliacus_r",
+  "layer": "muscles",
+  "group": "iliopsoas_r"
+ },
+ {
+  "fj": "FJ1422M",
+  "name": "left iliacus",
+  "key": "iliacus_l",
+  "layer": "muscles",
+  "group": "iliopsoas_l"
+ },
+ {
+  "fj": "FJ1423",
+  "name": "right iliotibial tract",
+  "key": "iliotibial_tract_r",
+  "layer": "tendons",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1423M",
+  "name": "left iliotibial tract",
+  "key": "iliotibial_tract_l",
+  "layer": "tendons",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1424",
+  "name": "right long plantar ligament",
+  "key": "long_plantar_ligament_r",
+  "layer": "tendons",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1424M",
+  "name": "left long plantar ligament",
+  "key": "long_plantar_ligament_l",
+  "layer": "tendons",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1425",
+  "name": "right obturator externus",
+  "key": "obturator_externus_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1425M",
+  "name": "left obturator externus",
+  "key": "obturator_externus_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1426",
+  "name": "right obturator internus",
+  "key": "obturator_internus_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1426M",
+  "name": "left obturator internus",
+  "key": "obturator_internus_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1427",
+  "name": "right pectineus",
+  "key": "pectineus_r",
+  "layer": "muscles",
+  "group": "adductors_r"
+ },
+ {
+  "fj": "FJ1427M",
+  "name": "left pectineus",
+  "key": "pectineus_l",
+  "layer": "muscles",
+  "group": "adductors_l"
+ },
+ {
+  "fj": "FJ1428",
+  "name": "right piriformis",
+  "key": "piriformis_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1428M",
+  "name": "left piriformis",
+  "key": "piriformis_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1429",
+  "name": "right plantaris",
+  "key": "plantaris_r",
+  "layer": "muscles",
+  "group": "calf_r"
+ },
+ {
+  "fj": "FJ1429M",
+  "name": "left plantaris",
+  "key": "plantaris_l",
+  "layer": "muscles",
+  "group": "calf_l"
+ },
+ {
+  "fj": "FJ1430",
+  "name": "right popliteus",
+  "key": "popliteus_r",
+  "layer": "muscles",
+  "group": "calf_r"
+ },
+ {
+  "fj": "FJ1430M",
+  "name": "left popliteus",
+  "key": "popliteus_l",
+  "layer": "muscles",
+  "group": "calf_l"
+ },
+ {
+  "fj": "FJ1431",
+  "name": "right psoas major",
+  "key": "psoas_major_r",
+  "layer": "muscles",
+  "group": "iliopsoas_r"
+ },
+ {
+  "fj": "FJ1431M",
+  "name": "left psoas major",
+  "key": "psoas_major_l",
+  "layer": "muscles",
+  "group": "iliopsoas_l"
+ },
+ {
+  "fj": "FJ1432",
+  "name": "right quadratus femoris",
+  "key": "quadratus_femoris_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1432M",
+  "name": "left quadratus femoris",
+  "key": "quadratus_femoris_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1433",
+  "name": "right rectus femoris",
+  "key": "rectus_femoris_r",
+  "layer": "muscles",
+  "group": "quadriceps_r"
+ },
+ {
+  "fj": "FJ1433M",
+  "name": "left rectus femoris",
+  "key": "rectus_femoris_l",
+  "layer": "muscles",
+  "group": "quadriceps_l"
+ },
+ {
+  "fj": "FJ1434",
+  "name": "right sartorius",
+  "key": "sartorius_r",
+  "layer": "muscles",
+  "group": "quadriceps_r"
+ },
+ {
+  "fj": "FJ1434M",
+  "name": "left sartorius",
+  "key": "sartorius_l",
+  "layer": "muscles",
+  "group": "quadriceps_l"
+ },
+ {
+  "fj": "FJ1435",
+  "name": "right semimembranosus",
+  "key": "semimembranosus_r",
+  "layer": "muscles",
+  "group": "hamstrings_r"
+ },
+ {
+  "fj": "FJ1435M",
+  "name": "left semimembranosus",
+  "key": "semimembranosus_l",
+  "layer": "muscles",
+  "group": "hamstrings_l"
+ },
+ {
+  "fj": "FJ1436",
+  "name": "right semitendinosus",
+  "key": "semitendinosus_r",
+  "layer": "muscles",
+  "group": "hamstrings_r"
+ },
+ {
+  "fj": "FJ1436M",
+  "name": "left semitendinosus",
+  "key": "semitendinosus_l",
+  "layer": "muscles",
+  "group": "hamstrings_l"
+ },
+ {
+  "fj": "FJ1437",
+  "name": "right soleus",
+  "key": "soleus_r",
+  "layer": "muscles",
+  "group": "calf_r"
+ },
+ {
+  "fj": "FJ1437M",
+  "name": "left soleus",
+  "key": "soleus_l",
+  "layer": "muscles",
+  "group": "calf_l"
+ },
+ {
+  "fj": "FJ1438",
+  "name": "right tensor fasciae latae",
+  "key": "tensor_fasciae_latae_r",
+  "layer": "muscles",
+  "group": "gluteal_r"
+ },
+ {
+  "fj": "FJ1438M",
+  "name": "left tensor fasciae latae",
+  "key": "tensor_fasciae_latae_l",
+  "layer": "muscles",
+  "group": "gluteal_l"
+ },
+ {
+  "fj": "FJ1439",
+  "name": "right tibialis anterior",
+  "key": "tibialis_anterior_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1439M",
+  "name": "left tibialis anterior",
+  "key": "tibialis_anterior_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1440",
+  "name": "right tibialis posterior",
+  "key": "tibialis_posterior_r",
+  "layer": "muscles",
+  "group": "shin_muscles_r"
+ },
+ {
+  "fj": "FJ1440M",
+  "name": "left tibialis posterior",
+  "key": "tibialis_posterior_l",
+  "layer": "muscles",
+  "group": "shin_muscles_l"
+ },
+ {
+  "fj": "FJ1441",
+  "name": "right vastus intermedius",
+  "key": "vastus_intermedius_r",
+  "layer": "muscles",
+  "group": "quadriceps_r"
+ },
+ {
+  "fj": "FJ1441M",
+  "name": "left vastus intermedius",
+  "key": "vastus_intermedius_l",
+  "layer": "muscles",
+  "group": "quadriceps_l"
+ },
+ {
+  "fj": "FJ1442",
+  "name": "right vastus lateralis",
+  "key": "vastus_lateralis_r",
+  "layer": "muscles",
+  "group": "quadriceps_r"
+ },
+ {
+  "fj": "FJ1442M",
+  "name": "left vastus lateralis",
+  "key": "vastus_lateralis_l",
+  "layer": "muscles",
+  "group": "quadriceps_l"
+ },
+ {
+  "fj": "FJ1443",
+  "name": "right vastus medialis",
+  "key": "vastus_medialis_r",
+  "layer": "muscles",
+  "group": "quadriceps_r"
+ },
+ {
+  "fj": "FJ1443M",
+  "name": "left vastus medialis",
+  "key": "vastus_medialis_l",
+  "layer": "muscles",
+  "group": "quadriceps_l"
+ },
+ {
+  "fj": "FJ1444",
+  "name": "short head of right biceps femoris",
+  "key": "short_head_of_biceps_femoris_r",
+  "layer": "muscles",
+  "group": "hamstrings_r"
+ },
+ {
+  "fj": "FJ1444M",
+  "name": "short head of left biceps femoris",
+  "key": "short_head_of_biceps_femoris_l",
+  "layer": "muscles",
+  "group": "hamstrings_l"
+ },
+ {
+  "fj": "FJ1445",
+  "name": "transverse head of right adductor hallucis",
+  "key": "transverse_head_of_adductor_hallucis_r",
+  "layer": "muscles",
+  "group": "foot_muscles_r"
+ },
+ {
+  "fj": "FJ1445M",
+  "name": "transverse head of left adductor hallucis",
+  "key": "transverse_head_of_adductor_hallucis_l",
+  "layer": "muscles",
+  "group": "foot_muscles_l"
+ },
+ {
+  "fj": "FJ1446",
+  "name": "abdominal part of right pectoralis major",
+  "key": "abdominal_part_of_pectoralis_major_r",
+  "layer": "muscles",
+  "group": "chest_muscles_r"
+ },
+ {
+  "fj": "FJ1446M",
+  "name": "abdominal part of left pectoralis major",
+  "key": "abdominal_part_of_pectoralis_major_l",
+  "layer": "muscles",
+  "group": "chest_muscles_l"
+ },
+ {
+  "fj": "FJ1447",
+  "name": "clavicular part of right pectoralis major",
+  "key": "clavicular_part_of_pectoralis_major_r",
+  "layer": "muscles",
+  "group": "chest_muscles_r"
+ },
+ {
+  "fj": "FJ1447M",
+  "name": "clavicular part of left pectoralis major",
+  "key": "clavicular_part_of_pectoralis_major_l",
+  "layer": "muscles",
+  "group": "chest_muscles_l"
+ },
+ {
+  "fj": "FJ1448",
+  "name": "linea alba",
+  "key": "linea_alba",
+  "layer": "tendons",
+  "group": "abdominal_muscles"
+ },
+ {
+  "fj": "FJ1451",
+  "name": "right external intercostal muscle",
+  "key": "external_intercostal_muscle_r",
+  "layer": "muscles",
+  "group": "intercostals_r"
+ },
+ {
+  "fj": "FJ1451M",
+  "name": "left external intercostal muscle",
+  "key": "external_intercostal_muscle_l",
+  "layer": "muscles",
+  "group": "intercostals_l"
+ },
+ {
+  "fj": "FJ1452",
+  "name": "right external oblique",
+  "key": "external_oblique_r",
+  "layer": "muscles",
+  "group": "abdominal_muscles"
+ },
+ {
+  "fj": "FJ1452M",
+  "name": "left external oblique",
+  "key": "external_oblique_l",
+  "layer": "muscles",
+  "group": "abdominal_muscles"
+ },
+ {
+  "fj": "FJ1456",
+  "name": "right pectoralis minor",
+  "key": "pectoralis_minor_r",
+  "layer": "muscles",
+  "group": "chest_muscles_r"
+ },
+ {
+  "fj": "FJ1456M",
+  "name": "left pectoralis minor",
+  "key": "pectoralis_minor_l",
+  "layer": "muscles",
+  "group": "chest_muscles_l"
+ },
+ {
+  "fj": "FJ1459",
+  "name": "right serratus anterior",
+  "key": "serratus_anterior_r",
+  "layer": "muscles",
+  "group": "chest_muscles_r"
+ },
+ {
+  "fj": "FJ1459M",
+  "name": "left serratus anterior",
+  "key": "serratus_anterior_l",
+  "layer": "muscles",
+  "group": "chest_muscles_l"
+ },
+ {
+  "fj": "FJ1460",
+  "name": "right subclavius",
+  "key": "subclavius_r",
+  "layer": "muscles",
+  "group": "chest_muscles_r"
+ },
+ {
+  "fj": "FJ1460M",
+  "name": "left subclavius",
+  "key": "subclavius_l",
+  "layer": "muscles",
+  "group": "chest_muscles_l"
+ },
+ {
+  "fj": "FJ1461",
+  "name": "right transversus thoracis",
+  "key": "transversus_thoracis_r",
+  "layer": "muscles",
+  "group": "intercostals_r"
+ },
+ {
+  "fj": "FJ1461M",
+  "name": "left transversus thoracis",
+  "key": "transversus_thoracis_l",
+  "layer": "muscles",
+  "group": "intercostals_l"
+ },
+ {
+  "fj": "FJ1464",
+  "name": "sternocostal part of right pectoralis major",
+  "key": "sternocostal_part_of_pectoralis_major_r",
+  "layer": "muscles",
+  "group": "chest_muscles_r"
+ },
+ {
+  "fj": "FJ1464M",
+  "name": "sternocostal part of left pectoralis major",
+  "key": "sternocostal_part_of_pectoralis_major_l",
+  "layer": "muscles",
+  "group": "chest_muscles_l"
+ },
+ {
+  "fj": "FJ1466",
+  "name": "abductor digiti minimi of right hand",
+  "key": "abductor_digiti_minimi_of_hand_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1466M",
+  "name": "abductor digiti minimi of left hand",
+  "key": "abductor_digiti_minimi_of_hand_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1467",
+  "name": "acromial part of right deltoid",
+  "key": "acromial_part_of_deltoid_r",
+  "layer": "muscles",
+  "group": "deltoid_r"
+ },
+ {
+  "fj": "FJ1467M",
+  "name": "acromial part of left deltoid",
+  "key": "acromial_part_of_deltoid_l",
+  "layer": "muscles",
+  "group": "deltoid_l"
+ },
+ {
+  "fj": "FJ1468",
+  "name": "clavicular part of right deltoid",
+  "key": "clavicular_part_of_deltoid_r",
+  "layer": "muscles",
+  "group": "deltoid_r"
+ },
+ {
+  "fj": "FJ1468M",
+  "name": "clavicular part of left deltoid",
+  "key": "clavicular_part_of_deltoid_l",
+  "layer": "muscles",
+  "group": "deltoid_l"
+ },
+ {
+  "fj": "FJ1469",
+  "name": "left flexor pollicis brevis",
+  "key": "flexor_pollicis_brevis_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1469M",
+  "name": "right flexor pollicis brevis",
+  "key": "flexor_pollicis_brevis_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1470",
+  "name": "flexor digiti minimi brevis of right hand",
+  "key": "flexor_digiti_minimi_brevis_of_hand_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1470M",
+  "name": "flexor digiti minimi brevis of left hand",
+  "key": "flexor_digiti_minimi_brevis_of_hand_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1473",
+  "name": "humeral head of right flexor carpi ulnaris",
+  "key": "humeral_head_of_flexor_carpi_ulnaris_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1473M",
+  "name": "humeral head of left flexor carpi ulnaris",
+  "key": "humeral_head_of_flexor_carpi_ulnaris_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1474",
+  "name": "humeral head of right pronator teres",
+  "key": "humeral_head_of_pronator_teres_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1474M",
+  "name": "humeral head of left pronator teres",
+  "key": "humeral_head_of_pronator_teres_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1477",
+  "name": "lateral head of right triceps brachii",
+  "key": "lateral_head_of_triceps_brachii_r",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_r"
+ },
+ {
+  "fj": "FJ1477M",
+  "name": "lateral head of left triceps brachii",
+  "key": "lateral_head_of_triceps_brachii_l",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_l"
+ },
+ {
+  "fj": "FJ1478",
+  "name": "long head of right biceps brachii",
+  "key": "long_head_of_biceps_brachii_r",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_r"
+ },
+ {
+  "fj": "FJ1478M",
+  "name": "long head of left biceps brachii",
+  "key": "long_head_of_biceps_brachii_l",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_l"
+ },
+ {
+  "fj": "FJ1479",
+  "name": "long head of right triceps brachii",
+  "key": "long_head_of_triceps_brachii_r",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_r"
+ },
+ {
+  "fj": "FJ1479M",
+  "name": "long head of left triceps brachii",
+  "key": "long_head_of_triceps_brachii_l",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_l"
+ },
+ {
+  "fj": "FJ1480",
+  "name": "medial head of right triceps brachii",
+  "key": "medial_head_of_triceps_brachii_r",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_r"
+ },
+ {
+  "fj": "FJ1480M",
+  "name": "medial head of left triceps brachii",
+  "key": "medial_head_of_triceps_brachii_l",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_l"
+ },
+ {
+  "fj": "FJ1481",
+  "name": "oblique head of right adductor pollicis",
+  "key": "oblique_head_of_adductor_pollicis_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1481M",
+  "name": "oblique head of left adductor pollicis",
+  "key": "oblique_head_of_adductor_pollicis_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1482",
+  "name": "opponens digiti minimi of right hand",
+  "key": "opponens_digiti_minimi_of_hand_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1482M",
+  "name": "opponens digiti minimi of left hand",
+  "key": "opponens_digiti_minimi_of_hand_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1483",
+  "name": "right abductor pollicis brevis",
+  "key": "abductor_pollicis_brevis_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1483M",
+  "name": "left abductor pollicis brevis",
+  "key": "abductor_pollicis_brevis_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1484",
+  "name": "right abductor pollicis longus",
+  "key": "abductor_pollicis_longus_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1484M",
+  "name": "left abductor pollicis longus",
+  "key": "abductor_pollicis_longus_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1485",
+  "name": "right anconeus",
+  "key": "anconeus_r",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_r"
+ },
+ {
+  "fj": "FJ1485M",
+  "name": "left anconeus",
+  "key": "anconeus_l",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_l"
+ },
+ {
+  "fj": "FJ1486",
+  "name": "right brachialis",
+  "key": "brachialis_r",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_r"
+ },
+ {
+  "fj": "FJ1486M",
+  "name": "left brachialis",
+  "key": "brachialis_l",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_l"
+ },
+ {
+  "fj": "FJ1487",
+  "name": "right brachioradialis",
+  "key": "brachioradialis_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1487M",
+  "name": "left brachioradialis",
+  "key": "brachioradialis_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1488",
+  "name": "right coracobrachialis",
+  "key": "coracobrachialis_r",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_r"
+ },
+ {
+  "fj": "FJ1488M",
+  "name": "left coracobrachialis",
+  "key": "coracobrachialis_l",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_l"
+ },
+ {
+  "fj": "FJ1489",
+  "name": "right extensor carpi radialis brevis",
+  "key": "extensor_carpi_radialis_brevis_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1489M",
+  "name": "left extensor carpi radialis brevis",
+  "key": "extensor_carpi_radialis_brevis_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1490",
+  "name": "right extensor carpi radialis longus",
+  "key": "extensor_carpi_radialis_longus_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1490M",
+  "name": "left extensor carpi radialis longus",
+  "key": "extensor_carpi_radialis_longus_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1491",
+  "name": "right extensor digiti minimi",
+  "key": "extensor_digiti_minimi_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1491M",
+  "name": "left extensor digiti minimi",
+  "key": "extensor_digiti_minimi_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1492",
+  "name": "right extensor digitorum",
+  "key": "extensor_digitorum_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1492M",
+  "name": "left extensor digitorum",
+  "key": "extensor_digitorum_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1493",
+  "name": "right extensor indicis",
+  "key": "extensor_indicis_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1493M",
+  "name": "left extensor indicis",
+  "key": "extensor_indicis_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1494",
+  "name": "right extensor pollicis brevis",
+  "key": "extensor_pollicis_brevis_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1494M",
+  "name": "left extensor pollicis brevis",
+  "key": "extensor_pollicis_brevis_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1495",
+  "name": "right extensor pollicis longus",
+  "key": "extensor_pollicis_longus_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1495M",
+  "name": "left extensor pollicis longus",
+  "key": "extensor_pollicis_longus_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1496",
+  "name": "right flexor carpi radialis",
+  "key": "flexor_carpi_radialis_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1496M",
+  "name": "left flexor carpi radialis",
+  "key": "flexor_carpi_radialis_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1497",
+  "name": "right flexor digitorum profundus",
+  "key": "flexor_digitorum_profundus_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1497M",
+  "name": "left flexor digitorum profundus",
+  "key": "flexor_digitorum_profundus_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1498",
+  "name": "right flexor pollicis longus",
+  "key": "flexor_pollicis_longus_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1498M",
+  "name": "left flexor pollicis longus",
+  "key": "flexor_pollicis_longus_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1500",
+  "name": "right infraspinatus muscle",
+  "key": "infraspinatus_muscle_r",
+  "layer": "muscles",
+  "group": "rotator_cuff_r"
+ },
+ {
+  "fj": "FJ1500M",
+  "name": "left infraspinatus muscle",
+  "key": "infraspinatus_muscle_l",
+  "layer": "muscles",
+  "group": "rotator_cuff_l"
+ },
+ {
+  "fj": "FJ1501",
+  "name": "right opponens pollicis",
+  "key": "opponens_pollicis_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1501M",
+  "name": "left opponens pollicis",
+  "key": "opponens_pollicis_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1502",
+  "name": "right palmaris longus",
+  "key": "palmaris_longus_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1502M",
+  "name": "left palmaris longus",
+  "key": "palmaris_longus_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1503",
+  "name": "right pronator quadratus",
+  "key": "pronator_quadratus_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1503M",
+  "name": "left pronator quadratus",
+  "key": "pronator_quadratus_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1504",
+  "name": "right subscapularis",
+  "key": "subscapularis_r",
+  "layer": "muscles",
+  "group": "rotator_cuff_r"
+ },
+ {
+  "fj": "FJ1504M",
+  "name": "left subscapularis",
+  "key": "subscapularis_l",
+  "layer": "muscles",
+  "group": "rotator_cuff_l"
+ },
+ {
+  "fj": "FJ1505",
+  "name": "right supinator",
+  "key": "supinator_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1505M",
+  "name": "left supinator",
+  "key": "supinator_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1506",
+  "name": "right supraspinatus",
+  "key": "supraspinatus_r",
+  "layer": "muscles",
+  "group": "rotator_cuff_r"
+ },
+ {
+  "fj": "FJ1506M",
+  "name": "left supraspinatus",
+  "key": "supraspinatus_l",
+  "layer": "muscles",
+  "group": "rotator_cuff_l"
+ },
+ {
+  "fj": "FJ1507",
+  "name": "right teres major",
+  "key": "teres_major_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1507M",
+  "name": "left teres major",
+  "key": "teres_major_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1508",
+  "name": "right teres minor",
+  "key": "teres_minor_r",
+  "layer": "muscles",
+  "group": "rotator_cuff_r"
+ },
+ {
+  "fj": "FJ1508M",
+  "name": "left teres minor",
+  "key": "teres_minor_l",
+  "layer": "muscles",
+  "group": "rotator_cuff_l"
+ },
+ {
+  "fj": "FJ1509",
+  "name": "set of dorsal interossei of right hand",
+  "key": "set_of_dorsal_interossei_of_hand_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1509M",
+  "name": "set of dorsal interossei of left hand",
+  "key": "set_of_dorsal_interossei_of_hand_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1510",
+  "name": "set of lumbricals of right hand",
+  "key": "set_of_lumbricals_of_hand_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1510M",
+  "name": "set of lumbricals of left hand",
+  "key": "set_of_lumbricals_of_hand_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1511",
+  "name": "set of palmar interossei of right hand",
+  "key": "set_of_palmar_interossei_of_hand_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1511M",
+  "name": "set of palmar interossei of left hand",
+  "key": "set_of_palmar_interossei_of_hand_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1512",
+  "name": "short head of right biceps brachii",
+  "key": "short_head_of_biceps_brachii_r",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_r"
+ },
+ {
+  "fj": "FJ1512M",
+  "name": "short head of left biceps brachii",
+  "key": "short_head_of_biceps_brachii_l",
+  "layer": "muscles",
+  "group": "upper_arm_muscles_l"
+ },
+ {
+  "fj": "FJ1513",
+  "name": "spinal part of right deltoid",
+  "key": "spinal_part_of_deltoid_r",
+  "layer": "muscles",
+  "group": "deltoid_r"
+ },
+ {
+  "fj": "FJ1513M",
+  "name": "spinal part of left deltoid",
+  "key": "spinal_part_of_deltoid_l",
+  "layer": "muscles",
+  "group": "deltoid_l"
+ },
+ {
+  "fj": "FJ1514",
+  "name": "superficial head of right flexor pollicis brevis",
+  "key": "superficial_head_of_flexor_pollicis_brevis_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1514M",
+  "name": "superficial head of left flexor pollicis brevis",
+  "key": "superficial_head_of_flexor_pollicis_brevis_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1515",
+  "name": "transverse head of right adductor pollicis",
+  "key": "transverse_head_of_adductor_pollicis_r",
+  "layer": "muscles",
+  "group": "hand_muscles_r"
+ },
+ {
+  "fj": "FJ1515M",
+  "name": "transverse head of left adductor pollicis",
+  "key": "transverse_head_of_adductor_pollicis_l",
+  "layer": "muscles",
+  "group": "hand_muscles_l"
+ },
+ {
+  "fj": "FJ1516",
+  "name": "ulnar head of right pronator teres",
+  "key": "ulnar_head_of_pronator_teres_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1516M",
+  "name": "ulnar head of left pronator teres",
+  "key": "ulnar_head_of_pronator_teres_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1518",
+  "name": "ulnar head of right flexor carpi ulnaris",
+  "key": "ulnar_head_of_flexor_carpi_ulnaris_r",
+  "layer": "muscles",
+  "group": "forearm_muscles_r"
+ },
+ {
+  "fj": "FJ1518M",
+  "name": "ulnar head of left flexor carpi ulnaris",
+  "key": "ulnar_head_of_flexor_carpi_ulnaris_l",
+  "layer": "muscles",
+  "group": "forearm_muscles_l"
+ },
+ {
+  "fj": "FJ1520",
+  "name": "ascending part of right trapezius",
+  "key": "ascending_part_of_trapezius_r",
+  "layer": "muscles",
+  "group": "trapezius_r"
+ },
+ {
+  "fj": "FJ1520M",
+  "name": "ascending part of left trapezius",
+  "key": "ascending_part_of_trapezius_l",
+  "layer": "muscles",
+  "group": "trapezius_l"
+ },
+ {
+  "fj": "FJ1521",
+  "name": "descending part of right trapezius",
+  "key": "descending_part_of_trapezius_r",
+  "layer": "muscles",
+  "group": "trapezius_r"
+ },
+ {
+  "fj": "FJ1521M",
+  "name": "descending part of left trapezius",
+  "key": "descending_part_of_trapezius_l",
+  "layer": "muscles",
+  "group": "trapezius_l"
+ },
+ {
+  "fj": "FJ1522",
+  "name": "right lumbar rotator",
+  "key": "lumbar_rotator_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1522M",
+  "name": "left lumbar rotator",
+  "key": "lumbar_rotator_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1524",
+  "name": "right cervical rotator",
+  "key": "cervical_rotator_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1524M",
+  "name": "left cervical rotator",
+  "key": "cervical_rotator_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1526",
+  "name": "right iliocostalis cervicis",
+  "key": "iliocostalis_cervicis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1526M",
+  "name": "left iliocostalis cervicis",
+  "key": "iliocostalis_cervicis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1527",
+  "name": "right iliocostalis lumborum",
+  "key": "iliocostalis_lumborum_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1527M",
+  "name": "left iliocostalis lumborum",
+  "key": "iliocostalis_lumborum_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1528",
+  "name": "right iliocostalis thoracis",
+  "key": "iliocostalis_thoracis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1528M",
+  "name": "left iliocostalis thoracis",
+  "key": "iliocostalis_thoracis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1532",
+  "name": "right levator scapulae",
+  "key": "levator_scapulae_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1532M",
+  "name": "left levator scapulae",
+  "key": "levator_scapulae_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1533",
+  "name": "right longissimus capitis",
+  "key": "longissimus_capitis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1533M",
+  "name": "left longissimus capitis",
+  "key": "longissimus_capitis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1534",
+  "name": "right longissimus cervicis",
+  "key": "longissimus_cervicis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1534M",
+  "name": "left longissimus cervicis",
+  "key": "longissimus_cervicis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1535",
+  "name": "right longissimus thoracis",
+  "key": "longissimus_thoracis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1535M",
+  "name": "left longissimus thoracis",
+  "key": "longissimus_thoracis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1536",
+  "name": "right rhomboid major",
+  "key": "rhomboid_major_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1536M",
+  "name": "left rhomboid major",
+  "key": "rhomboid_major_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1537",
+  "name": "right rhomboid minor",
+  "key": "rhomboid_minor_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1537M",
+  "name": "left rhomboid minor",
+  "key": "rhomboid_minor_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1538",
+  "name": "right semispinalis capitis",
+  "key": "semispinalis_capitis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1538M",
+  "name": "left semispinalis capitis",
+  "key": "semispinalis_capitis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1539",
+  "name": "right semispinalis cervicis",
+  "key": "semispinalis_cervicis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1539M",
+  "name": "left semispinalis cervicis",
+  "key": "semispinalis_cervicis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1540",
+  "name": "right semispinalis thoracis",
+  "key": "semispinalis_thoracis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1540M",
+  "name": "left semispinalis thoracis",
+  "key": "semispinalis_thoracis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1541",
+  "name": "right serratus posterior inferior",
+  "key": "serratus_posterior_inferior_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1541M",
+  "name": "left serratus posterior inferior",
+  "key": "serratus_posterior_inferior_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1542",
+  "name": "right serratus posterior superior",
+  "key": "serratus_posterior_superior_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1542M",
+  "name": "left serratus posterior superior",
+  "key": "serratus_posterior_superior_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1544",
+  "name": "right spinalis thoracis",
+  "key": "spinalis_thoracis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1544M",
+  "name": "left spinalis thoracis",
+  "key": "spinalis_thoracis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1545",
+  "name": "right splenius capitis",
+  "key": "splenius_capitis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1545M",
+  "name": "left splenius capitis",
+  "key": "splenius_capitis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1546",
+  "name": "right splenius cervicis",
+  "key": "splenius_cervicis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1546M",
+  "name": "left splenius cervicis",
+  "key": "splenius_cervicis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1551",
+  "name": "right interspinalis thoracis",
+  "key": "interspinalis_thoracis_r",
+  "layer": "muscles",
+  "group": "back_muscles_r"
+ },
+ {
+  "fj": "FJ1551M",
+  "name": "left interspinalis thoracis",
+  "key": "interspinalis_thoracis_l",
+  "layer": "muscles",
+  "group": "back_muscles_l"
+ },
+ {
+  "fj": "FJ1554",
+  "name": "transverse part of right trapezius",
+  "key": "transverse_part_of_trapezius_r",
+  "layer": "muscles",
+  "group": "trapezius_r"
+ },
+ {
+  "fj": "FJ1554M",
+  "name": "transverse part of left trapezius",
+  "key": "transverse_part_of_trapezius_l",
+  "layer": "muscles",
+  "group": "trapezius_l"
+ },
+ {
+  "fj": "FJ1557",
+  "name": "inferior oblique part of left longus colli",
+  "key": "inferior_oblique_part_of_longus_colli_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1558",
+  "name": "left platysma",
+  "key": "platysma_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1559",
+  "name": "left geniohyoid",
+  "key": "geniohyoid_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1561",
+  "name": "left longus capitis",
+  "key": "longus_capitis_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1562",
+  "name": "left mylohyoid",
+  "key": "mylohyoid_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1563",
+  "name": "left obliquus capitis inferior",
+  "key": "obliquus_capitis_inferior_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1564",
+  "name": "left obliquus capitis superior",
+  "key": "obliquus_capitis_superior_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1565",
+  "name": "left omohyoid",
+  "key": "omohyoid_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1566",
+  "name": "left rectus capitis anterior",
+  "key": "rectus_capitis_anterior_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1567",
+  "name": "left rectus capitis posterior major",
+  "key": "rectus_capitis_posterior_major_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1568",
+  "name": "left rectus capitis posterior minor",
+  "key": "rectus_capitis_posterior_minor_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1569",
+  "name": "left rectus capitis lateralis",
+  "key": "rectus_capitis_lateralis_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1570",
+  "name": "left scalenus anterior",
+  "key": "scalenus_anterior_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1571",
+  "name": "left scalenus medius",
+  "key": "scalenus_medius_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1572",
+  "name": "left scalenus posterior",
+  "key": "scalenus_posterior_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1573",
+  "name": "left sternocleidomastoid",
+  "key": "sternocleidomastoid_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1574",
+  "name": "left sternohyoid",
+  "key": "sternohyoid_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1575",
+  "name": "left sternothyroid",
+  "key": "sternothyroid_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1580",
+  "name": "right geniohyoid",
+  "key": "geniohyoid_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1582",
+  "name": "right longus capitis",
+  "key": "longus_capitis_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1583",
+  "name": "right mylohyoid",
+  "key": "mylohyoid_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1584",
+  "name": "right obliquus capitis inferior",
+  "key": "obliquus_capitis_inferior_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1585",
+  "name": "right obliquus capitis superior",
+  "key": "obliquus_capitis_superior_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1586",
+  "name": "right omohyoid",
+  "key": "omohyoid_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1587",
+  "name": "right platysma",
+  "key": "platysma_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1588",
+  "name": "right rectus capitis anterior",
+  "key": "rectus_capitis_anterior_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1589",
+  "name": "right rectus capitis posterior major",
+  "key": "rectus_capitis_posterior_major_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1590",
+  "name": "right rectus capitis posterior minor",
+  "key": "rectus_capitis_posterior_minor_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1591",
+  "name": "right rectus capitis lateralis",
+  "key": "rectus_capitis_lateralis_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1592",
+  "name": "right scalenus anterior",
+  "key": "scalenus_anterior_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1593",
+  "name": "right scalenus medius",
+  "key": "scalenus_medius_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1594",
+  "name": "right scalenus posterior",
+  "key": "scalenus_posterior_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1595",
+  "name": "right sternocleidomastoid",
+  "key": "sternocleidomastoid_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1596",
+  "name": "right sternohyoid",
+  "key": "sternohyoid_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1597",
+  "name": "right sternothyroid",
+  "key": "sternothyroid_r",
+  "layer": "muscles",
+  "group": "neck_muscles_r"
+ },
+ {
+  "fj": "FJ1600",
+  "name": "superior oblique part of left longus colli",
+  "key": "superior_oblique_part_of_longus_colli_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ1601",
+  "name": "vertical intermediate part of left longus colli",
+  "key": "vertical_intermediate_part_of_longus_colli_l",
+  "layer": "muscles",
+  "group": "neck_muscles_l"
+ },
+ {
+  "fj": "FJ2541",
+  "name": "trachea",
+  "key": "trachea",
+  "layer": "skeleton",
+  "group": "neck_cartilage"
+ },
+ {
+  "fj": "FJ2554",
+  "name": "right major alar cartilage",
+  "key": "major_alar_cartilage_r",
+  "layer": "face",
+  "group": "head"
+ },
+ {
+  "fj": "FJ2555",
+  "name": "left major alar cartilage",
+  "key": "major_alar_cartilage_l",
+  "layer": "face",
+  "group": "head"
+ },
+ {
+  "fj": "FJ2556",
+  "name": "left lateral nasal cartilage",
+  "key": "lateral_nasal_cartilage_l",
+  "layer": "face",
+  "group": "head"
+ },
+ {
+  "fj": "FJ2557",
+  "name": "septal nasal cartilage",
+  "key": "septal_nasal_cartilage",
+  "layer": "face",
+  "group": "head"
+ },
+ {
+  "fj": "FJ2558",
+  "name": "right lateral nasal cartilage",
+  "key": "lateral_nasal_cartilage_r",
+  "layer": "face",
+  "group": "head"
+ },
+ {
+  "fj": "FJ2808",
+  "name": "thyroid cartilage",
+  "key": "thyroid_cartilage",
+  "layer": "skeleton",
+  "group": "neck_cartilage"
+ },
+ {
+  "fj": "FJ2811",
+  "name": "external ear",
+  "key": "external_ear",
+  "layer": "face",
+  "group": "head"
+ },
+ {
+  "fj": "FJ3152",
+  "name": "right hip bone",
+  "key": "hip_bone_r",
+  "layer": "skeleton",
+  "group": "pelvis"
+ },
+ {
+  "fj": "FJ3153",
+  "name": "xiphoid process",
+  "key": "xiphoid_process",
+  "layer": "skeleton",
+  "group": "sternum"
+ },
+ {
+  "fj": "FJ3154",
+  "name": "tenth thoracic vertebra",
+  "key": "tenth_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3155",
+  "name": "eleventh thoracic vertebra",
+  "key": "eleventh_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3156",
+  "name": "twelfth thoracic vertebra",
+  "key": "twelfth_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3157",
+  "name": "first lumbar vertebra",
+  "key": "first_lumbar_vertebra",
+  "layer": "skeleton",
+  "group": "spine_lumbar"
+ },
+ {
+  "fj": "FJ3158",
+  "name": "first thoracic vertebra",
+  "key": "first_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3159",
+  "name": "second lumbar vertebra",
+  "key": "second_lumbar_vertebra",
+  "layer": "skeleton",
+  "group": "spine_lumbar"
+ },
+ {
+  "fj": "FJ3160",
+  "name": "second thoracic vertebra",
+  "key": "second_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3161",
+  "name": "third cervical vertebra",
+  "key": "third_cervical_vertebra",
+  "layer": "skeleton",
+  "group": "spine_cervical"
+ },
+ {
+  "fj": "FJ3162",
+  "name": "third lumbar vertebra",
+  "key": "third_lumbar_vertebra",
+  "layer": "skeleton",
+  "group": "spine_lumbar"
+ },
+ {
+  "fj": "FJ3163",
+  "name": "third thoracic vertebra",
+  "key": "third_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3164",
+  "name": "fourth cervical vertebra",
+  "key": "fourth_cervical_vertebra",
+  "layer": "skeleton",
+  "group": "spine_cervical"
+ },
+ {
+  "fj": "FJ3165",
+  "name": "fourth lumbar vertebra",
+  "key": "fourth_lumbar_vertebra",
+  "layer": "skeleton",
+  "group": "spine_lumbar"
+ },
+ {
+  "fj": "FJ3166",
+  "name": "fourth thoracic vertebra",
+  "key": "fourth_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3167",
+  "name": "fifth cervical vertebra",
+  "key": "fifth_cervical_vertebra",
+  "layer": "skeleton",
+  "group": "spine_cervical"
+ },
+ {
+  "fj": "FJ3168",
+  "name": "fifth lumbar vertebra",
+  "key": "fifth_lumbar_vertebra",
+  "layer": "skeleton",
+  "group": "spine_lumbar"
+ },
+ {
+  "fj": "FJ3169",
+  "name": "fifth thoracic vertebra",
+  "key": "fifth_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3170",
+  "name": "sixth cervical vertebra",
+  "key": "sixth_cervical_vertebra",
+  "layer": "skeleton",
+  "group": "spine_cervical"
+ },
+ {
+  "fj": "FJ3171",
+  "name": "sixth thoracic vertebra",
+  "key": "sixth_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3172",
+  "name": "seventh cervical vertebra",
+  "key": "seventh_cervical_vertebra",
+  "layer": "skeleton",
+  "group": "spine_cervical"
+ },
+ {
+  "fj": "FJ3173",
+  "name": "seventh thoracic vertebra",
+  "key": "seventh_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3174",
+  "name": "eighth thoracic vertebra",
+  "key": "eighth_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3175",
+  "name": "ninth thoracic vertebra",
+  "key": "ninth_thoracic_vertebra",
+  "layer": "skeleton",
+  "group": "spine_thoracic"
+ },
+ {
+  "fj": "FJ3176",
+  "name": "atlas",
+  "key": "atlas",
+  "layer": "skeleton",
+  "group": "spine_cervical"
+ },
+ {
+  "fj": "FJ3177",
+  "name": "axis",
+  "key": "axis",
+  "layer": "skeleton",
+  "group": "spine_cervical"
+ },
+ {
+  "fj": "FJ3178",
+  "name": "body of sternum",
+  "key": "body_of_sternum",
+  "layer": "skeleton",
+  "group": "sternum"
+ },
+ {
+  "fj": "FJ3179",
+  "name": "distal phalanx of left second toe",
+  "key": "distal_phalanx_of_second_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3180",
+  "name": "distal phalanx of left third toe",
+  "key": "distal_phalanx_of_third_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3181",
+  "name": "distal phalanx of left fourth toe",
+  "key": "distal_phalanx_of_fourth_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3182",
+  "name": "distal phalanx of left big toe",
+  "key": "distal_phalanx_of_big_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3183",
+  "name": "distal phalanx of left index finger",
+  "key": "distal_phalanx_of_index_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3184",
+  "name": "distal phalanx of left little finger",
+  "key": "distal_phalanx_of_little_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3185",
+  "name": "distal phalanx of left little toe",
+  "key": "distal_phalanx_of_little_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3186",
+  "name": "distal phalanx of left middle finger",
+  "key": "distal_phalanx_of_middle_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3187",
+  "name": "distal phalanx of left ring finger",
+  "key": "distal_phalanx_of_ring_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3188",
+  "name": "distal phalanx of left thumb",
+  "key": "distal_phalanx_of_thumb_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3189",
+  "name": "distal phalanx of right second toe",
+  "key": "distal_phalanx_of_second_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3190",
+  "name": "distal phalanx of right third toe",
+  "key": "distal_phalanx_of_third_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3191",
+  "name": "distal phalanx of right fourth toe",
+  "key": "distal_phalanx_of_fourth_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3192",
+  "name": "distal phalanx of right big toe",
+  "key": "distal_phalanx_of_big_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3193",
+  "name": "distal phalanx of right index finger",
+  "key": "distal_phalanx_of_index_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3194",
+  "name": "distal phalanx of right little finger",
+  "key": "distal_phalanx_of_little_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3195",
+  "name": "distal phalanx of right little toe",
+  "key": "distal_phalanx_of_little_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3196",
+  "name": "distal phalanx of right middle finger",
+  "key": "distal_phalanx_of_middle_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3197",
+  "name": "distal phalanx of right ring finger",
+  "key": "distal_phalanx_of_ring_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3198",
+  "name": "distal phalanx of right thumb",
+  "key": "distal_phalanx_of_thumb_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3199",
+  "name": "ethmoid",
+  "key": "ethmoid",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3200",
+  "name": "frontal bone",
+  "key": "frontal_bone",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3225",
+  "name": "left tenth rib",
+  "key": "tenth_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3226",
+  "name": "left eleventh rib",
+  "key": "eleventh_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3227",
+  "name": "left twelfth rib",
+  "key": "twelfth_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3228",
+  "name": "left first rib",
+  "key": "first_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3229",
+  "name": "left second rib",
+  "key": "second_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3230",
+  "name": "left third rib",
+  "key": "third_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3231",
+  "name": "left fourth rib",
+  "key": "fourth_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3232",
+  "name": "left fifth rib",
+  "key": "fifth_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3233",
+  "name": "left sixth rib",
+  "key": "sixth_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3234",
+  "name": "left seventh rib",
+  "key": "seventh_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3235",
+  "name": "left eighth rib",
+  "key": "eighth_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3236",
+  "name": "left ninth rib",
+  "key": "ninth_rib_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3237",
+  "name": "left clavicle",
+  "key": "clavicle_l",
+  "layer": "skeleton",
+  "group": "clavicle_l"
+ },
+ {
+  "fj": "FJ3239",
+  "name": "left first costal cartilage",
+  "key": "first_costal_cartilage_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3240",
+  "name": "left first metacarpal bone",
+  "key": "first_metacarpal_bone_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3241",
+  "name": "left first metatarsal bone",
+  "key": "first_metatarsal_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3242",
+  "name": "left second costal cartilage",
+  "key": "second_costal_cartilage_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3243",
+  "name": "left second metacarpal bone",
+  "key": "second_metacarpal_bone_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3244",
+  "name": "left second metatarsal bone",
+  "key": "second_metatarsal_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3245",
+  "name": "left third costal cartilage",
+  "key": "third_costal_cartilage_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3246",
+  "name": "left third metacarpal bone",
+  "key": "third_metacarpal_bone_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3247",
+  "name": "left third metatarsal bone",
+  "key": "third_metatarsal_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3248",
+  "name": "left fourth costal cartilage",
+  "key": "fourth_costal_cartilage_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3249",
+  "name": "left fourth metacarpal bone",
+  "key": "fourth_metacarpal_bone_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3250",
+  "name": "left fourth metatarsal bone",
+  "key": "fourth_metatarsal_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3251",
+  "name": "left fifth costal cartilage",
+  "key": "fifth_costal_cartilage_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3252",
+  "name": "left fifth metacarpal bone",
+  "key": "fifth_metacarpal_bone_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3253",
+  "name": "left fifth metatarsal bone",
+  "key": "fifth_metatarsal_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3254",
+  "name": "left sixth costal cartilage",
+  "key": "sixth_costal_cartilage_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3255",
+  "name": "left seventh costal cartilage",
+  "key": "seventh_costal_cartilage_l",
+  "layer": "skeleton",
+  "group": "ribs_l"
+ },
+ {
+  "fj": "FJ3256",
+  "name": "left calcaneus",
+  "key": "calcaneus_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3257",
+  "name": "left capitate",
+  "key": "capitate_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3258",
+  "name": "left cuboid bone",
+  "key": "cuboid_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3259",
+  "name": "left femur",
+  "key": "femur_l",
+  "layer": "skeleton",
+  "group": "femur_l"
+ },
+ {
+  "fj": "FJ3260",
+  "name": "left fibula",
+  "key": "fibula_l",
+  "layer": "skeleton",
+  "group": "lower_leg_l"
+ },
+ {
+  "fj": "FJ3261",
+  "name": "left hamate",
+  "key": "hamate_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3262",
+  "name": "left humerus",
+  "key": "humerus_l",
+  "layer": "skeleton",
+  "group": "humerus_l"
+ },
+ {
+  "fj": "FJ3263",
+  "name": "left inferior nasal concha",
+  "key": "inferior_nasal_concha_l",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3264",
+  "name": "left intermediate cuneiform bone",
+  "key": "intermediate_cuneiform_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3265",
+  "name": "left lacrimal bone",
+  "key": "lacrimal_bone_l",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3267",
+  "name": "left lateral cuneiform bone",
+  "key": "lateral_cuneiform_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3268",
+  "name": "left lunate",
+  "key": "lunate_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3269",
+  "name": "left maxilla",
+  "key": "maxilla_l",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3271",
+  "name": "left medial cuneiform bone",
+  "key": "medial_cuneiform_bone_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3272",
+  "name": "left nasal bone",
+  "key": "nasal_bone_l",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3273",
+  "name": "left palatine bone",
+  "key": "palatine_bone_l",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3274",
+  "name": "left parietal bone",
+  "key": "parietal_bone_l",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3275",
+  "name": "left patella",
+  "key": "patella_l",
+  "layer": "skeleton",
+  "group": "patella_l"
+ },
+ {
+  "fj": "FJ3276",
+  "name": "left pisiform",
+  "key": "pisiform_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3277",
+  "name": "left radius",
+  "key": "radius_l",
+  "layer": "skeleton",
+  "group": "forearm_l"
+ },
+ {
+  "fj": "FJ3278",
+  "name": "left scaphoid",
+  "key": "scaphoid_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3279",
+  "name": "left scapula",
+  "key": "scapula_l",
+  "layer": "skeleton",
+  "group": "scapula_l"
+ },
+ {
+  "fj": "FJ3280",
+  "name": "left talus",
+  "key": "talus_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3281",
+  "name": "left temporal bone",
+  "key": "temporal_bone_l",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3282",
+  "name": "left tibia",
+  "key": "tibia_l",
+  "layer": "skeleton",
+  "group": "lower_leg_l"
+ },
+ {
+  "fj": "FJ3283",
+  "name": "left trapezium",
+  "key": "trapezium_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3284",
+  "name": "left trapezoid",
+  "key": "trapezoid_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3285",
+  "name": "left triquetral",
+  "key": "triquetral_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3286",
+  "name": "left ulna",
+  "key": "ulna_l",
+  "layer": "skeleton",
+  "group": "forearm_l"
+ },
+ {
+  "fj": "FJ3287",
+  "name": "left zygomatic bone",
+  "key": "zygomatic_bone_l",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3288",
+  "name": "left hip bone",
+  "key": "hip_bone_l",
+  "layer": "skeleton",
+  "group": "pelvis"
+ },
+ {
+  "fj": "FJ3289",
+  "name": "mandible",
+  "key": "mandible",
+  "layer": "skeleton",
+  "group": "mandible"
+ },
+ {
+  "fj": "FJ3290",
+  "name": "manubrium",
+  "key": "manubrium",
+  "layer": "skeleton",
+  "group": "sternum"
+ },
+ {
+  "fj": "FJ3291",
+  "name": "middle phalanx of left ring finger",
+  "key": "middle_phalanx_of_ring_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3292",
+  "name": "middle phalanx of right ring finger",
+  "key": "middle_phalanx_of_ring_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3293",
+  "name": "middle phalanx of left second toe",
+  "key": "middle_phalanx_of_second_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3294",
+  "name": "middle phalanx of left third toe",
+  "key": "middle_phalanx_of_third_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3295",
+  "name": "middle phalanx of left fourth toe",
+  "key": "middle_phalanx_of_fourth_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3296",
+  "name": "middle phalanx of left index finger",
+  "key": "middle_phalanx_of_index_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3297",
+  "name": "middle phalanx of left little finger",
+  "key": "middle_phalanx_of_little_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3298",
+  "name": "middle phalanx of left little toe",
+  "key": "middle_phalanx_of_little_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3299",
+  "name": "middle phalanx of left middle finger",
+  "key": "middle_phalanx_of_middle_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3300",
+  "name": "middle phalanx of right second toe",
+  "key": "middle_phalanx_of_second_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3301",
+  "name": "middle phalanx of right third toe",
+  "key": "middle_phalanx_of_third_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3302",
+  "name": "middle phalanx of right fourth toe",
+  "key": "middle_phalanx_of_fourth_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3303",
+  "name": "middle phalanx of right index finger",
+  "key": "middle_phalanx_of_index_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3304",
+  "name": "middle phalanx of right little finger",
+  "key": "middle_phalanx_of_little_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3305",
+  "name": "middle phalanx of right little toe",
+  "key": "middle_phalanx_of_little_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3306",
+  "name": "middle phalanx of right middle finger",
+  "key": "middle_phalanx_of_middle_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3307",
+  "name": "navicular bone of left foot",
+  "key": "navicular_bone_of_foot_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3308",
+  "name": "navicular bone of right foot",
+  "key": "navicular_bone_of_foot_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3309",
+  "name": "occipital bone",
+  "key": "occipital_bone",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3310",
+  "name": "proximal phalanx of right big toe",
+  "key": "proximal_phalanx_of_big_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3311",
+  "name": "proximal phalanx of left third toe",
+  "key": "proximal_phalanx_of_third_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3312",
+  "name": "proximal phalanx of left fourth toe",
+  "key": "proximal_phalanx_of_fourth_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3313",
+  "name": "proximal phalanx of left index finger",
+  "key": "proximal_phalanx_of_index_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3314",
+  "name": "proximal phalanx of left little finger",
+  "key": "proximal_phalanx_of_little_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3315",
+  "name": "proximal phalanx of left little toe",
+  "key": "proximal_phalanx_of_little_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3316",
+  "name": "proximal phalanx of left middle finger",
+  "key": "proximal_phalanx_of_middle_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3317",
+  "name": "proximal phalanx of left ring finger",
+  "key": "proximal_phalanx_of_ring_finger_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3318",
+  "name": "proximal phalanx of left thumb",
+  "key": "proximal_phalanx_of_thumb_l",
+  "layer": "skeleton",
+  "group": "hand_l"
+ },
+ {
+  "fj": "FJ3319",
+  "name": "proximal phalanx of right second toe",
+  "key": "proximal_phalanx_of_second_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3320",
+  "name": "proximal phalanx of right third toe",
+  "key": "proximal_phalanx_of_third_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3321",
+  "name": "proximal phalanx of right fourth toe",
+  "key": "proximal_phalanx_of_fourth_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3322",
+  "name": "proximal phalanx of right index finger",
+  "key": "proximal_phalanx_of_index_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3323",
+  "name": "proximal phalanx of right little finger",
+  "key": "proximal_phalanx_of_little_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3324",
+  "name": "proximal phalanx of right little toe",
+  "key": "proximal_phalanx_of_little_toe_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3325",
+  "name": "proximal phalanx of right middle finger",
+  "key": "proximal_phalanx_of_middle_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3326",
+  "name": "proximal phalanx of right ring finger",
+  "key": "proximal_phalanx_of_ring_finger_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3327",
+  "name": "proximal phalanx of right thumb",
+  "key": "proximal_phalanx_of_thumb_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3328",
+  "name": "proximal phalanx of left second toe",
+  "key": "proximal_phalanx_of_second_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3329",
+  "name": "proximal phalanx of left big toe",
+  "key": "proximal_phalanx_of_big_toe_l",
+  "layer": "skeleton",
+  "group": "foot_l"
+ },
+ {
+  "fj": "FJ3330",
+  "name": "right tenth rib",
+  "key": "tenth_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3331",
+  "name": "right eleventh rib",
+  "key": "eleventh_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3332",
+  "name": "right twelfth rib",
+  "key": "twelfth_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3333",
+  "name": "right first costal cartilage",
+  "key": "first_costal_cartilage_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3334",
+  "name": "right first rib",
+  "key": "first_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3335",
+  "name": "right second costal cartilage",
+  "key": "second_costal_cartilage_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3336",
+  "name": "right second rib",
+  "key": "second_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3337",
+  "name": "right third costal cartilage",
+  "key": "third_costal_cartilage_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3338",
+  "name": "right third rib",
+  "key": "third_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3339",
+  "name": "right fourth costal cartilage",
+  "key": "fourth_costal_cartilage_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3340",
+  "name": "right fourth rib",
+  "key": "fourth_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3341",
+  "name": "right fifth costal cartilage",
+  "key": "fifth_costal_cartilage_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3342",
+  "name": "right fifth rib",
+  "key": "fifth_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3343",
+  "name": "right sixth costal cartilage",
+  "key": "sixth_costal_cartilage_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3344",
+  "name": "right sixth rib",
+  "key": "sixth_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3345",
+  "name": "right seventh costal cartilage",
+  "key": "seventh_costal_cartilage_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3346",
+  "name": "right seventh rib",
+  "key": "seventh_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3347",
+  "name": "right eighth rib",
+  "key": "eighth_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3348",
+  "name": "right ninth rib",
+  "key": "ninth_rib_r",
+  "layer": "skeleton",
+  "group": "ribs_r"
+ },
+ {
+  "fj": "FJ3349",
+  "name": "right radius",
+  "key": "radius_r",
+  "layer": "skeleton",
+  "group": "forearm_r"
+ },
+ {
+  "fj": "FJ3350",
+  "name": "right first metacarpal bone",
+  "key": "first_metacarpal_bone_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3351",
+  "name": "right first metatarsal bone",
+  "key": "first_metatarsal_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3352",
+  "name": "right second metacarpal bone",
+  "key": "second_metacarpal_bone_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3353",
+  "name": "right second metatarsal bone",
+  "key": "second_metatarsal_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3354",
+  "name": "right third metacarpal bone",
+  "key": "third_metacarpal_bone_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3355",
+  "name": "right third metatarsal bone",
+  "key": "third_metatarsal_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3356",
+  "name": "right fourth metacarpal bone",
+  "key": "fourth_metacarpal_bone_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3357",
+  "name": "right fourth metatarsal bone",
+  "key": "fourth_metatarsal_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3358",
+  "name": "right fifth metacarpal bone",
+  "key": "fifth_metacarpal_bone_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3359",
+  "name": "right fifth metatarsal bone",
+  "key": "fifth_metatarsal_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3360",
+  "name": "right calcaneus",
+  "key": "calcaneus_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3361",
+  "name": "right capitate",
+  "key": "capitate_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3362",
+  "name": "right clavicle",
+  "key": "clavicle_r",
+  "layer": "skeleton",
+  "group": "clavicle_r"
+ },
+ {
+  "fj": "FJ3364",
+  "name": "right cuboid bone",
+  "key": "cuboid_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3365",
+  "name": "right femur",
+  "key": "femur_r",
+  "layer": "skeleton",
+  "group": "femur_r"
+ },
+ {
+  "fj": "FJ3366",
+  "name": "right fibula",
+  "key": "fibula_r",
+  "layer": "skeleton",
+  "group": "lower_leg_r"
+ },
+ {
+  "fj": "FJ3367",
+  "name": "right hamate",
+  "key": "hamate_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3368",
+  "name": "right humerus",
+  "key": "humerus_r",
+  "layer": "skeleton",
+  "group": "humerus_r"
+ },
+ {
+  "fj": "FJ3369",
+  "name": "right inferior nasal concha",
+  "key": "inferior_nasal_concha_r",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3370",
+  "name": "right intermediate cuneiform bone",
+  "key": "intermediate_cuneiform_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3371",
+  "name": "right lacrimal bone",
+  "key": "lacrimal_bone_r",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3373",
+  "name": "right lateral cuneiform bone",
+  "key": "lateral_cuneiform_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3374",
+  "name": "right lunate",
+  "key": "lunate_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3375",
+  "name": "right maxilla",
+  "key": "maxilla_r",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3377",
+  "name": "right medial cuneiform bone",
+  "key": "medial_cuneiform_bone_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3378",
+  "name": "right nasal bone",
+  "key": "nasal_bone_r",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3379",
+  "name": "right palatine bone",
+  "key": "palatine_bone_r",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3380",
+  "name": "right parietal bone",
+  "key": "parietal_bone_r",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3381",
+  "name": "right patella",
+  "key": "patella_r",
+  "layer": "skeleton",
+  "group": "patella_r"
+ },
+ {
+  "fj": "FJ3382",
+  "name": "right pisiform",
+  "key": "pisiform_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3383",
+  "name": "right scaphoid",
+  "key": "scaphoid_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3384",
+  "name": "right scapula",
+  "key": "scapula_r",
+  "layer": "skeleton",
+  "group": "scapula_r"
+ },
+ {
+  "fj": "FJ3385",
+  "name": "right talus",
+  "key": "talus_r",
+  "layer": "skeleton",
+  "group": "foot_r"
+ },
+ {
+  "fj": "FJ3386",
+  "name": "right temporal bone",
+  "key": "temporal_bone_r",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3387",
+  "name": "right tibia",
+  "key": "tibia_r",
+  "layer": "skeleton",
+  "group": "lower_leg_r"
+ },
+ {
+  "fj": "FJ3388",
+  "name": "right trapezium",
+  "key": "trapezium_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3389",
+  "name": "right trapezoid",
+  "key": "trapezoid_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3390",
+  "name": "right triquetral",
+  "key": "triquetral_r",
+  "layer": "skeleton",
+  "group": "hand_r"
+ },
+ {
+  "fj": "FJ3391",
+  "name": "right ulna",
+  "key": "ulna_r",
+  "layer": "skeleton",
+  "group": "forearm_r"
+ },
+ {
+  "fj": "FJ3392",
+  "name": "right zygomatic bone",
+  "key": "zygomatic_bone_r",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3393",
+  "name": "sacrum",
+  "key": "sacrum",
+  "layer": "skeleton",
+  "group": "pelvis"
+ },
+ {
+  "fj": "FJ3394",
+  "name": "sphenoid bone",
+  "key": "sphenoid_bone",
+  "layer": "skeleton",
+  "group": "skull"
+ },
+ {
+  "fj": "FJ3395",
+  "name": "vomer",
+  "key": "vomer",
+  "layer": "skeleton",
+  "group": "skull"
+ }
+]
