@@ -2,6 +2,7 @@ import "server-only";
 import type { AuthError } from "@supabase/supabase-js";
 import { AppError, badRequest, unauthorized } from "@/server/http/errors";
 import type { BodyProfileRepository } from "@/server/body/body.repository";
+import type { SubscriptionRepository } from "@/server/plans/plan.repository";
 import type { ProfileRepository } from "@/server/profiles/profile.repository";
 import type { AuthRepository, AuthResult } from "./auth.repository";
 import { ACCOUNT_ROLES, type Account, type AccountRole, type LoginInput, type PinInput, type Profile, type RegisterInput } from "./auth.types";
@@ -14,6 +15,8 @@ const PIN_RE = /^\d{6,10}$/;
 export const HOME_BY_ROLE: Record<AccountRole, string> = { user: "/app", trainer: "/terapeut" };
 /** Patients who have not entered sex, age, weight and height yet go here first. */
 export const BODY_PROFILE_PATH = "/date-corporale";
+/** Then patients without an active plan pick Basic or Pro. */
+export const CHOOSE_PLAN_PATH = "/alege-plan";
 
 /** Supabase Auth error codes → what the user reads. Unknown codes fall back to a generic message. */
 const AUTH_ERRORS: Record<string, { status: number; message: string }> = {
@@ -79,6 +82,7 @@ export class AuthService {
     private readonly auth: AuthRepository,
     private readonly profiles: ProfileRepository,
     private readonly bodies: BodyProfileRepository,
+    private readonly subs: SubscriptionRepository,
   ) {}
 
   /** Creates the account (unconfirmed) and has Supabase email the confirmation PIN. */
@@ -145,7 +149,10 @@ export class AuthService {
   }
 
   private async toAccount(p: Profile): Promise<Account> {
-    const needsBodyProfile = p.role === "user" && !(await this.bodies.findByUserId(p.id));
-    return { ...p, needsBodyProfile, redirectTo: needsBodyProfile ? BODY_PROFILE_PATH : HOME_BY_ROLE[p.role] };
+    if (p.role !== "user") return { ...p, needsBodyProfile: false, plan: null, redirectTo: HOME_BY_ROLE[p.role] };
+    const [body, sub] = await Promise.all([this.bodies.findByUserId(p.id), this.subs.findByUserId(p.id)]);
+    const plan = sub?.status === "active" ? sub.plan : null;
+    const redirectTo = !body ? BODY_PROFILE_PATH : !plan ? CHOOSE_PLAN_PATH : HOME_BY_ROLE.user;
+    return { ...p, needsBodyProfile: !body, plan, redirectTo };
   }
 }

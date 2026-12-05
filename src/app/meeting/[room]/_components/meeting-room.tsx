@@ -1,0 +1,141 @@
+"use client";
+
+import { LiveKitRoom } from "@livekit/components-react";
+import { DisconnectReason, MediaDeviceFailure } from "livekit-client";
+import { Loader2, Video } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { authApi, type Account } from "@/lib/auth-api";
+import { requestMeetingToken, type MeetingJoin } from "@/lib/meeting/meeting-api";
+import { MEETING_ROLE_LABEL } from "@/lib/meeting/roles";
+import { Conference } from "./conference";
+
+type Phase =
+  | { kind: "ready" }
+  | { kind: "joining" }
+  | { kind: "in"; join: MeetingJoin }
+  | { kind: "left"; message: string }
+  | { kind: "error"; message: string; signIn?: boolean };
+
+const LEFT_MESSAGES: Partial<Record<DisconnectReason, string>> = {
+  [DisconnectReason.DUPLICATE_IDENTITY]: "Ai intrat în ședință din altă filă sau alt dispozitiv, așa că aici ai fost scos.",
+  [DisconnectReason.PARTICIPANT_REMOVED]: "Ai fost scos din ședință.",
+  [DisconnectReason.ROOM_DELETED]: "Ședința s-a încheiat.",
+  [DisconnectReason.JOIN_FAILURE]: "Nu am putut intra în ședință. Verifică internetul și încearcă din nou.",
+};
+
+/** Turns a camera/microphone failure into a sentence. Shown on top of the meeting; the call itself keeps going. */
+function deviceMessage(failure: MediaDeviceFailure | undefined, kind: MediaDeviceKind | undefined) {
+  const what = kind === "audioinput" ? "microfonul" : kind === "videoinput" ? "camera" : "camera sau microfonul";
+  switch (failure) {
+    case MediaDeviceFailure.PermissionDenied:
+      return `Browserul nu are voie să folosească ${what}. Dă permisiunea din bara de adresă (iconița de lângă link), apoi pornește-l din nou.`;
+    case MediaDeviceFailure.NotFound:
+      return `Nu am găsit ${what} pe acest calculator.`;
+    case MediaDeviceFailure.DeviceInUse:
+      return `${what[0].toUpperCase()}${what.slice(1)} e folosit(ă) de altă aplicație. Închide-o și încearcă din nou.`;
+    default:
+      return `Nu am putut porni ${what}.`;
+  }
+}
+
+/** Pre-join card, then the LiveKit room. The token comes from the server; identity, name and role are never chosen here. */
+export function MeetingRoom({ room }: { room: string }) {
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
+  const [phase, setPhase] = useState<Phase>({ kind: "ready" });
+  const [deviceError, setDeviceError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    authApi.me().then((r) => live && setAccount(r.ok ? r.data.account : null));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  async function join() {
+    setPhase({ kind: "joining" });
+    setDeviceError(null);
+    const r = await requestMeetingToken(room);
+    if (r.ok) return setPhase({ kind: "in", join: r.data });
+    setPhase({ kind: "error", message: r.error.message, signIn: r.error.code === "unauthorized" });
+  }
+
+  if (phase.kind === "in") {
+    return (
+      <LiveKitRoom
+        serverUrl={phase.join.serverUrl}
+        token={phase.join.token}
+        connect
+        audio
+        video
+        options={{ adaptiveStream: true, dynacast: true }}
+        onDisconnected={(reason) => setPhase({ kind: "left", message: (reason !== undefined && LEFT_MESSAGES[reason]) || "Ai ieșit din ședință." })}
+        onError={(e) => {
+          // Camera/mic refusals on join arrive here, not in onMediaDeviceFailure: show them, the call goes on.
+          const failure = MediaDeviceFailure.getFailure(e);
+          if (!failure) return console.error("[meeting]", e);
+          console.warn("[meeting] device", e);
+          setDeviceError(deviceMessage(failure, undefined));
+        }}
+        onMediaDeviceFailure={(failure, kind) => setDeviceError(deviceMessage(failure, kind))}
+        className="fixed inset-0 flex flex-col bg-[#12100e] text-white"
+      >
+        <Conference join={phase.join} deviceError={deviceError} onDismissDeviceError={() => setDeviceError(null)} onDeviceError={setDeviceError} />
+      </LiveKitRoom>
+    );
+  }
+
+  const signedOut = account === null || (phase.kind === "error" && phase.signIn);
+  const loginHref = `/autentificare?next=${encodeURIComponent(`/meeting/${room}`)}`;
+
+  return (
+    <main className="fixed inset-0 grid place-items-center bg-[#12100e] p-6 text-white">
+      <div className="w-full max-w-sm rounded-3xl bg-white/[0.06] p-7 ring-1 ring-white/10">
+        <div className="grid size-11 place-items-center rounded-2xl bg-brand">
+          <Video className="size-5" aria-hidden />
+        </div>
+        <h1 className="mt-5 text-[22px] font-bold tracking-tight">Ședință live</h1>
+        <p className="mt-1 font-mono text-[13px] text-white/60">{room}</p>
+
+        {account === undefined ? (
+          <div className="mt-6 h-11 animate-pulse rounded-xl bg-white/10" aria-busy />
+        ) : signedOut ? (
+          <>
+            <p className="mt-6 text-[14px] leading-relaxed text-white/80">Intră în cont ca să participi. După autentificare te aducem înapoi aici.</p>
+            <Link href={loginHref} className="mt-5 flex h-11 items-center justify-center rounded-xl bg-white text-[14px] font-semibold text-ink hover:bg-white/90">
+              Intră în cont
+            </Link>
+          </>
+        ) : (
+          <>
+            {account && (
+              <div className="mt-6 flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3">
+                <span className="grid size-9 place-items-center rounded-full bg-white text-[14px] font-bold text-ink">{(account.fullName || account.email).slice(0, 1).toUpperCase()}</span>
+                <div className="min-w-0">
+                  <div className="truncate text-[14px] font-semibold">{account.fullName || account.email}</div>
+                  <div className="text-[12px] text-white/60">{MEETING_ROLE_LABEL[account.role === "trainer" ? "trainer" : "patient"]}</div>
+                </div>
+              </div>
+            )}
+            {(phase.kind === "error" || phase.kind === "left") && (
+              <p role={phase.kind === "error" ? "alert" : "status"} className={phase.kind === "error" ? "mt-4 rounded-xl bg-brand/15 px-3 py-2.5 text-[13.5px] text-[#ffb59f]" : "mt-4 text-[13.5px] text-white/70"}>
+                {phase.message}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={join}
+              disabled={phase.kind === "joining"}
+              className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[14px] font-semibold hover:bg-brand-ink disabled:opacity-70"
+            >
+              {phase.kind === "joining" && <Loader2 className="size-4 animate-spin" aria-hidden />}
+              {phase.kind === "joining" ? "Se conectează…" : phase.kind === "left" ? "Intră din nou" : "Intră în ședință"}
+            </button>
+            <p className="mt-3 text-[12px] leading-relaxed text-white/50">Browserul îți va cere voie să folosească camera și microfonul.</p>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

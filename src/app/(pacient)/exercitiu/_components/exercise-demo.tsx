@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, ChevronLeft, Pause, Play, Volume2 } from "lucide-react";
+import { Camera, ChevronLeft, Lock, Pause, Play, Volume2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { MotionFigure } from "@/components/skeleton/motion-figure";
@@ -9,8 +9,10 @@ import { CUES, SOURCES, equipmentByKey, exerciseBySlug } from "@/lib/data/catalo
 import { productByKey } from "@/lib/data/products";
 import { cn } from "@/lib/utils";
 import { MOTION_CAMERA } from "@/lib/recording/synth";
+import { useIsPro } from "@/lib/use-plan";
 import { speak } from "@/lib/voice";
 import { RULE_SHORT, placementLine } from "./copy";
+import { TrackingWindow } from "./tracking-window";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const card = "rounded-3xl border border-hair bg-white";
@@ -26,6 +28,8 @@ export function ExerciseDemo({ slug }: { slug: string }) {
   const [speed, setSpeed] = useState<1 | 0.5>(1);
   const [mistake, setMistake] = useState(false);
   const [redNow, setRedNow] = useState(false);
+  const isPro = useIsPro();
+  const [tracking, setTracking] = useState(false);
   const rule = ex.rules[0];
   const cue = rule ? CUES[rule] : null;
   const showCue = mistake && Boolean(cue);
@@ -172,14 +176,31 @@ export function ExerciseDemo({ slug }: { slug: string }) {
                 </div>
               ))}
             </div>
-            <Link
-              href={`/exercitiu/${ex.slug}/camera`}
-              className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-white transition-colors hover:bg-brand-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-            >
-              <Camera className="size-[18px]" aria-hidden />
-              Pornește camera
-            </Link>
-            <p className="mt-2.5 text-center text-[12.5px] text-ink-2">Imaginea camerei rămâne pe telefon.</p>
+            {isPro ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setTracking(true)}
+                  data-testid="incepe-exercitiul"
+                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-white transition-colors hover:bg-brand-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <Camera className="size-[18px]" aria-hidden />
+                  Începe exercițiul
+                </button>
+                <p className="mt-2.5 text-center text-[12.5px] text-ink-2">Se deschide o fereastră mică în care camera îți verifică mișcarea. Imaginea rămâne pe dispozitiv.</p>
+              </>
+            ) : (
+              <div className="mt-4 rounded-2xl bg-page p-3.5" data-testid="camera-blocata">
+                <p className="text-[13.5px] leading-snug text-ink">Urmărește animația și fă exercițiul în ritmul ei.</p>
+                <p className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-ink-2">
+                  <Lock className="size-3.5 shrink-0" aria-hidden />
+                  Verificarea cu camera e inclusă în Pro.
+                  <Link href="/alege-plan" className="font-semibold text-ink underline decoration-hair underline-offset-4 hover:decoration-ink">
+                    Vezi Pro
+                  </Link>
+                </p>
+              </div>
+            )}
           </section>
 
           <section className={cn(card, "order-4 p-5")}>
@@ -231,6 +252,7 @@ export function ExerciseDemo({ slug }: { slug: string }) {
           </section>
         </div>
       </div>
+      {tracking && isPro && <TrackingWindow ex={ex} onClose={() => setTracking(false)} />}
     </div>
   );
 }

@@ -1,6 +1,8 @@
+import type { PlanKind } from "./plans";
+
 // Browser side of /api/auth/* and /api/profile/*. Every call returns { ok, data } or { ok: false, error } and never throws.
 export type AccountRole = "user" | "trainer";
-export type Account = { id: string; email: string; fullName: string; role: AccountRole; createdAt: string; needsBodyProfile: boolean; redirectTo: string };
+export type Account = { id: string; email: string; fullName: string; role: AccountRole; createdAt: string; needsBodyProfile: boolean; plan: PlanKind | null; redirectTo: string };
 export type ApiError = { code: string; message: string };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 

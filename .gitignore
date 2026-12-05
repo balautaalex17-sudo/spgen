@@ -50,3 +50,8 @@ next-env.d.ts
 
 # Playwright MCP session logs
 /.playwright-mcp/
+# Cloudflare (OpenNext / wrangler)
+.open-next
+.wrangler
+.dev.vars*
+cloudflare-env.d.ts

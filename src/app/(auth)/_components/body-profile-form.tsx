@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { authApi } from "@/lib/auth-api";
 import { profileApi, SEX_LABEL, type BodyProfileInput, type BodySex } from "@/lib/profile-api";
 import { cn } from "@/lib/utils";
 import { AuthHeading, Field, FormError, SubmitButton } from "./fields";
@@ -47,7 +48,9 @@ export function BodyProfileForm() {
     setError(null);
     const r = await profileApi.saveBody(form);
     if (r.ok) {
-      router.replace("/app");
+      // First time: on to picking a plan. Editing later: wherever the account belongs.
+      const me = await authApi.me();
+      router.replace(editing ? "/profil" : me.ok && me.data.account ? me.data.account.redirectTo : "/app");
       router.refresh();
       return;
     }
