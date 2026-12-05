@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { REVIEWS, THERAPIST } from "@/lib/data/sample";
 import { cn } from "@/lib/utils";
+import { AccountMenu } from "./account-menu";
 import { Logo } from "./bits";
 
 const NAV = [
@@ -63,6 +64,10 @@ export function TherapistShell({ children }: { children: React.ReactNode }) {
             <Smartphone className="size-4" strokeWidth={1.8} aria-hidden />
             Aplicația pacientului
           </Link>
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-[12px] font-semibold text-ink-2">Contul tău</span>
+            <AccountMenu align="start" side="top" />
+          </div>
           <div className="flex items-center gap-2.5 rounded-2xl bg-sunken/70 p-2.5">
             <span className="grid size-9 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">{THERAPIST.initials}</span>
             <div className="min-w-0">
@@ -75,10 +80,11 @@ export function TherapistShell({ children }: { children: React.ReactNode }) {
       <div className="min-w-0 flex-1">
         <div className="mb-3 flex items-center justify-between rounded-2xl border border-hair bg-white px-4 py-2 lg:hidden">
           <Logo href="/terapeut" />
-          <div className="flex gap-3 text-[13px] font-semibold text-ink-2">
+          <div className="flex items-center gap-3 text-[13px] font-semibold text-ink-2">
             <Link href="/terapeut">Azi</Link>
             <Link href="/terapeut/live">Ora live</Link>
             <Link href={`/terapeut/analize/${REVIEWS[0].id}`}>Analize</Link>
+            <AccountMenu />
           </div>
         </div>
         {children}

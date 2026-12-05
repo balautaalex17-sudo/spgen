@@ -103,6 +103,9 @@ function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-2">
+          <Link href="/autentificare" className="hidden px-2 text-[13.5px] font-semibold text-ink-2 hover:text-ink sm:inline-flex">
+            Intră în cont
+          </Link>
           <Link href="/live" className="hidden rounded-full border border-hair bg-white px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-ink/25 sm:inline-flex">
             Intră în ora live
           </Link>
