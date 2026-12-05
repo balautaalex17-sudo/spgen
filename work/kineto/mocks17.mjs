@@ -89,7 +89,7 @@ const m1701 = () => {
     <div style="display:flex;align-items:baseline;gap:12px"><span style="font-size:20px;font-weight:700">De urmărit</span><span style="font-size:15px;color:${T.mute}">5</span></div>
     ${watch.map((p, k) => `<div style="display:flex;align-items:center;gap:14px;padding:11px 0;${k ? `border-top:1px solid ${T.hair}` : "margin-top:6px"}">${avatar(p.i, 40)}<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">${name(p)}</div><div style="font-size:15px;line-height:20px;color:${T.mute}">${p.say.replace(/<\/?b>/g, "")}</div></div>${ghost("Scrie-i", ico.chat, 40)}</div>`).join("")}
   </div>`);
-  return grid(640, 470) + title("Bună seara, Irina", `Azi ai o ședință la 18:00${dot}date demonstrative`) + stats + list + today + follow;
+  return grid(640, 470) + title("Bună ziua, Irina", `Azi ai o ședință la 18:00${dot}date demonstrative`) + stats + list + today + follow;
 };
 
 // ---------- 1702: Overview after 1607 (Everfit Check-in) ----------
@@ -97,7 +97,7 @@ const m1702 = () => {
   const need = P.filter((p) => p.need), well = P.filter((p) => !p.need);
   const tile = (x, l, n, sub) => card(x, 150, 470, 104, `<div style="position:absolute;left:24px;top:18px;font-size:16px;color:${T.mute}">${l}</div><div style="position:absolute;left:24px;top:44px;font-size:40px;line-height:44px;font-weight:700">${n}</div><div style="position:absolute;left:92px;right:20px;top:56px;font-size:15px;line-height:20px">${sub}</div>`, "border-radius:24px");
   const tiles = tile(44, "Au nevoie de tine", "5", "greșeli, mesaje sau zile fără antrenament") + tile(538, "Merg bine", "2", "Vlad și Radu, sub o greșeală din 15") + tile(1032, "Fără antrenament", "1", "Ioana, de 3 zile") + tile(1526, "Mesaje necitite", "3", "Elena, Mihai și Ana");
-  const R = 52;
+  const R = 50;
   const row = (p, y) => `<div style="position:absolute;left:12px;right:12px;top:${y}px;height:${R}px;display:flex;align-items:center;gap:24px;padding:0 16px;box-shadow:0 -1px 0 ${T.hair}">
       <div style="width:430px;display:flex;align-items:center;gap:14px">${avatar(p.i, 36)}<div style="min-width:0;white-space:nowrap"><span style="font-size:16px;font-weight:600">${name(p)}</span><span style="font-size:14px;color:${T.mute};margin-left:10px">${p.z}</span></div></div>
       <div style="flex:1;font-size:16px">${p.say}</div>
@@ -194,6 +194,8 @@ for (const [id, m] of Object.entries(MOCKS)) {
   await page.evaluate((html) => {
     const stage = document.querySelector("[data-lobby]");
     stage.querySelectorAll("[data-ref^=kineto-]").forEach((el) => (el.style.display = "none"));
+    // The Next dev badge isn't part of the app: keep it out of the picture.
+    document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
     const layer = document.createElement("div");
     layer.setAttribute("data-mock", "");
     layer.style.cssText = "position:absolute;left:0;top:68px;width:2043px;height:885px;transform:scale(0.94);transform-origin:0 0;color:#15191c";
