@@ -43,8 +43,9 @@ import NumberFlow from "@number-flow/react";
 import { BandRadial, RepTracker, RepsArea, dayDate, fmtDay } from "./widgets";
 import { RecoveryCard } from "./progress";
 import { Bubble, ELEV, Pill } from "./bubble";
-import { TopBar } from "./today/top-bar";
-import { useLockedViews, usePlanGuard } from "@/lib/plan-access";
+import { BAR_H, TopBar } from "./today/top-bar";
+import { useLockedViews } from "@/lib/plan-access";
+import { ProLockStage } from "./today/pro-lock";
 import { TodayOverview } from "./today/today";
 import { PlanWeek } from "./today/plan-week";
 import { MarketScreen } from "./today/market";
@@ -172,9 +173,8 @@ export function PatientOverview({ who = "terapeut", patient = "andrei" }: { who?
   const LW = patientApp ? 300 : 272;
   const hashView = useView();
   const view: View = patientApp ? hashView : "overview";
-  // Basic: Plan, Help and Meet lead to the upgrade page (src/lib/plan-access.ts).
+  // Basic: Plan, Help and Meet open blurred behind a lock that leads to the upgrade page (src/lib/plan-access.ts).
   const locked = useLockedViews();
-  usePlanGuard(patientApp ? hashView : "overview");
   // Copies of Alex's pictures (2026-12-05). Only Meet still uses the old frame in the patient app.
   const today = patientApp && view === "overview";
   const planCopy = patientApp && view === "plan";
@@ -243,7 +243,21 @@ export function PatientOverview({ who = "terapeut", patient = "andrei" }: { who?
           {today || planCopy || marketCopy || helpCopy || meetCopy ? (
             <>
               <TopBar view={view} initials={m.patient.initials} name={m.patient.name} locked={locked} />
-              {today ? <TodayOverview m={m} /> : marketCopy ? <MarketScreen m={m} /> : helpCopy ? <HelpChat m={m} /> : meetCopy ? <MeetScreen m={m} /> : <PlanWeek m={m} />}
+              {today ? (
+                <TodayOverview m={m} />
+              ) : marketCopy ? (
+                <MarketScreen m={m} />
+              ) : locked.includes(view) ? (
+                <ProLockStage view={view} top={BAR_H}>
+                  {helpCopy ? <HelpChat m={m} /> : meetCopy ? <MeetScreen m={m} /> : <PlanWeek m={m} />}
+                </ProLockStage>
+              ) : helpCopy ? (
+                <HelpChat m={m} />
+              ) : meetCopy ? (
+                <MeetScreen m={m} />
+              ) : (
+                <PlanWeek m={m} />
+              )}
             </>
           ) : (
           <>

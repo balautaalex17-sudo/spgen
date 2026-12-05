@@ -20,7 +20,7 @@ const handle = (fn: (request: Request) => Promise<Response>) => async (request: 
   }
 };
 
-/** HTTP layer for /api/profile/body. The route file only re-exports these. */
+/** HTTP layer for /api/profile/body and /api/profile/intake. The route files only re-export these. */
 export const bodyController = {
   /** GET → { body } or { body: null } when not entered yet. 401 signed out, 403 for trainers. */
   get: handle(async () => {
@@ -32,6 +32,13 @@ export const bodyController = {
   save: handle(async (req) => {
     const b = await readJsonObject(req);
     const body = await (await service()).save({ sex: b.sex, birthDate: b.birthDate, weightKg: b.weightKg, heightCm: b.heightCm, injuryZone: b.injuryZone });
+    return Response.json({ body });
+  }),
+
+  /** PUT /api/profile/intake { diagnosisKey: string | null, diagnosisText?: string } → { body }. 409 without body data. */
+  saveIntake: handle(async (req) => {
+    const b = await readJsonObject(req);
+    const body = await (await service()).saveIntake({ diagnosisKey: b.diagnosisKey ?? null, diagnosisText: b.diagnosisText });
     return Response.json({ body });
   }),
 };

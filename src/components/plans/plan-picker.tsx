@@ -50,7 +50,7 @@ export function PlanPicker({ current, onChosen }: { current?: PlanKind | null; o
               <p className="mt-1 text-[14px] leading-snug text-ink-2">{info.tagline}</p>
               <p className="mt-4 text-[30px] leading-none font-extrabold tracking-[-0.03em] text-ink tnum">{priceLine(kind)}</p>
               {pro && <p className="mt-1.5 text-[13px] text-ink-2">+ {SESSION_PRICE_RON} lei pentru fiecare ședință live cu fizioterapeutul</p>}
-              <ul className="mt-5 flex flex-col gap-2.5">
+              <ul className="mt-5 mb-6 flex flex-col gap-2.5">
                 {info.features.map((f) => (
                   <li key={f} className="flex gap-2.5 text-[14px] leading-snug text-ink">
                     <Check className={cn("mt-0.5 size-4 shrink-0", pro ? "text-ink" : "text-ink-2")} aria-hidden />
@@ -64,7 +64,7 @@ export function PlanPicker({ current, onChosen }: { current?: PlanKind | null; o
                 disabled={busy !== null}
                 data-testid={`alege-${kind}`}
                 className={cn(
-                  "mt-6 inline-flex h-11 w-full items-center justify-center rounded-full text-[15px] font-bold transition-colors disabled:opacity-60 md:mt-auto",
+                  "mt-auto inline-flex h-11 w-full items-center justify-center rounded-full text-[15px] font-bold transition-colors disabled:opacity-60",
                   pro ? "bg-brand text-ink hover:bg-brand-ink" : "border border-hair bg-white text-ink hover:border-ink/30",
                   "md:translate-y-0",
                 )}

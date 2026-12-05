@@ -6,14 +6,16 @@
 import NumberFlow from "@number-flow/react";
 import { Lock, MessageCircle, Phone, Play } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { exercitii } from "@/lib/data/catalog";
+import type { PlanExercise } from "@/lib/data/exercise-plan";
 import { UPGRADE_PATH } from "@/lib/plan-access";
-import { cn } from "@/lib/utils";
 import { THERAPIST } from "@/lib/data/sample";
 import { exerciseBySlug } from "@/lib/data/catalog";
 import { AppLink, box } from "../frame";
 import type { buildOverview } from "../model";
 import { BODY, TurnBody, bestFrame, useTurn } from "./body";
+import { SwapButton, SwapPanel } from "./swap-panel";
 import { BAR_H } from "./top-bar";
 
 /** Tabs under the 68 px bar draw their picture's layout at this size (Plan uses it too). */
@@ -24,7 +26,7 @@ const FLOOR = { x: BODY.x + BODY.w / 2, y: BODY.y + 692 };
 /** The camera frame drawn around the body, in area px. */
 const VIEW = { x0: BODY.x + 18, y0: BODY.y + 10, x1: BODY.x + BODY.w - 18, y1: BODY.y + 724 };
 import { SH, T } from "./tokens";
-import { ZONE_MASKS, useZonePlan } from "./zone-plan";
+import { ZONE_MASKS, useZonePlan, withFrame, type ZoneItem } from "./zone-plan";
 
 type Model = ReturnType<typeof buildOverview>;
 
@@ -76,23 +78,63 @@ const SAMPLE_TARGETS = [
   { label: "Repetările", value: "numărate de cameră" },
 ];
 
+/** One row of today's list: number, name, dose, what it works (open rows and the blurred Pro ones). */
+function RowBody({ it, n, on }: { it: ZoneItem; n: number; on: boolean }) {
+  return (
+    <>
+      <span className="ml-[27px] grid size-[48px] shrink-0 place-items-center rounded-full text-[18px] font-semibold tnum" style={{ background: on ? T.yellow : T.well, boxShadow: on ? SH.control : SH.well, color: T.ink }}>
+        {n}
+      </span>
+      <span className="ml-[25px] min-w-0">
+        <span className="block truncate pr-4 text-[21px] leading-[26px] font-semibold" style={{ color: T.ink }}>
+          {it.name}
+        </span>
+        <span className="mt-[3px] block text-[17px] leading-[22px]" style={{ color: T.mute }}>
+          {it.dose}
+        </span>
+        <span className="mt-[5px] block truncate pr-4 text-[17px] leading-[22px]" style={{ color: "#3a3c40" }}>
+          {it.works}
+        </span>
+      </span>
+    </>
+  );
+}
+
 export function TodayOverview({ m }: { m: Model }) {
-  // The patient's injured zone and plan pick the list: Basic sees 4 exercises, Pro all 8 (zone-plan.ts).
+  // The patient's list (the diagnosis from /ce-te-doare, else the injured zone) and plan: Basic opens 4 exercises and
+  // shows the rest blurred, Pro opens all 8 (zone-plan.ts). "Înlocuiește" swaps a row in this tab only.
   const zp = useZonePlan();
-  const list = zp.items;
+  const listKey = `${zp.zone}|${zp.diagnosisKey ?? ""}|${zp.pro ? "pro" : "basic"}`;
   const [sel, setSel] = useState(0);
-  const [shownZone, setShownZone] = useState(zp.zone);
-  if (shownZone !== zp.zone) {
-    setShownZone(zp.zone);
+  const [swaps, setSwaps] = useState<Record<number, ZoneItem>>({});
+  const [swapping, setSwapping] = useState(false);
+  const swapBtn = useRef<HTMLButtonElement>(null);
+  const [shownList, setShownList] = useState(listKey);
+  if (shownList !== listKey) {
+    setShownList(listKey);
     setSel(0);
+    setSwaps({});
+    setSwapping(false);
   }
+  const list = zp.items.map((it, i) => swaps[i] ?? it);
   const { frame, set, turnTo } = useTurn(list[0].frame);
-  useEffect(() => turnTo(list[0].frame), [zp.zone]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => turnTo(zp.items[0].frame), [listKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const p = list[Math.min(sel, list.length - 1)];
   const locked = !zp.pro;
   const pick = (i: number) => {
     setSel(i);
+    setSwapping(false);
     turnTo(list[i].frame);
+  };
+  const closeSwap = useCallback(() => {
+    setSwapping(false);
+    requestAnimationFrame(() => swapBtn.current?.focus());
+  }, []);
+  const swapTo = (ex: PlanExercise) => {
+    const next = withFrame(ex);
+    setSwaps((cur) => ({ ...cur, [sel]: next }));
+    turnTo(next.frame);
+    closeSwap();
   };
   const monday = WEEK[0].v - PAIN;
 
@@ -294,15 +336,10 @@ export function TodayOverview({ m }: { m: Model }) {
         </p>
       </div>
 
-      {/* Basic: 4 shorter rows and "Afișează mai multe" in the same 558 box. Pro: every row at full size, scrolling. */}
-      <div
-        role="radiogroup"
-        aria-label="Exercițiul de azi"
-        data-ref="plan"
-        className={cn("absolute", zp.pro && "overflow-y-auto overscroll-contain [scrollbar-width:thin]")}
-        style={zp.pro ? box(808, 236, 552, 582) : box(820, 248, 528, 558)}
-      >
-        <div className="flex flex-col" style={{ gap: zp.pro ? 30 : 16, padding: zp.pro ? 12 : 0 }}>
+      {/* Pro: every row at full size, scrolling. Basic (Alex, 2026-12-06: "blurează chestiile cu pro"): 4 shorter open
+          rows, then the Pro ones blurred, the first peeking at the bottom under its unlock pill. */}
+      <div data-ref="plan" className="absolute overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={box(808, 236, 552, 582)}>
+        <div role="radiogroup" aria-label="Exercițiul de azi" className="flex flex-col" style={{ gap: zp.pro ? 30 : 16, padding: 12, paddingBottom: zp.locked.length ? 0 : 12 }}>
         {list.map((it, i) => {
           const on = i === sel;
           return (
@@ -325,41 +362,45 @@ export function TodayOverview({ m }: { m: Model }) {
               className="flex w-full shrink-0 items-center rounded-[24px] text-left transition-[box-shadow,transform,background-color] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
               style={{ height: zp.pro ? 117 : 108, background: on ? T.yellowWash : T.card, boxShadow: on ? SH.selected : SH.card }}
             >
-              <span className="ml-[27px] grid size-[48px] shrink-0 place-items-center rounded-full text-[18px] font-semibold tnum" style={{ background: on ? T.yellow : T.well, boxShadow: on ? SH.control : SH.well, color: T.ink }}>
-                {i + 1}
-              </span>
-              <span className="ml-[25px] min-w-0">
-                <span className="block truncate pr-4 text-[21px] leading-[26px] font-semibold" style={{ color: T.ink }}>
-                  {it.name}
-                </span>
-                <span className="mt-[3px] block text-[17px] leading-[22px]" style={{ color: T.mute }}>
-                  {it.dose}
-                </span>
-                <span className="mt-[5px] block truncate pr-4 text-[17px] leading-[22px]" style={{ color: "#3a3c40" }}>
-                  {it.works}
-                </span>
-              </span>
+              <RowBody it={it} n={i + 1} on={on} />
             </button>
           );
         })}
         </div>
-        {!zp.pro && (
-          <Link
-            href={UPGRADE_PATH}
-            data-ref="show-more"
-            className="absolute inset-x-0 bottom-0 flex h-[60px] items-center justify-center gap-3 rounded-full text-[20px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
-            style={{ background: T.card, boxShadow: `${SH.card}, inset 0 0 0 1.5px ${T.ink}`, color: T.ink }}
-          >
-            Afișează mai multe
-            <span className="rounded-full px-3 py-0.5 text-[15px] font-semibold" style={{ background: T.yellow }}>
-              +{zp.hidden} cu Pro
-            </span>
-          </Link>
+        {zp.locked.length > 0 && (
+          <section data-ref="pro-rows" aria-label={`${exercitii(zp.hidden)} incluse în Pro`} className="relative" style={{ padding: "16px 12px 12px" }}>
+            <div aria-hidden inert className="flex flex-col" style={{ gap: 16, filter: "blur(5px)", opacity: 0.85 }}>
+              {zp.locked.map((it, j) => (
+                <div key={it.key} className="flex w-full shrink-0 items-center rounded-[24px]" style={{ height: 108, background: T.card, boxShadow: SH.card }}>
+                  <RowBody it={it} n={list.length + j + 1} on={false} />
+                </div>
+              ))}
+            </div>
+            {/* Right of the peeking row, so its blurred number and name stay in sight. */}
+            <Link
+              href={UPGRADE_PATH}
+              data-ref="show-more"
+              aria-label={`Deblochează încă ${exercitii(zp.hidden)} cu Pro`}
+              className="absolute flex h-[54px] items-center gap-3 rounded-full pr-[10px] pl-[22px] text-[19px] font-semibold whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15191c]"
+              style={{ top: 26, right: 32, background: T.card, boxShadow: `${SH.card}, inset 0 0 0 1.5px ${T.ink}`, color: T.ink }}
+            >
+              <Lock className="size-[18px]" strokeWidth={2} aria-hidden />
+              Încă {exercitii(zp.hidden)}
+              <span className="rounded-full px-3 py-1 text-[15px] font-semibold" style={{ background: T.yellow }}>
+                Pro
+              </span>
+            </Link>
+          </section>
         )}
       </div>
 
       {/* ---- Right: the picked exercise ---- */}
-      <Card refName="detail" label={p.name} at={[1396, 96, 603, 707]}>
+      <Card refName="detail" label={swapping ? "Alege alt exercițiu" : p.name} at={[1396, 96, 603, 707]}>
+        {swapping ? (
+          <SwapPanel current={p} index={sel} own={[...zp.items, ...zp.locked]} zone={zp.zone} planned={list} pro={zp.pro} onPick={swapTo} onClose={closeSwap} />
+        ) : (
+        <>
+        <SwapButton onClick={() => setSwapping(true)} buttonRef={swapBtn} />
         <p className="absolute text-[15px]" style={{ left: 45, top: 44, color: T.mute }}>
           Ce lucrează, colorat pe corp
         </p>
@@ -444,6 +485,8 @@ export function TodayOverview({ m }: { m: Model }) {
             </div>
           )}
         </div>
+        </>
+        )}
       </Card>
     </div>
   );

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { UPGRADE_PATH } from "@/lib/plan-access";
 import { THERAPIST } from "@/lib/data/sample";
+import { exercitii } from "@/lib/data/catalog";
 import { AppLink } from "../frame";
 import type { buildOverview } from "../model";
 import { useTurn } from "../today/body";
@@ -29,17 +30,18 @@ const SAMPLE_TARGETS = [
 const BODY_MASKS = [...new Set([...ALL_MASKS, ...ZONE_MASKS])];
 
 export function MOverview({ m }: { m: Model }) {
-  // Same rules as the desktop (today/zone-plan.ts): Basic 4 exercises + "Afișează mai multe", camera locked.
+  // Same rules as the desktop (today/zone-plan.ts): Basic opens 4 exercises and shows the rest blurred, camera locked.
   const zp = useZonePlan();
   const list = zp.items;
+  const listKey = `${zp.zone}|${zp.diagnosisKey ?? ""}|${zp.pro ? "pro" : "basic"}`;
   const [sel, setSel] = useState(0);
-  const [shownZone, setShownZone] = useState(zp.zone);
-  if (shownZone !== zp.zone) {
-    setShownZone(zp.zone);
+  const [shownList, setShownList] = useState(listKey);
+  if (shownList !== listKey) {
+    setShownList(listKey);
     setSel(0);
   }
   const { frame, set, turnTo } = useTurn(list[0].frame);
-  useEffect(() => turnTo(list[0].frame), [zp.zone]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => turnTo(list[0].frame), [listKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const p = list[Math.min(sel, list.length - 1)];
   const locked = !zp.pro;
   const pick = (i: number) => {
@@ -90,20 +92,41 @@ export function MOverview({ m }: { m: Model }) {
             </button>
           );
         })}
-        {!zp.pro && (
+      </div>
+      {/* Basic: the Pro exercises blurred under one unlock pill (Alex, 2026-12-06: "blurează chestiile cu pro"). */}
+      {zp.locked.length > 0 && (
+        <section data-ref="m-pro-rows" aria-label={`${exercitii(zp.hidden)} incluse în Pro`} className="relative mt-3">
+          <div aria-hidden inert className="flex flex-col gap-3" style={{ filter: "blur(5px)", opacity: 0.6 }}>
+            {zp.locked.map((it, j) => (
+              <div key={it.key} className="flex min-h-[84px] w-full items-center gap-4 rounded-[20px] px-4 py-3" style={{ background: T.card, boxShadow: SH.card }}>
+                <span className="grid size-[40px] shrink-0 place-items-center rounded-full text-[16px] font-semibold tnum" style={{ background: T.well, boxShadow: SH.well, color: T.ink }}>
+                  {list.length + j + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[17px] leading-[22px] font-semibold" style={{ color: T.ink }}>
+                    {it.name}
+                  </span>
+                  <span className="mt-0.5 block text-[14px] leading-[19px]" style={{ color: T.mute }}>
+                    {it.dose}
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
           <Link
             href={UPGRADE_PATH}
             data-ref="m-show-more"
-            className="flex h-[52px] items-center justify-center gap-2.5 rounded-full text-[16px] font-semibold"
-            style={{ background: T.card, boxShadow: `${SH.card}, inset 0 0 0 1.5px ${T.ink}`, color: T.ink }}
+            className="absolute left-1/2 flex h-[52px] -translate-x-1/2 items-center gap-2.5 rounded-full pr-2 pl-4 text-[16px] font-semibold whitespace-nowrap"
+            style={{ top: 16, background: T.card, boxShadow: `${SH.card}, inset 0 0 0 1.5px ${T.ink}`, color: T.ink }}
           >
-            Afișează mai multe
+            <Lock className="size-[16px]" strokeWidth={2} aria-hidden />
+            Deblochează încă {exercitii(zp.hidden)}
             <span className="rounded-full px-2.5 py-0.5 text-[13px] font-semibold" style={{ background: T.yellow }}>
-              +{zp.hidden} cu Pro
+              Pro
             </span>
           </Link>
-        )}
-      </div>
+        </section>
+      )}
 
       {/* The picked exercise */}
       <MCard label={p.name} className="mt-6 p-5">

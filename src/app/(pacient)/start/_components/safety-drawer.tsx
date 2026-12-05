@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export type SafetyKey = (typeof SAFETY_QUESTIONS)[number]["key"];
 
 /** Why each "Da" needs a doctor first, in one plain sentence. */
-const WHY: Record<SafetyKey, string> = {
+export const SAFETY_WHY: Record<SafetyKey, string> = {
   durere: "O durere foarte mare, care nu trece nici în repaus, poate ascunde o leziune pe care exercițiile o pot agrava.",
   amorteala: "Amorțeala sau furnicăturile pot veni de la un nerv iritat, iar exercițiile pot agrava problema.",
   umflatura: "O zonă umflată, roșie sau caldă poate fi semnul unei inflamații sau al unei infecții, care trebuie văzută înainte de orice exercițiu.",
@@ -60,7 +60,7 @@ export function SafetyDrawer({
               <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-[13px] font-bold text-ink">
                 Ai răspuns „Da”: {stop.short.toLocaleLowerCase("ro")}
               </p>
-              <DrawerDescription className="mt-3 text-[15px] leading-relaxed text-pretty text-ink">{WHY[stop.key]}</DrawerDescription>
+              <DrawerDescription className="mt-3 text-[15px] leading-relaxed text-pretty text-ink">{SAFETY_WHY[stop.key]}</DrawerDescription>
               <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">
                 Nu am salvat programul „{programName}”. Când medicul îți spune că poți face mișcare, revino aici.
               </p>

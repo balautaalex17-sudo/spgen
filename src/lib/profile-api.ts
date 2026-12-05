@@ -4,7 +4,18 @@ import type { InjuryZoneKey } from "./data/injury-zones";
 import type { LiveSession, PlanKind, Subscription } from "./plans";
 
 export type BodySex = "female" | "male";
-export type BodyProfile = { sex: BodySex; ageYears: number; weightKg: number; heightCm: number; updatedAt: string; birthDate: string | null; injuryZone: InjuryZoneKey | null };
+export type BodyProfile = {
+  sex: BodySex;
+  ageYears: number;
+  weightKg: number;
+  heightCm: number;
+  updatedAt: string;
+  birthDate: string | null;
+  injuryZone: InjuryZoneKey | null;
+  /** Set on /ce-te-doare: the doctor's diagnosis (one of DIAGNOSES) or null, and when the step was finished. */
+  diagnosisKey: string | null;
+  intakeAt: string | null;
+};
 /** Numbers may be sent as typed ("72,5"); the server parses and checks them. birthDate is "YYYY-MM-DD". */
 export type BodyProfileInput = { sex: BodySex | ""; birthDate: string; weightKg: string; heightCm: string; injuryZone: InjuryZoneKey | "" };
 
@@ -14,6 +25,8 @@ export const profileApi = {
   /** 401 when signed out, 403 for trainer accounts. */
   getBody: () => apiCall<{ body: BodyProfile | null }>("/api/profile/body", "GET"),
   saveBody: (b: BodyProfileInput) => apiCall<{ body: BodyProfile }>("/api/profile/body", "PUT", b),
+  /** The sign-up step /ce-te-doare. A diagnosis also moves the injured zone to its own. 409 without body data. */
+  saveIntake: (b: { diagnosisKey: string | null; diagnosisText?: string | null }) => apiCall<{ body: BodyProfile }>("/api/profile/intake", "PUT", b),
 };
 
 export const planApi = {

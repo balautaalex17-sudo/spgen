@@ -3,6 +3,7 @@ import type { AuthError, User } from "@supabase/supabase-js";
 import { isInjuryZone } from "@/lib/data/injury-zones";
 import { AppError, badRequest, unauthorized } from "@/server/http/errors";
 import type { BodyProfileRepository } from "@/server/body/body.repository";
+import { intakeDone } from "@/server/body/body.service";
 import type { SubscriptionRepository } from "@/server/plans/plan.repository";
 import type { ProfileRepository } from "@/server/profiles/profile.repository";
 import type { AuthRepository, AuthResult } from "./auth.repository";
@@ -14,9 +15,11 @@ const PIN_RE = /^\d{6,10}$/;
 
 /** Where each kind of account lands after signing in. */
 export const HOME_BY_ROLE: Record<AccountRole, string> = { user: "/app", trainer: "/terapeut" };
-/** Patients who have not entered sex, birth date, weight, height and the injured zone yet go here first, then to /app.
+/** Patients who have not entered sex, birth date, weight, height and the injured zone yet go here first, then to /ce-te-doare.
  * Without an active plan the app runs as Basic; Pro is bought from /upgrade. */
 export const BODY_PROFILE_PATH = "/date-corporale";
+/** Then the sign-up step that asks for a doctor's diagnosis and the 3 safety questions (Alex, 2026-12-06). */
+export const INTAKE_PATH = "/ce-te-doare";
 
 /** Supabase Auth error codes → what the user reads. Unknown codes fall back to a generic message. */
 const AUTH_ERRORS: Record<string, { status: number; message: string }> = {
@@ -161,6 +164,8 @@ export class AuthService {
     const plan = sub?.status === "active" ? sub.plan : null;
     // The body data counts as entered once the injured zone is set too (it lives in user_metadata, see BodyProfileService).
     const needsBodyProfile = !body || !isInjuryZone(user.user_metadata?.injury_zone);
-    return { ...p, needsBodyProfile, plan, redirectTo: needsBodyProfile ? BODY_PROFILE_PATH : HOME_BY_ROLE.user };
+    // Finishing /ce-te-doare is kept in user_metadata too; accounts made before it pass through it once.
+    const redirectTo = needsBodyProfile ? BODY_PROFILE_PATH : !intakeDone(user) ? INTAKE_PATH : HOME_BY_ROLE.user;
+    return { ...p, needsBodyProfile, plan, redirectTo };
   }
 }

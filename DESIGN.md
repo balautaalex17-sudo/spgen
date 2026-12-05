@@ -43,6 +43,8 @@ warm desk" frame, prototypes 301-606) are in the archive: Documents\Bussines\pro
 - **Background (Overview):** a faint posture grid of fine lines that fades out from the body, the camera frame around the body with a scan line gliding up and down, and a turning floor ring with a ripple (`bg-grid`, `bg-frame`, `bg-floor` in `today/today.tsx`), added on Alex's ask 2026-12-05. Plan and Marketplace share the line grid.
 - **Marketplace body:** grey, with the picked item's muscles in colour, owned zones green, missing ones yellow, and a wire from each list card to its dot on the body (`today/market.tsx`).
 - **Body:** the Blender turntable (`today/body.tsx`, frames in `public/renders/body-turn/`, data in `today/turntable-data.ts`), one body only.
+- **Locked on Basic** (2026-12-06): what Pro adds stays on screen, blurred and inert, with one way to unlock. Exercises 5 to 8 sit blurred under the open 4 with an "Încă 4 exerciții · Pro" pill; the camera section and the Plan, Help and Meet tabs are blurred behind one white lock card (dark lock circle, title, one line, yellow "Fă upgrade pentru a debloca"; `today/pro-lock.tsx`). Never redirect away from a tab.
+- **Sign-up steps** (`src/app/(auth)/`, `/inregistrare` → `/date-corporale` → `/ce-te-doare`): one 420 px white card per step with the same heading, choice rows and yellow button; a step of sign-up never looks like the app.
 
 ## Known drift (to settle when a screen is touched next)
 

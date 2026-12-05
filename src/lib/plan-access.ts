@@ -2,8 +2,8 @@
 // What the patient app unlocks: Basic or Pro, and the injured zone whose exercises it shows.
 // The tier comes from /api/plan (no active Pro = Basic), the zone from /api/profile/body (user_metadata).
 // Local dev has no Supabase keys, so both can be overridden from DevPlanSwitcher (development builds only).
-import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { diagnosisByKey, diagnosisZone } from "./data/exercise-plan";
 import { isInjuryZone, type InjuryZoneKey } from "./data/injury-zones";
 import { profileApi } from "./profile-api";
 import { usePlanState } from "./use-plan";
@@ -19,6 +19,9 @@ export type Tier = "pro" | "basic";
 const DEV = process.env.NODE_ENV === "development";
 const DEV_PLAN_KEY = "lobby-dev-plan";
 const DEV_ZONE_KEY = "lobby-dev-zone";
+const DEV_DX_KEY = "lobby-dev-dx";
+const DEV_KEYS = { plan: DEV_PLAN_KEY, zone: DEV_ZONE_KEY, dx: DEV_DX_KEY } as const;
+type DevKind = keyof typeof DEV_KEYS;
 const devListeners = new Set<() => void>();
 function devSubscribe(l: () => void) {
   devListeners.add(l);
@@ -36,18 +39,18 @@ function devRead(key: string): string | null {
     return null;
   }
 }
-/** Development only: force a tier or a zone (null = use the account's). */
-export function setDevOverride(kind: "plan" | "zone", value: string | null) {
+/** Development only: force a tier, a zone or a diagnosis (null = use the account's; "none" = no diagnosis). */
+export function setDevOverride(kind: DevKind, value: string | null) {
   if (!DEV) return;
-  const key = kind === "plan" ? DEV_PLAN_KEY : DEV_ZONE_KEY;
+  const key = DEV_KEYS[kind];
   if (value) window.localStorage.setItem(key, value);
   else window.localStorage.removeItem(key);
   devListeners.forEach((l) => l());
 }
-export function useDevOverride(kind: "plan" | "zone"): string | null {
+export function useDevOverride(kind: DevKind): string | null {
   return useSyncExternalStore(
     devSubscribe,
-    () => devRead(kind === "plan" ? DEV_PLAN_KEY : DEV_ZONE_KEY),
+    () => devRead(DEV_KEYS[kind]),
     () => null,
   );
 }
@@ -61,8 +64,9 @@ export function usePlanTier(): Tier | null {
   return plan.status === "ready" && plan.subscription?.status === "active" && plan.subscription.plan === "pro" ? "pro" : "basic";
 }
 
-// ---- the account's injured zone, read once and shared ----
+// ---- the account's injured zone and diagnosis (from /ce-te-doare), read once and shared ----
 let zone: InjuryZoneKey | null = null;
+let diagnosis: string | null = null;
 let zoneStarted = false;
 const zoneListeners = new Set<() => void>();
 async function loadZone() {
@@ -70,12 +74,22 @@ async function loadZone() {
   const r = await profileApi.getBody();
   const z = r.ok ? r.data.body?.injuryZone : null;
   zone = isInjuryZone(z) ? z : null;
+  diagnosis = r.ok ? (diagnosisByKey(r.data.body?.diagnosisKey)?.key ?? null) : null;
   zoneListeners.forEach((l) => l());
 }
-/** After the zone is changed on /profil or /date-corporale. */
+/** After the zone is changed on /profil or /date-corporale. Another zone drops the diagnosis, as the server does. */
 export function setZoneState(z: InjuryZoneKey | null) {
   zoneStarted = true;
   zone = z;
+  const d = diagnosisByKey(diagnosis);
+  if (d && diagnosisZone(d) !== z) diagnosis = null;
+  zoneListeners.forEach((l) => l());
+}
+/** After /ce-te-doare saved: the zone (a diagnosis moves it to its own) and the diagnosis. */
+export function setIntakeState(z: InjuryZoneKey | null, dx: string | null) {
+  zoneStarted = true;
+  zone = z;
+  diagnosis = diagnosisByKey(dx)?.key ?? null;
   zoneListeners.forEach((l) => l());
 }
 function zoneSubscribe(l: () => void) {
@@ -96,7 +110,20 @@ export function useInjuryZone(): InjuryZoneKey {
   return own ?? DEFAULT_ZONE;
 }
 
-/** Patient app tabs that Basic sends to the upgrade page (Overview and Marketplace stay open). */
+/** The doctor's diagnosis given on /ce-te-doare (one of DIAGNOSES), or null. */
+export function useDiagnosisKey(): string | null {
+  const own = useSyncExternalStore(
+    zoneSubscribe,
+    () => diagnosis,
+    () => null,
+  );
+  const dev = useDevOverride("dx");
+  if (dev === "none") return null;
+  if (diagnosisByKey(dev)) return dev;
+  return own;
+}
+
+/** Patient app tabs Basic shows blurred behind a lock to the upgrade page (Overview and Marketplace stay open). */
 export const LOCKED_VIEWS = ["plan", "help", "meet"] as const;
 
 /** The tabs locked for this patient right now (none on Pro, none while the plan loads). */
@@ -104,12 +131,3 @@ export function useLockedViews(): readonly string[] {
   return usePlanTier() === "basic" ? LOCKED_VIEWS : NONE;
 }
 const NONE: readonly string[] = [];
-
-/** Sends a Basic patient who opened a locked tab (a #plan link, a bookmark) to the upgrade page. */
-export function usePlanGuard(view: string) {
-  const router = useRouter();
-  const locked = useLockedViews().includes(view);
-  useEffect(() => {
-    if (locked) router.replace(UPGRADE_PATH);
-  }, [locked, router]);
-}

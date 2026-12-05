@@ -4,8 +4,9 @@ import { AppError, badRequest, unauthorized } from "@/server/http/errors";
 import type { ProfileRepository } from "@/server/profiles/profile.repository";
 import type { BodyProfileRepository } from "./body.repository";
 import type { User } from "@supabase/supabase-js";
+import { diagnosisByKey, diagnosisZone } from "@/lib/data/exercise-plan";
 import { isInjuryZone, type InjuryZoneKey } from "@/lib/data/injury-zones";
-import { BODY_LIMITS, BODY_SEXES, type BodyDetails, type BodyProfile, type BodyProfileInput, type BodySex } from "./body.types";
+import { BODY_LIMITS, BODY_SEXES, INTAKE_META, type BodyDetails, type BodyProfile, type BodyProfileInput, type BodySex, type IntakeInput } from "./body.types";
 
 /** Accepts numbers and strings like "72,5"; anything else is NaN. */
 function toNumber(v: unknown): number {
@@ -45,8 +46,17 @@ function zone(v: unknown): InjuryZoneKey {
 
 function details(body: BodyProfile, user: User): BodyDetails {
   const meta = user.user_metadata ?? {};
-  return { ...body, birthDate: typeof meta.birth_date === "string" ? meta.birth_date : null, injuryZone: isInjuryZone(meta.injury_zone) ? meta.injury_zone : null };
+  return {
+    ...body,
+    birthDate: typeof meta.birth_date === "string" ? meta.birth_date : null,
+    injuryZone: isInjuryZone(meta.injury_zone) ? meta.injury_zone : null,
+    diagnosisKey: diagnosisByKey(meta[INTAKE_META.diagnosisKey])?.key ?? null,
+    intakeAt: typeof meta[INTAKE_META.at] === "string" ? meta[INTAKE_META.at] : null,
+  };
 }
+
+/** Whether the account finished /ce-te-doare (read by AuthService to pick the next sign-up step). */
+export const intakeDone = (user: User) => typeof user.user_metadata?.[INTAKE_META.at] === "string";
 
 function validate(input: BodyProfileInput): Omit<BodyProfile, "updatedAt"> & { birthDate: string; injuryZone: InjuryZoneKey } {
   const { weightKg: w, heightCm: h } = BODY_LIMITS;
@@ -80,8 +90,31 @@ export class BodyProfileService {
     const user = await this.patient();
     const { birthDate, injuryZone, ...row } = validate(input);
     const body = await this.bodies.upsert(user.id, row);
-    const r = await this.auth.updateMetadata({ birth_date: birthDate, injury_zone: injuryZone });
+    // A diagnosis from /ce-te-doare belongs to one zone: picking another zone later (on /profil) drops it.
+    const dx = diagnosisByKey(user.user_metadata?.[INTAKE_META.diagnosisKey]);
+    const dropDx = dx && diagnosisZone(dx) !== injuryZone ? { [INTAKE_META.diagnosisKey]: null, [INTAKE_META.diagnosisText]: null } : {};
+    const r = await this.auth.updateMetadata({ birth_date: birthDate, injury_zone: injuryZone, ...dropDx });
     if (r.error) throw new AppError(500, "metadata_failed", "Nu am putut salva zona accidentată. Încearcă din nou.");
+    return details(body, r.data.user);
+  }
+
+  /** Saves the sign-up step /ce-te-doare: the diagnosis (or none) and that the step is done. A diagnosis moves the
+   * injured zone to its own zone, so the Overview and the profile agree. Needs the body data first. */
+  async saveIntake(input: IntakeInput): Promise<BodyDetails> {
+    const user = await this.patient();
+    const body = await this.bodies.findByUserId(user.id);
+    if (!body) throw new AppError(409, "body_profile_missing", "Completează întâi datele corporale.");
+    const key = typeof input.diagnosisKey === "string" ? input.diagnosisKey : null;
+    if ((input.diagnosisKey != null && key === null) || (key !== null && !diagnosisByKey(key))) throw badRequest("invalid_diagnosis", "Alege diagnosticul din listă.");
+    const d = diagnosisByKey(key);
+    const text = d && typeof input.diagnosisText === "string" ? input.diagnosisText.trim().slice(0, 500) || null : null;
+    const r = await this.auth.updateMetadata({
+      [INTAKE_META.diagnosisKey]: d?.key ?? null,
+      [INTAKE_META.diagnosisText]: text,
+      [INTAKE_META.at]: new Date().toISOString(),
+      ...(d ? { injury_zone: diagnosisZone(d) } : {}),
+    });
+    if (r.error) throw new AppError(500, "metadata_failed", "Nu am putut salva răspunsurile. Încearcă din nou.");
     return details(body, r.data.user);
   }
 

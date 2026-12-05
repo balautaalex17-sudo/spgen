@@ -5,7 +5,6 @@
 // and resizes to the open tab,
 // Help apart on the right as an outlined pill, a hairline, then the account. Shared by every patient tab.
 import { CircleHelp, ClipboardList, LayoutGrid, Lock, ShoppingBag, Video } from "lucide-react";
-import { UPGRADE_PATH } from "@/lib/plan-access";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -79,7 +78,7 @@ export function TopBar({
   help?: BarTab;
   menuItems?: { href: string; label: string }[];
   home?: string;
-  /** Views the plan doesn't include: their tabs show a lock and lead to the upgrade page. */
+  /** Views the plan doesn't include: their tabs show a lock and open blurred (overview.tsx, today/pro-lock.tsx). */
   locked?: readonly string[];
 }) {
   // The real account when signed in; the sample person (passed in) when not.
@@ -150,7 +149,7 @@ export function TopBar({
             return (
               <li key={t.view} className="relative">
                 <AppLink
-                  href={locked.includes(t.view) ? UPGRADE_PATH : `#${t.view}`}
+                  href={`#${t.view}`}
                   title={locked.includes(t.view) ? "Inclus în Pro" : undefined}
                   aria-current={on ? "page" : undefined}
                   data-ref={on ? "nav-on" : `nav-${t.view}`}
@@ -166,7 +165,7 @@ export function TopBar({
         </ul>
         </div>
         <AppLink
-          href={locked.includes(help.view) ? UPGRADE_PATH : `#${help.view}`}
+          href={`#${help.view}`}
           title={locked.includes(help.view) ? "Inclus în Pro" : undefined}
           aria-current={helpOn ? "page" : undefined}
           data-ref={helpOn ? "nav-on" : `nav-${help.view}`}

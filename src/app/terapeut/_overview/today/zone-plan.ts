@@ -1,60 +1,65 @@
 "use client";
-// The Overview's exercise list for the patient's injured zone (src/lib/data/injury-zones.ts), cut to the plan:
-// Basic sees the first BASIC_ZONE_EXERCISES, Pro all of them. Shared by the desktop stage and the phone layout.
-import { exerciseBySlug } from "@/lib/data/catalog";
-import { BASIC_ZONE_EXERCISES, INJURY_ZONES, injuryZone, type InjuryZoneKey } from "@/lib/data/injury-zones";
-import { useInjuryZone, usePlanTier, type Tier } from "@/lib/plan-access";
+// The Overview's exercise list (desktop stage and phone layout): the patient's list from src/lib/data/exercise-plan.ts
+// (the diagnosis given on /ce-te-doare, else the injured zone's 8), cut to the plan: Basic opens the first
+// BASIC_ZONE_EXERCISES and shows the rest blurred, Pro opens all of them.
+import { exercisePlan, openCount, type PlanExercise } from "@/lib/data/exercise-plan";
+import { INJURY_ZONES, type InjuryZoneKey } from "@/lib/data/injury-zones";
+import { useDiagnosisKey, useInjuryZone, usePlanTier, type Tier } from "@/lib/plan-access";
 import { bestFrame } from "./body";
 
-export type ZoneItem = {
-  key: string;
-  name: string;
-  dose: string;
-  works: string;
-  steps: string[];
-  /** What the camera checks; null when the exercise has no camera analysis in the catalog yet. */
-  targets: { label: string; value: string }[] | null;
-  /** Catalog slug: the exercise and camera pages exist only for these. */
-  slug: string | null;
-  masks: string[];
-  frame: number;
-};
+export type ZoneItem = PlanExercise & { frame: number };
 
 /** Every body mask any zone colours, preloaded once. */
 export const ZONE_MASKS = [...new Set(INJURY_ZONES.flatMap((z) => z.masks))];
 
-const cache = new Map<InjuryZoneKey, ZoneItem[]>();
-export function zoneItems(key: InjuryZoneKey): ZoneItem[] {
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const z = injuryZone(key);
-  const frame = z.masks.length ? bestFrame(z.masks) : 0;
-  const items = z.exercises.map((e): ZoneItem => {
-    const ex = e.slug ? exerciseBySlug(e.slug) : undefined;
-    return {
-      key: e.id,
-      name: e.name,
-      dose: e.dose,
-      works: e.works,
-      steps: ex?.steps?.length ? ex.steps : [e.how],
-      targets: ex?.targets?.length ? ex.targets : null,
-      slug: ex ? ex.slug : null,
-      masks: z.masks,
-      frame,
-    };
-  });
-  cache.set(key, items);
-  return items;
+const frames = new Map<string, number>();
+/** A list exercise with the turntable frame that best shows its muscles. */
+export function withFrame(e: PlanExercise): ZoneItem {
+  const k = e.masks.join(",");
+  if (!frames.has(k)) frames.set(k, e.masks.length ? bestFrame(e.masks) : 0);
+  return { ...e, frame: frames.get(k)! };
 }
 
-export type ZonePlan = { zone: InjuryZoneKey; zoneName: string; tier: Tier | null; pro: boolean; items: ZoneItem[]; total: number; hidden: number };
+const cache = new Map<string, ZoneItem[]>();
+function planItems(zone: InjuryZoneKey, dx: string | null) {
+  const p = exercisePlan(zone, dx);
+  const key = `${p.zone}|${p.diagnosis?.key ?? ""}`;
+  if (!cache.has(key)) cache.set(key, p.all.map(withFrame));
+  return { p, all: cache.get(key)! };
+}
 
-/** The signed-in patient's zone and plan, and the exercises that plan shows. Basic while the plan loads. */
+export type ZonePlan = {
+  zone: InjuryZoneKey;
+  /** The list's name: the diagnosis's, else the zone's. */
+  zoneName: string;
+  diagnosisKey: string | null;
+  tier: Tier | null;
+  pro: boolean;
+  /** The exercises the plan opens. */
+  items: ZoneItem[];
+  /** The rest, shown blurred on Basic (empty on Pro). */
+  locked: ZoneItem[];
+  total: number;
+  hidden: number;
+};
+
+/** The signed-in patient's list and plan, and the exercises that plan opens. Basic while the plan loads. */
 export function useZonePlan(): ZonePlan {
   const zone = useInjuryZone();
+  const dx = useDiagnosisKey();
   const tier = usePlanTier();
   const pro = tier === "pro";
-  const all = zoneItems(zone);
-  const items = pro ? all : all.slice(0, BASIC_ZONE_EXERCISES);
-  return { zone, zoneName: injuryZone(zone).name, tier, pro, items, total: all.length, hidden: all.length - items.length };
+  const { p, all } = planItems(zone, dx);
+  const n = openCount(pro, all.length);
+  return {
+    zone: p.zone,
+    zoneName: p.title,
+    diagnosisKey: p.diagnosis?.key ?? null,
+    tier,
+    pro,
+    items: all.slice(0, n),
+    locked: all.slice(n),
+    total: all.length,
+    hidden: all.length - n,
+  };
 }
