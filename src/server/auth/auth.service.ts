@@ -1,6 +1,7 @@
 import "server-only";
 import type { AuthError } from "@supabase/supabase-js";
 import { AppError, badRequest, unauthorized } from "@/server/http/errors";
+import type { BodyProfileRepository } from "@/server/body/body.repository";
 import type { ProfileRepository } from "@/server/profiles/profile.repository";
 import type { AuthRepository, AuthResult } from "./auth.repository";
 import { ACCOUNT_ROLES, type Account, type AccountRole, type LoginInput, type PinInput, type Profile, type RegisterInput } from "./auth.types";
@@ -11,6 +12,8 @@ const PIN_RE = /^\d{6,10}$/;
 
 /** Where each kind of account lands after signing in. */
 export const HOME_BY_ROLE: Record<AccountRole, string> = { user: "/program", trainer: "/terapeut" };
+/** Patients who have not entered sex, age, weight and height yet go here first. */
+export const BODY_PROFILE_PATH = "/date-corporale";
 
 /** Supabase Auth error codes → what the user reads. Unknown codes fall back to a generic message. */
 const AUTH_ERRORS: Record<string, { status: number; message: string }> = {
@@ -70,13 +73,12 @@ function role(raw: string): AccountRole {
   return raw as AccountRole;
 }
 
-const toAccount = (p: Profile): Account => ({ ...p, redirectTo: HOME_BY_ROLE[p.role] });
-
 /** Sign-up with an emailed PIN, sign-in, and password reset with an emailed PIN. */
 export class AuthService {
   constructor(
     private readonly auth: AuthRepository,
     private readonly profiles: ProfileRepository,
+    private readonly bodies: BodyProfileRepository,
   ) {}
 
   /** Creates the account (unconfirmed) and has Supabase email the confirmation PIN. */
@@ -133,12 +135,17 @@ export class AuthService {
     const user = await this.auth.currentUser();
     if (!user) return null;
     const profile = await this.profiles.findById(user.id);
-    return profile ? toAccount(profile) : null;
+    return profile ? this.toAccount(profile) : null;
   }
 
   private async accountFor(userId: string): Promise<Account> {
     const profile = await this.profiles.findById(userId);
     if (!profile) throw new AppError(500, "profile_missing", "Contul nu are profil. Scrie-ne și rezolvăm.");
-    return toAccount(profile);
+    return this.toAccount(profile);
+  }
+
+  private async toAccount(p: Profile): Promise<Account> {
+    const needsBodyProfile = p.role === "user" && !(await this.bodies.findByUserId(p.id));
+    return { ...p, needsBodyProfile, redirectTo: needsBodyProfile ? BODY_PROFILE_PATH : HOME_BY_ROLE[p.role] };
   }
 }

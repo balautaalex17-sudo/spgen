@@ -1,15 +1,15 @@
-// Browser side of /api/auth/*. Every call returns { ok, data } or { ok: false, error } and never throws.
+// Browser side of /api/auth/* and /api/profile/*. Every call returns { ok, data } or { ok: false, error } and never throws.
 export type AccountRole = "user" | "trainer";
-export type Account = { id: string; email: string; fullName: string; role: AccountRole; createdAt: string; redirectTo: string };
+export type Account = { id: string; email: string; fullName: string; role: AccountRole; createdAt: string; needsBodyProfile: boolean; redirectTo: string };
 export type ApiError = { code: string; message: string };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
 export const ROLE_LABEL: Record<AccountRole, string> = { user: "Pacient", trainer: "Kinetoterapeut" };
 
-async function call<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
+export async function apiCall<T>(url: string, method: "GET" | "POST" | "PUT", body?: unknown): Promise<ApiResult<T>> {
   try {
-    const res = await fetch(`/api/auth/${path}`, {
-      method: body === undefined ? "GET" : "POST",
+    const res = await fetch(url, {
+      method,
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
@@ -21,6 +21,8 @@ async function call<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
     return { ok: false, error: { code: "network", message: "Nu am putut ajunge la server. Verifică internetul." } };
   }
 }
+
+const call = <T>(path: string, body?: unknown) => apiCall<T>(`/api/auth/${path}`, body === undefined ? "GET" : "POST", body);
 
 export const authApi = {
   register: (b: { email: string; password: string; fullName: string; role: AccountRole }) => call<{ email: string }>("register", b),

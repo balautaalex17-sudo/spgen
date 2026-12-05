@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, Ruler } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The real signed-in account (Supabase), next to the sample data. Signed out: a link to sign in.
- * Signed in: the initial, and a menu with name, email, role and sign-out.
+ * Signed in: the initial, and a menu with name, email, role, body data (patients) and sign-out.
  */
 export function AccountMenu({ className, align = "end", side = "bottom" }: { className?: string; align?: "start" | "end"; side?: "top" | "bottom" }) {
   const router = useRouter();
@@ -52,6 +52,12 @@ export function AccountMenu({ className, align = "end", side = "bottom" }: { cla
           <div className="truncate text-[12.5px] text-ink-2">{account.email}</div>
           <div className="mt-2 inline-flex rounded-full bg-sunken px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-2">{ROLE_LABEL[account.role]}</div>
         </div>
+        {account.role === "user" && (
+          <Link href="/date-corporale" className="mt-2 flex h-9 items-center gap-2 rounded-xl px-2 text-[13.5px] font-semibold text-ink hover:bg-sunken">
+            <Ruler className="size-4" aria-hidden />
+            {account.needsBodyProfile ? "Completează datele tale" : "Datele tale"}
+          </Link>
+        )}
         <button type="button" onClick={logout} className="flex h-9 items-center gap-2 rounded-xl px-2 text-[13.5px] font-semibold text-ink hover:bg-sunken">
           <LogOut className="size-4" aria-hidden />
           Ieși din cont

@@ -17,6 +17,7 @@ Next.js 16 (App Router, `src/`, TypeScript, Tailwind 4, ESLint). Repo: github.co
 - `src/proxy.ts` only refreshes the session cookie; pages are not guarded. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`.env.example`). The live room still keys off `NEXT_PUBLIC_SUPABASE_ANON_KEY`, left unset so it stays local.
 - Testing PINs without email: seed a user in `auth.users` with `confirmation_token` (or `recovery_token` + `recovery_sent_at`) = `encode(digest(email || '123456','sha224'),'hex')`; then `123456` verifies. Supabase rejects `example.com` at sign-up.
 - Pages: `/autentificare`, `/inregistrare`, `/parola-uitata` in `src/app/(auth)/`; `AccountMenu` in both shells.
+- Body data (patients only): `public.body_profiles` (sex, age_years, weight_kg, height_cm; migration `20261205010000_body_profiles.sql`), layers in `src/server/body/`, API `GET`/`PUT /api/profile/body` (403 `patients_only` for trainers), page `/date-corporale`. `Account.needsBodyProfile` sends patients without a row there instead of `/program` after confirm/login; limits live in `body.types.ts` and the table's CHECKs, keep them equal.
 
 ## Lobby app (branch `feat/lobby-app`, worktree `projects/spgen-lobby`)
 - The main checkout `projects/spgen` may be in use by another session on another branch: work on Lobby in this worktree, never switch branches there.
