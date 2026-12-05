@@ -1,0 +1,13 @@
+import { createRequire } from "node:module";
+import fs from "node:fs";
+const require = createRequire("C:/Users/cycla/Documents/Bussines/projects/spgen-lobby/work/meeting-check/package.json");
+const { chromium } = require("playwright");
+const m = JSON.parse(fs.readFileSync("manifest.json"));
+const [a,z]=[+process.argv[2],+process.argv[3]];
+const html = `<body style="margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;width:1500px;font:13px sans-serif">`+m.slice(a,z).map(e=>`<div><img src="${e.file}" style="width:100%;height:520px;object-fit:contain;background:#ddd"><br>${e.file}</div>`).join("");
+fs.writeFileSync("fs.html",html);
+const b = await chromium.launch({ channel: "msedge" });
+const p = await b.newPage({ viewport: { width: 1500, height: 900 } });
+await p.goto("file:///C:/Users/cycla/Documents/Bussines/projects/spgen-lobby/work/kineto/refs-pacienti/scout-b/fs.html"); await p.waitForTimeout(1500);
+await p.screenshot({ path: process.argv[4], fullPage: true, type: "jpeg", quality: 80 });
+await b.close();

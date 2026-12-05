@@ -1,0 +1,142 @@
+[
+ {
+  "file": "a-01-carepatron-clients-list.png",
+  "product": "Carepatron",
+  "screen": "list",
+  "page_url": "https://help.carepatron.com/en/articles/11899053-create-client-custom-views",
+  "image_url": "https://downloads.intercomcdn.com/i/o/vhn1y383/2781011736/44bbf3b7eb2ebb22e3fdfc08558f/image.png",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "Carepatron web Clients page: '9 Clients' count, search box, filter chips (Tags, Team, Status, Type, View, More filters), table with checkbox, Client name, Type pill, Status pill, Assigned Team avatar, Date of birth; a Type dropdown (All types/Individual/Dependent) is open; dark navy sidebar, light content."
+ },
+ {
+  "file": "a-02-carepatron-clients-columns.png",
+  "product": "Carepatron",
+  "screen": "list",
+  "page_url": "https://help.carepatron.com/en/articles/11899053-create-client-custom-views",
+  "image_url": "https://downloads.intercomcdn.com/i/o/vhn1y383/2781012718/a7a51e7b45d1588012caab5f2184/image.png",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "Same Carepatron Clients table with the 'Show columns' panel open (search columns, Show/Hidden columns with Type toggled hidden) so only Client name, Status and Assigned Team remain."
+ },
+ {
+  "file": "a-03-carepatron-ipad-clients-table.jpg",
+  "product": "Carepatron",
+  "screen": "list",
+  "page_url": "https://apps.apple.com/us/app/id1667471086",
+  "image_url": "(App Store iPad screenshot 4) https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/cf/a9/81/cfa981b9-9fb1-8275-634d-531dfbf97e0d/44f27ad1-7916-4f66-822a-e5e6dbc93f4f_Simulator_Screen_Shot_-_iPad_Pro__U002812.9-inch_U0029__U00286th_generation_U0029_-_2023-01-31_at_12.01.11.png",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "Carepatron iPad app Clients screen: search, three filter dropdowns (tags, staff, status), table of clients with name, phone, email, colourful tag pills, Active status and assigned-staff avatars; Import and New client buttons top right."
+ },
+ {
+  "file": "a-04-coachrx-client-list-invite.png",
+  "product": "CoachRx",
+  "screen": "list",
+  "page_url": "https://intercom.help/coachrx/en/articles/5497908-how-do-i-resend-a-client-invite",
+  "image_url": "https://downloads.intercomcdn.com/i/o/376691492/1da965a86722d072185c17c4/Screen+Shot+2021-08-16+at+2.53.50+PM.png",
+  "real_or_concept": "real product",
+  "annotated": true,
+  "what_it_shows": "CoachRx Clients tab (dark top bar, light body): Active/Archived tabs, table with avatar+name+last consult, Exercise Due and Lifestyle Due pills, compliance columns, Tags; a pending-invite row has its row menu open (Edit Profile, View Intake Form, Transfer, Resend Invite highlighted with a box, Copy Invite Link, Send Message). Help-article highlight box present."
+ },
+ {
+  "file": "a-05-westrive-invited-clients.png",
+  "product": "WeStrive",
+  "screen": "list",
+  "page_url": "https://intercom.help/westrive/en/articles/6539358-how-do-i-add-a-client-s-email-if-i-originally-only-added-them-by-their-name",
+  "image_url": "https://downloads.intercomcdn.com/i/o/576314477/317a04020a2b31e793afe9c2/CleanShot+2022-09-07+at+11.09.42%402x.png",
+  "real_or_concept": "real product",
+  "annotated": true,
+  "what_it_shows": "WeStrive Clients sidebar (All Clients, Pending, Invited, Archived, Client Reminders) beside an 'Invited' list with a search field and one row (client name, Edit, Cancel Invite); two orange help-article arrows drawn on it."
+ },
+ {
+  "file": "a-06-quickcoach-clients-list-group-filter.webp",
+  "product": "QuickCoach",
+  "screen": "list",
+  "page_url": "https://help.quickcoach.fit/programs-workouts/group-sign-up-links.html",
+  "image_url": "https://help.quickcoach.fit/images/group-sign-up-links-02.webp",
+  "real_or_concept": "real product",
+  "annotated": true,
+  "what_it_shows": "QuickCoach Clients page: title and subtitle, search, 'Active' status dropdown and a client-group dropdown open (All clients, Morning Crew (2), Create/Edit/Share group), 'Notify clients' and 'Add a Client' buttons, table of clients with last comment, status toggle and action icons; red help arrow drawn on 'Share Morning Crew'."
+ },
+ {
+  "file": "a-07-simplepractice-ipad-clients-list-detail.jpg",
+  "product": "SimplePractice",
+  "screen": "list+detail",
+  "page_url": "https://apps.apple.com/us/app/id738207604",
+  "image_url": "(App Store iPad screenshot 3, PMM_MobileApp_iPad_03.png) https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/dd/67/0c/dd670c52-31c6-95cf-6be8-bcc6838f6d2a/PMM_MobileApp_iPad_03.png",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "SimplePractice iPad app inside a yellow marketing frame with caption 'Access client information anytime': a Clients column (search, names with Adult/Couple tags and next appointment) beside a blue client-detail header (Jamie Appleseed, call/mail/message icons) and rows for next appointment, notes, files, billing, contacts."
+ },
+ {
+  "file": "a-08-hevy-coach-clients-list.jpg",
+  "product": "Hevy Coach",
+  "screen": "list",
+  "page_url": "https://apps.apple.com/us/app/id6502961756",
+  "image_url": "(App Store iPhone screenshot 2) https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/18/71/bd/1871bde6-c69c-51d0-83f9-7d1868bd4294/886362db-b7ea-4d70-bb3f-cc610722f5d4_screenshot01.png",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "Hevy Coach iPhone app Clients screen in a light-blue marketing frame ('Access Program Details'): search clients and rows with avatar, client name, program name and week, chevron."
+ },
+ {
+  "file": "a-09-quickcoach-add-client-form.webp",
+  "product": "QuickCoach",
+  "screen": "add-client",
+  "page_url": "https://help.quickcoach.fit/getting-started/invite-your-first-client.html",
+  "image_url": "https://help.quickcoach.fit/images/quickcoach-in-2-minutes-06.webp",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "QuickCoach 'Add Client' page, light and spacious: breadcrumb Clients > Add Client, Personal Details card with first name, last name, phone (with flag) and email fields and a full-width dark-blue 'Create client' button."
+ },
+ {
+  "file": "a-10-quickcoach-send-link-prompt.webp",
+  "product": "QuickCoach",
+  "screen": "add-client",
+  "page_url": "https://help.quickcoach.fit/clients-check-ins/send-clients-their-account.html",
+  "image_url": "https://help.quickcoach.fit/images/send-clients-their-account-06.webp",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "QuickCoach plan page with a centred modal 'Jordan hasn't got their link yet' offering 'Send link' (primary) and 'Not now', plus a 'Copy link instead' text link, over a dimmed plan builder."
+ },
+ {
+  "file": "a-11-simplepractice-ipad-create-client.jpg",
+  "product": "SimplePractice",
+  "screen": "add-client",
+  "page_url": "https://apps.apple.com/us/app/id738207604",
+  "image_url": "(App Store iPad screenshot 7, PMM_MobileApp_iPad_07.png) https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/44/94/87/449487bb-c824-0c5b-8325-a3d729e6a48b/PMM_MobileApp_iPad_07.png",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "SimplePractice iPad 'Create client' sheet in a yellow marketing frame ('Create new clients on-the-go'): Adult/Minor/Couple tabs, name, phone, email fields, client status Active/Prospective, billing type, over the dimmed Clients list."
+ },
+ {
+  "file": "a-12-quickcoach-client-link-annotated.webp",
+  "product": "QuickCoach",
+  "screen": "code",
+  "page_url": "https://help.quickcoach.fit/clients-check-ins/send-clients-their-account.html",
+  "image_url": "https://help.quickcoach.fit/images/send-clients-their-account-04.webp",
+  "real_or_concept": "real product",
+  "annotated": true,
+  "what_it_shows": "QuickCoach client page (Quincy Whiskers) with the client's private link in a field with copy icon and a 'Send client their account' button, outlined with a red box and an arrow labelled 'Click their link to copy it'; plan counts (Drafts, Upcoming, Skipped, Completed) below. A link, not a numeric code."
+ },
+ {
+  "file": "a-13-quickcoach-client-link-send-url.webp",
+  "product": "QuickCoach",
+  "screen": "code",
+  "page_url": "https://help.quickcoach.fit/getting-started/invite-your-first-client.html",
+  "image_url": "https://help.quickcoach.fit/images/quickcoach-in-2-minutes-10.webp",
+  "real_or_concept": "real product",
+  "annotated": false,
+  "what_it_shows": "Top of a QuickCoach client page (Jordan Lee): large name, the private URL in a field with copy and open icons, a blue 'Send client their URL' button, and a row of quiet action buttons. A link, not a numeric code; clean, no annotation."
+ },
+ {
+  "file": "a-14-gimkit-host-join-code.gif",
+  "product": "Gimkit",
+  "screen": "code",
+  "page_url": "https://help.gimkit.com/en/article/qr-codes-18o943q",
+  "image_url": "https://storage.crisp.chat/users/helpdesk/website/bcd2637da11dc000/qr-code_1jnhgp4.gif",
+  "real_or_concept": "real product",
+  "annotated": true,
+  "what_it_shows": "Gimkit host screen (animated GIF, first frame): top banner 'Go to gimkit.com/join and enter code' with a big six-digit code 148773, a 'Start Game' button and a joined player name at the bottom; dark playful game scene, small red help box. The only true numeric join-code display I found; dark theme, a game not an app dashboard."
+ }
+]

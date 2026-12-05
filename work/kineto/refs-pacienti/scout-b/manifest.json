@@ -1,0 +1,162 @@
+[
+ {
+  "file": "b-01-medicate-patient-cards.png",
+  "title": "Patient List",
+  "designer": "Marina Ladzhun",
+  "screen": "list",
+  "page_url": "https://dribbble.com/shots/13893280-Patient-List",
+  "image_url": "https://cdn.dribbble.com/userupload/28090036/file/original-19b86e61e8b165868b2a31fdeba5ccd2.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Light Medicate patient list as a 4-column grid of cards with avatar, name, ID, diagnosis, date of birth and last visit; search, sort and filter controls, left sidebar, Patients (260) heading."
+ },
+ {
+  "file": "b-02-dental-patient-list.png",
+  "title": "Dental Website Application - Patient List & Details",
+  "designer": "Sans Brothers",
+  "screen": "list+detail",
+  "page_url": "https://dribbble.com/shots/23494412-Dental-Website-Application-Patient-List-Details",
+  "image_url": "https://cdn.dribbble.com/userupload/12624354/file/original-c788efe692ad24d6daf27eaa171a0dec.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Light dental app with a Patient Queue list (avatars, registered dates, All/Oldest/Newest tabs) beside a detail pane with basic info, appointment schedule, treatment history table and documents."
+ },
+ {
+  "file": "b-03-share-project-qr.png",
+  "title": "Share Project Link and QR-Code Pop-up",
+  "designer": "Anna Helyk",
+  "screen": "code",
+  "page_url": "https://dribbble.com/shots/23994961-Share-Project-Link-and-QR-Code-Pop-up",
+  "image_url": "https://cdn.dribbble.com/userupload/14064538/file/original-33d304a2970c37a6a73c7a5647eb70a6.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Share Project popup with a QR code, Copy QR-code button, Copy Link and social share icons, over a blurred projects table (light, lavender)."
+ },
+ {
+  "file": "b-04-patient-invite-link.png",
+  "title": "Sharing",
+  "designer": "unknown",
+  "screen": "code",
+  "page_url": "https://dribbble.com/shots/24256410-Sharing",
+  "image_url": "https://cdn.dribbble.com/userupload/14822457/file/original-d20ac28f713e134984fe3894dddb1872.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Modal 'Invitation link for patients': clinic selector, QR code with print and download buttons, copyable invitation link, and an email field with Send invitation button."
+ },
+ {
+  "file": "b-05-add-client-modal.png",
+  "title": "Add client modal - Accounting Software",
+  "designer": "Omar Faruk",
+  "screen": "add-client",
+  "page_url": "https://dribbble.com/shots/25299512-Add-client-modal-Accounting-Software",
+  "image_url": "https://cdn.dribbble.com/userupload/17904651/file/original-54e17fb3fbd5075c87000fde7bec8098.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Add client modal with avatar, first/last name, company, email, phone, country fields plus a Client Settings column (payment reminders), over a dimmed accounting dashboard."
+ },
+ {
+  "file": "b-06-team-settings-invite.jpg",
+  "title": "Team Settings - Invite Members",
+  "designer": "Golo",
+  "screen": "code",
+  "page_url": "https://dribbble.com/shots/25534774-Team-Settings-Invite-Members",
+  "image_url": "https://cdn.dribbble.com/userupload/19303040/file/original-a4c018b78908154484ea3f9579202ab8.jpg?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Team Settings page with an email invite bar (role selector, Invite button, copy invitation link, upload CSV) above Invited, Guest and Member tables with dates, roles and status."
+ },
+ {
+  "file": "b-07-inactive-clients.jpg",
+  "title": "Fitness Inactive Clients Dashboard",
+  "designer": "Anuwar Hossen",
+  "screen": "list",
+  "page_url": "https://dribbble.com/shots/25737003-Fitness-Inactive-Clients-Dashboard",
+  "image_url": "https://cdn.dribbble.com/userupload/41488998/file/original-c16562792212becc415518f5f17a86ac.jpg?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Gym client management table 'Inactive Clients': checkbox, avatar and name, date, groups, goal, trend days, status chip, row actions, filters, Add client button, pagination, left nav."
+ },
+ {
+  "file": "b-08-clovo-invite-member.png",
+  "title": "Clovo CRM - Invite New Member Design",
+  "designer": "Filllo - SaaS Design Agency",
+  "screen": "add-client",
+  "page_url": "https://dribbble.com/shots/25959729-Clovo-CRM-Invite-New-Member-Design",
+  "image_url": "https://cdn.dribbble.com/userupload/43108376/file/original-7f394a5b852e58c05649f186e2857ad5.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Clovo 'Invite a member' page: pending invitations (avatars with delete) above a grid of 18 workspace members with name, email, Owner tag and menu; settings nav at left."
+ },
+ {
+  "file": "b-09-wellforma-trainer.png",
+  "title": "📊 Wellforma – Fitness Trainer Dashboard UI",
+  "designer": "Bhavesh",
+  "screen": "list+detail",
+  "page_url": "https://dribbble.com/shots/26395884--Wellforma-Fitness-Trainer-Dashboard-UI",
+  "image_url": "https://cdn.dribbble.com/userupload/44486110/file/8f2c4314f0351ae67ee4dafc2c2f3e28.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Light Wellforma trainer dashboard with Clients nav, KPI cards (total clients, revenue, upcoming sessions), progress line chart, client badge card with View Profile and Chat, recent sessions table."
+ },
+ {
+  "file": "b-10-add-participant.png",
+  "title": "Add Participant Input form",
+  "designer": "Azmir Sheikh",
+  "screen": "add-client",
+  "page_url": "https://dribbble.com/shots/26642565-Add-Participant-Input-form",
+  "image_url": "https://cdn.dribbble.com/userupload/45286196/file/ce74211d5e217469059aba471435bb9f.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Add Participants modal form (name, date of birth, language, gender, primary diagnosis, coordinator, email, phone, contact method) over a dimmed health dashboard."
+ },
+ {
+  "file": "b-11-fitness-members.png",
+  "title": "Fitness Member Management Dashboard",
+  "designer": "Orbix Studio LLC",
+  "screen": "list+detail",
+  "page_url": "https://dribbble.com/shots/26662089-Fitness-Member-Management-Dashboard",
+  "image_url": "https://cdn.dribbble.com/userupload/45349718/file/597fbc65c02c77ff2ba8883a5b542394.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Fitness members table (profile, email, plan type, activity level, last check-in, assigned trainer, View Profile button) next to a member profile card and attendance, nutrition and fitness gauges."
+ },
+ {
+  "file": "b-12-untitled-invite-qr.jpg",
+  "title": "Invite modal — Untitled UI",
+  "designer": "Jordan Hughes",
+  "screen": "code",
+  "page_url": "https://dribbble.com/shots/26916034-Invite-modal-Untitled-UI",
+  "image_url": "https://cdn.dribbble.com/userupload/46163030/file/5213ff7998cd8c93260aff15a8635d00.jpg?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Invite modal: share link field, mobile-app section with phone SMS field and QR code, invite-by-email field with Send invite, and a list of invited members with Pending tags and roles."
+ },
+ {
+  "file": "b-13-recently-registered.png",
+  "title": "Table List UI for SaaS Dashboard - Ticky Admin UX Design",
+  "designer": "Rakibul Ism",
+  "screen": "code",
+  "page_url": "https://dribbble.com/shots/26974116-Table-List-UI-for-SaaS-Dashboard-Ticky-Admin-UX-Design",
+  "image_url": "https://cdn.dribbble.com/userupload/46354038/file/0538cb99218f2b40422802a5bca046f5.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Small 'Recently Registered' card: four rows with avatar, name, relative time (5s, 21h, 2 Week Ago), a menu button, and a View All button."
+ },
+ {
+  "file": "b-14-wellbeing-patient-list.png",
+  "title": "Patient Profile & Wellness Dashboard",
+  "designer": "Nasim",
+  "screen": "list+detail",
+  "page_url": "https://dribbble.com/shots/27548013-Patient-Profile-Wellness-Dashboard",
+  "image_url": "https://cdn.dribbble.com/userupload/48345129/file/ea776c3e7f16a8632e7e72d1c7910acb.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Light Wellbeing app: Patient Lists (817) search column with avatars on the left, patient overview with vitals cards, functional status bars, to-do list and sleep chart, and a patient info panel on the right."
+ },
+ {
+  "file": "b-15-coachiq-client-credits.png",
+  "title": "CoachIQ Client Credits, Session Packs & Balance | SaaS Web App (page not opened: bot check)",
+  "designer": "unknown",
+  "screen": "list+detail",
+  "page_url": "https://dribbble.com/shots/27711172-CoachIQ-Client-Credits-Session-Packs-Balance-SaaS-Web-App",
+  "image_url": "https://cdn.dribbble.com/userupload/48947713/file/5ea42f5693169e49bc87a3ce9bdbbbb0.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "CoachIQ client page: client header (name, Gold member, Active, contact), tabs Balance/Purchases/Usage/Expiring, Add credits button, available credits card with progress bar, active session packs."
+ },
+ {
+  "file": "b-16-dentify-directory.png",
+  "title": "Simplifying Dental Clinic Operations: Patient Data Management (page not opened: bot check)",
+  "designer": "unknown",
+  "screen": "list+detail",
+  "page_url": "https://dribbble.com/shots/27825851-Simplifying-Dental-Clinic-Operations-Patient-Data-Management",
+  "image_url": "https://cdn.dribbble.com/userupload/49380729/file/still-eebd307c5b23ea96a375d64cad4c686e.png?resize=1600x1200&vertical=center",
+  "real_or_concept": "concept",
+  "what_it_shows": "Dentify Patients page: search and filters, patient directory table (patient, last visit, next visit, status chips) with a selected-patient detail panel (visit history, Book visit button), light mint accent."
+ }
+]

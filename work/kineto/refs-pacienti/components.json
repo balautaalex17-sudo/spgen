@@ -1,0 +1,120 @@
+[
+ {
+  "n": 1951,
+  "key": "untitled-table",
+  "url": "https://www.untitledui.com/react/components/tables",
+  "sel": "div.overflow-hidden.rounded-xl.ring-secondary",
+  "nth": 0
+ },
+ {
+  "n": 1952,
+  "key": "heroui-table-cells",
+  "url": "https://www.heroui.com/docs/components/table",
+  "heading": "Custom Cells",
+  "sel": ".preview[data-name]",
+  "find": "Worker ID",
+  "nth": 0
+ },
+ {
+  "n": 1953,
+  "key": "shadcn-dashboard-table",
+  "url": "https://ui.shadcn.com/view/new-york-v4/dashboard-01",
+  "sel": "[data-slot=tabs]",
+  "nth": 0,
+  "maxH": 720
+ },
+ {
+  "n": 1954,
+  "key": "shadcn-tasks",
+  "url": "https://ui.shadcn.com/examples/tasks",
+  "sel": "div.overflow-hidden.rounded-lg.border.bg-background",
+  "nth": 0,
+  "maxH": 760
+ },
+ {
+  "n": 1955,
+  "key": "baseui-autocomplete",
+  "url": "https://base-ui.com/react/components/autocomplete",
+  "sel": "[class*=Demo], [class*=demo], [data-demo]",
+  "nth": 2,
+  "act": "typeSearch",
+  "text": "a",
+  "inner": "input",
+  "pad": 8,
+  "padTop": 50,
+  "extendDown": 330
+ },
+ {
+  "n": 1956,
+  "key": "shadcn-sidebar-inbox",
+  "url": "https://ui.shadcn.com/view/new-york-v4/sidebar-09",
+  "sel": "body",
+  "nth": 0,
+  "maxH": 900
+ },
+ {
+  "n": 1957,
+  "key": "ark-clipboard",
+  "url": "https://ark-ui.com/docs/components/clipboard",
+  "sel": "[class*=preview], [class*=Preview], [data-part=preview], iframe",
+  "nth": 1
+ },
+ {
+  "n": 1958,
+  "key": "baseui-otp",
+  "url": "https://base-ui.com/react/components/otp-field",
+  "sel": "[class*=Demo], [class*=demo], [data-demo]",
+  "nth": 2,
+  "act": "typeCode",
+  "code": "482913"
+ },
+ {
+  "n": 1959,
+  "key": "shadcn-input-otp",
+  "url": "https://ui.shadcn.com/docs/components/input-otp",
+  "sel": "[data-slot=preview]",
+  "nth": 0,
+  "inner": "[data-slot=input-otp]",
+  "pad": 60
+ },
+ {
+  "n": 1960,
+  "key": "untitled-code-input",
+  "url": "https://www.untitledui.com/react/components/verification-code-inputs",
+  "sel": "[data-preview=true]",
+  "nth": 0,
+  "act": "typeCode",
+  "code": "482913"
+ },
+ {
+  "n": 1961,
+  "key": "heroui-input-otp",
+  "url": "https://www.heroui.com/docs/components/input-otp",
+  "sel": ".preview[data-name]",
+  "nth": 0,
+  "act": "typeCode",
+  "code": "482913"
+ },
+ {
+  "n": 1962,
+  "key": "untitled-invite-empty",
+  "url": "https://www.untitledui.com/react/components/tables",
+  "sel": "div.overflow-hidden.rounded-xl.ring-secondary",
+  "nth": 14
+ },
+ {
+  "n": 1963,
+  "key": "origin-notification-person",
+  "url": "https://coss.com/origin/notification",
+  "sel": "[data-slot=card], .group\\/item, [class*=border-dashed]",
+  "find": "Mary Palmer",
+  "nth": 0
+ },
+ {
+  "n": 1964,
+  "key": "origin-timeline-people",
+  "url": "https://coss.com/origin/timeline",
+  "sel": "[data-slot=comp-536]",
+  "nth": 0
+ }
+]

@@ -1,0 +1,34 @@
+{
+  "intro": "Componente React pentru pagina Pacienți, fiecare capturată din demo-ul ei live, de pe site-ul bibliotecii. Licențele au fost verificate pe GitHub azi. „drop in” înseamnă că merge așa cum e, cu ce avem deja instalat (sau cu pachetul numit); „read and port” înseamnă că o rescriem în stilul nostru. Lipsesc cele pe care le-ai văzut deja (Animated List, Avatar Stack, tab-urile Origin). Am scos Activity feed de la Untitled UI, pentru că e doar în varianta plătită. Codul 482913 din demo-uri l-am tastat eu.",
+  "groups": [
+    {
+      "title": "Lista de pacienți: tabel, taburi de filtru, căutare",
+      "items": [
+        { "n": 1951, "file": "1951-untitled-table.jpg", "url": "https://www.untitledui.com/react/components/tables", "kind": "Untitled UI React · MIT · read and port (react-aria-components + its own theme tokens)", "text": "Table of people: \"Team members\" with a \"100 users\" count, a photo with name and @handle, Active with a green dot, role, email, team pills with +4, delete and edit icons, numbered pages. The name cell could carry name plus diagnosis." },
+        { "n": 1952, "file": "1952-heroui-table-cells.jpg", "url": "https://www.heroui.com/docs/components/table", "kind": "HeroUI v3 · Apache-2.0 · read and port (@heroui/react + its styles)", "text": "Custom cells: an ID with a copy icon, a round avatar with name and email, role, a coloured status word (Inactive, Active, On Leave), round eye and edit buttons. White table on a light grey surface; the status colours would go." },
+        { "n": 1953, "file": "1953-shadcn-dashboard-table.jpg", "url": "https://ui.shadcn.com/blocks", "kind": "shadcn/ui block dashboard-01 · MIT · drop in, needs @tanstack/react-table and @dnd-kit", "text": "Tabs with counts in a grey track (Outline, Past Performance 3, Key Personnel 2, Focus Documents), Customize Columns and Add Section, then a table with drag handles, a type tag, status with an icon, two numbers, the reviewer or an \"Assign reviewer\" select, rows per page and pages. The counted tabs fit Toți / Genunchi / Umăr / Spate." },
+        { "n": 1954, "file": "1954-shadcn-tasks.jpg", "url": "https://ui.shadcn.com/examples/tasks", "kind": "shadcn/ui Tasks example · MIT · drop in, needs @tanstack/react-table", "text": "\"Welcome back!\" with one grey line, a \"Filter tasks...\" field, Status and Priority filter buttons with a plus, View and a black Add Task. Rows: ID, a tag, the title, status with an icon, priority with an arrow. The field plus two filter buttons is a whole Pacienți toolbar (search, zone, diagnosis)." },
+        { "n": 1955, "file": "1955-baseui-autocomplete.jpg", "url": "https://base-ui.com/react/components/autocomplete", "kind": "Base UI (already installed, 1.9.0) · MIT · drop in", "text": "Search field labelled \"Search tags\" with one letter typed and the matching items open under it. Unstyled, so it takes Lobby's look. For finding a patient by name or diagnosis as you type." },
+        { "n": 1956, "file": "1956-shadcn-sidebar-inbox.jpg", "url": "https://ui.shadcn.com/blocks/sidebar", "kind": "shadcn/ui block sidebar-09 · MIT · drop in (adds the shadcn Sidebar)", "text": "List and detail on one page: an icon rail, an Inbox column with search and an Unreads switch, each row a name, time, bold subject and a two-line preview. The right side shows grey loading bars until a row is picked (that is how the block ships)." }
+      ]
+    },
+    {
+      "title": "Codul de 6 cifre: îl arată kinetoterapeutul, îl tastează pacientul",
+      "items": [
+        { "n": 1957, "file": "1957-ark-clipboard.jpg", "url": "https://ark-ui.com/docs/components/clipboard", "kind": "Ark UI · MIT · drop in, needs @ark-ui/react", "text": "Therapist side. \"Copy this link\": a read-only field with the value and a square copy button beside it, which turns into a check once copied. The code would sit in the field. Ark is the library of the File Upload you picked." },
+        { "n": 1958, "file": "1958-baseui-otp.jpg", "url": "https://base-ui.com/react/components/otp-field", "kind": "Base UI (already installed) · MIT · drop in", "text": "Patient side. \"Verification code\": six square boxes, filled here with 4 8 2 9 1 3, and one hint line under them. Read-only, the same six boxes can show the therapist her own code." },
+        { "n": 1959, "file": "1959-shadcn-input-otp.jpg", "url": "https://ui.shadcn.com/docs/components/input-otp", "kind": "shadcn/ui · MIT · drop in, needs input-otp", "text": "Six slots joined into one rounded group, showing 1 2 3 4 5 6. Patient side for typing, or the therapist's code shown in one piece." },
+        { "n": 1960, "file": "1960-untitled-code-input.jpg", "url": "https://www.untitledui.com/react/components/verification-code-inputs", "kind": "Untitled UI React · MIT · read and port (input-otp + its theme)", "text": "\"Secure code\": six big tiles split 3 and 3 by a dash, 4 8 2 - 9 1 3, with a purple outline once filled and a hint line. The split makes a code easy to read aloud; purple would become ink." },
+        { "n": 1961, "file": "1961-heroui-input-otp.jpg", "url": "https://www.heroui.com/docs/components/input-otp", "kind": "HeroUI v3 · Apache-2.0 · read and port", "text": "\"Verify account\", \"We've sent a code to a****@gmail.com\", six white rounded tiles with a soft shadow on light grey (4 8 2 · 9 1 3) and \"Didn't receive a code? Resend\". The closest to Lobby's white cards on a near-white page." }
+      ]
+    },
+    {
+      "title": "Pacienți noi și asociați recent",
+      "items": [
+        { "n": 1962, "file": "1962-untitled-invite-empty.jpg", "url": "https://www.untitledui.com/react/components/tables", "kind": "Untitled UI React · MIT · read and port", "text": "Empty list: a row of faded portrait photos around a person-plus icon, \"Invite your first user\", one line, \"Create link\" and a purple \"Add user\". Under a \"Users\" header with Export CSV. Pacienți before anyone has linked, with the code in place of Create link." },
+        { "n": 1963, "file": "1963-origin-notification-person.jpg", "url": "https://coss.com/origin/notification", "kind": "Origin UI (coss.com, comp-295) · MIT · drop in", "text": "One card: a photo, \"Mary Palmer mentioned you in project-campaign-02.\", \"2 min ago\", a black Accept and an outlined Decline, a close X. Reads as \"Ana Pop vrea să se asocieze cu tine\" with accept or refuse." },
+        { "n": 1964, "file": "1964-origin-timeline-people.jpg", "url": "https://coss.com/origin/timeline", "kind": "Origin UI (coss.com, comp-536) · MIT · drop in", "text": "Four people on a thin vertical line, newest last: a photo, the name and what they did (\"opened a new issue\"), the message in a rounded box, \"15 minutes ago\". A recently linked list: who linked, with which diagnosis, when." }
+      ]
+    }
+  ]
+}
