@@ -35,6 +35,15 @@ browser ══ WebRTC audio/video ══▶ LiveKit Cloud  (media never touches 
 
 Dependencies: `livekit-client`, `@livekit/components-react`, `livekit-server-sdk`.
 
+## Exercise supervision
+
+The trainer picks the exercise in the header: **Genuflexiune pe un picior** (pistol squat), **Atingeri de umăr din plank** (shoulder taps), or **Fără supraveghere**. Every patient's browser then tracks its own camera with MediaPipe (the same model and scoring as `/demo`) and sends to the trainers only:
+
+- its skeleton, about 12 times a second (lossy data message), drawn over the patient's video tile with the wrong joints in red;
+- each finished rep or tap (reliable). A rep with a mistake flags the patient: red frame and note on the tile (what went wrong, which leg or hand, how many times), red name in the list, a count in the header and a short chime.
+
+The trainer corrects the patient by voice, then presses the red **Corectat** button (on the tile or in the list) to lower the flag. The site never tells the patient what to fix; patients see the exercise, where to put the camera and their own skeleton. Messages are JSON on topic `supervise` (`src/lib/meeting/supervise.ts`); state and the patient's tracker are in `_components/supervision.tsx`. A too-shallow squat is not flagged. Limits are `/demo`'s (`SQUAT_LIMITS`, `TAP_LIMITS` in `src/lib/motion.ts`).
+
 ## Environment
 
 ```
