@@ -12,6 +12,7 @@ export default function Page() {
       <BoneRender view="genunchi" />
       <BoneRender view="umar" />
       <BoneRender view="spate" />
+      <BoneRender view="glezna" />
     </div>
   );
 }

@@ -13,6 +13,8 @@ export const BONE_VIEWS = {
   umar: { position: [-0.42, 1.42, 0.62], target: [-0.17, 1.38, 0] },
   // The lumbar spine from behind (the arms hide it from the side), lit from the camera's side.
   spate: { position: [0.22, 1.08, -0.72], target: [0, 1.0, -0.06], backLight: true },
+  // The left ankle from the same front-side angle as the knee (Pacienți cards, 2026-12-05).
+  glezna: { position: [-0.215, 0.13, 0.54], target: [-0.09, 0.07, 0.02] },
 } as const;
 export type BoneView = keyof typeof BONE_VIEWS;
 
