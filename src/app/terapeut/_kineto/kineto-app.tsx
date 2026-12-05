@@ -2,10 +2,11 @@
 
 // The kineto (therapist) app at /terapeut, in the patient app's look (plan: docs/plan/kineto.md). Same 1920 x 900
 // stage scaled by innerWidth/1920, the same top bar with the therapist's tabs, and the open tab in the URL hash.
-// Built so far: Calendar (mock 1502), Meet (mock 1503) and Chat (mock 1505). Overview and Pacienți wait for Alex's
-// picks and say so in one line.
+// Built so far: Calendar (mock 1502, which also starts the live session since Meet was folded into it on
+// 2026-12-05) and Chat (mock 1505). Overview and Pacienți wait for Alex's picks and say so in one line.
+// Old /terapeut#meet links fall back to Calendar.
 import "@/components/lobby/tokens.css";
-import { ArrowRight, CalendarDays, LayoutGrid, MessageCircle, Users, Video } from "lucide-react";
+import { ArrowRight, CalendarDays, LayoutGrid, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { THERAPIST } from "@/lib/data/sample";
@@ -15,13 +16,11 @@ import { AREA, ZOOM } from "../_overview/today/today";
 import { T } from "../_overview/today/tokens";
 import { KinetoCalendar } from "./calendar";
 import { KinetoChat } from "./chat";
-import { KinetoMeet } from "./meet";
 
 const TABS: BarTab[] = [
   { view: "overview", label: "Overview", icon: LayoutGrid },
   { view: "pacienti", label: "Pacienți", icon: Users },
   { view: "calendar", label: "Calendar", icon: CalendarDays },
-  { view: "meet", label: "Meet", icon: Video },
 ];
 const CHAT: BarTab = { view: "chat", label: "Chat", icon: MessageCircle };
 const VIEWS = [...TABS.map((t) => t.view), CHAT.view];
@@ -84,7 +83,7 @@ export function KinetoApp() {
       <div className="relative" style={{ width: PW * s, height: PH * s }}>
         <div data-lobby="" data-app="kineto" className="absolute top-0 left-0 font-sans" style={{ width: PW, height: PH, transform: `scale(${s})`, transformOrigin: "0 0", color: T.ink }}>
           <TopBar view={view} initials={THERAPIST.initials} name={THERAPIST.name} tabs={TABS} help={CHAT} menuItems={MENU} home={`#${HOME}`} />
-          {view === "calendar" ? <KinetoCalendar /> : view === "chat" ? <KinetoChat /> : view === "meet" ? <KinetoMeet /> : <Soon view={view} />}
+          {view === "calendar" ? <KinetoCalendar /> : view === "chat" ? <KinetoChat /> : <Soon view={view} />}
         </div>
       </div>
     </div>

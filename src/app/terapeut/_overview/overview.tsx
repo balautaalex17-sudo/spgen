@@ -73,7 +73,7 @@ const POINT_ICON: Record<BodyPoint, React.ReactNode> = {
 
 const NAV = [
   { label: "Azi", icon: House, href: "/terapeut" },
-  { label: "Ora live", icon: Radio, href: "/terapeut#meet" },
+  { label: "Ora live", icon: Radio, href: "/terapeut#calendar" },
   { label: "Pacienți", icon: Users, href: "/terapeut", on: true },
   { label: "Analize", icon: PlayCircle, href: "/terapeut/pacient/andrei" },
   { label: "Calendar", icon: CalendarDays, href: "/terapeut#calendar" },

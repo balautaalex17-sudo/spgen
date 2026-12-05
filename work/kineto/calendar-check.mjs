@@ -1,5 +1,6 @@
-// Scripted checks of the kineto Calendar (/terapeut): chips retarget the right card, the send button, past and
-// empty sessions, month arrows (November has 6 rows), Azi, tabs and the patient page. Dev server on 3217.
+// Scripted checks of the kineto Calendar (/terapeut): chips retarget the right card, the start button and room
+// link (Meet was folded in on 2026-12-05), the send button, past and empty sessions, month arrows (November has
+// 6 rows), Azi, tabs and the patient page. Dev server on 3217.
 // Usage: node work/kineto/calendar-check.mjs [outDir]
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
@@ -23,13 +24,28 @@ await page.waitForTimeout(1500);
 
 let t = await card();
 ok("default card is today's 18:00", /URMĂTOAREA · AZI LA 18:00/i.test(t) && /6 din 8 locuri/.test(t), t.slice(0, 80));
-ok("default lists 6 patients", (await page.locator('[data-ref="session"] li').count()) === 6, await page.locator('[data-ref="session"] li').count());
+ok("default lists 4 patients + 2 more", (await page.locator('[data-ref="session"] li').count()) === 5 && /și încă 2 pacienți/.test(t), await page.locator('[data-ref="session"] li').count());
+ok("today's session can be started", (await page.getAttribute('[data-ref="start-meeting"]', "href")) === "/meeting/rehab-test-01?join=1", "");
+ok("room link top right", /\/meeting\/rehab-test-01$/.test(await page.locator('[data-ref="room-link"]').innerText()), await page.locator('[data-ref="room-link"]').innerText());
+ok("no Meet tab", (await page.locator('[data-ref="nav-meet"]').count()) === 0, "");
+// The card's list ends above its buttons; the room link stays clear of the title and of the session card.
+const gaps = await page.evaluate(() => {
+  const r = (s) => document.querySelector(s).getBoundingClientRect();
+  const lis = [...document.querySelectorAll('[data-ref="session"] li')];
+  const room = r('[data-ref="room"]');
+  return { list: r('[data-ref="start-meeting"]').top - lis[lis.length - 1].getBoundingClientRect().bottom, title: room.left - r('[data-ref="calendar-lead"] h1').right, card: r('[data-ref="session"]').left - room.right };
+});
+// Rows are 56 tall around 40 px avatars, so 12 px between boxes shows as about 25 on screen.
+ok("buttons clear of the list", gaps.list >= 12, JSON.stringify(gaps));
+ok("room link clear of title and card", gaps.title > 40 && gaps.card > 20, JSON.stringify(gaps));
+await page.screenshot({ path: `${OUT}/calendar-start.jpg`, type: "jpeg", quality: 85 });
 ok("subtitle counts December", /11 ședințe, 40 de locuri rezervate/.test(await page.locator('[data-ref="calendar-lead"]').innerText()), await page.locator('[data-ref="calendar-lead"]').innerText());
 ok("Calendar tab is open", (await page.locator('[data-ref="nav-on"]').innerText()).includes("Calendar"), await page.locator('[data-ref="nav-on"]').innerText());
 
 await page.click('[data-session="l4"]');
 t = await card();
 ok("12 Dec chip retargets", /SÂMBĂTĂ, 12 DECEMBRIE · 10:00/i.test(t) && /3 din 8/.test(t), t.slice(0, 80));
+ok("only today's session has the start button", (await page.locator('[data-ref="start-meeting"]').count()) === 0, "");
 ok("chip pressed state", (await page.getAttribute('[data-session="l4"]', "aria-pressed")) === "true", "");
 await page.click('[data-ref="send-link"]');
 t = await card();

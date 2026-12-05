@@ -1,6 +1,7 @@
-// Kineto Meet end to end, two "devices" (separate browser contexts on localhost and p1.localhost):
-// the therapist opens /terapeut#meet, marks the link sent (Calendar agrees), presses "Pornește ședința" and lands in
-// the room; the patient opens /app#meet, "Locul tău", camera check, "Intră în ședință", and both see each other.
+// Kineto live session end to end, two "devices" (separate browser contexts on localhost and p1.localhost):
+// the therapist opens /terapeut (Calendar, which holds the old Meet tab since 2026-12-05), marks the link sent,
+// presses "Pornește ședința" and lands in the room; the patient opens /app#meet, "Locul tău", camera check,
+// "Intră în ședință", and both see each other.
 // Needs: C:\Users\cycla\tools\livekit\livekit-server.exe --dev --bind 127.0.0.1 and the dev server on 3217.
 // Sign-in and the token endpoint are stubbed (tokens minted here with the dev key); the live site uses real accounts.
 // Run from this folder: node kineto-meet.mjs [outDir]
@@ -43,28 +44,26 @@ async function device(who) {
 // ---- Therapist ----
 const t = await device("trainer");
 await t.goto(`${people.trainer.base}/terapeut#meet`, { waitUntil: "load", timeout: 120000 });
-await t.waitForSelector("[data-ref=kineto-meet]", { timeout: 60000 });
+await t.waitForSelector("[data-ref=kineto-calendar]", { timeout: 60000 });
 await t.waitForTimeout(1200);
-await t.screenshot({ path: `${OUT}/1-kineto-meet.jpg`, type: "jpeg", quality: 62 });
-ok("Meet lists December's sessions", (await t.$$("[data-session]")).length === 11, `${(await t.$$("[data-session]")).length}`);
-ok("one start button, on today's 18:00", (await t.$$("[data-ref=start-meeting]")).length === 1 && !!(await t.$("[data-session=l2] [data-ref=start-meeting]")));
+await t.screenshot({ path: `${OUT}/1-kineto-calendar.jpg`, type: "jpeg", quality: 62 });
+ok("old #meet link opens Calendar", (await t.textContent("[data-ref=nav-on]")).includes("Calendar"));
+ok("no Meet tab in the bar", !(await t.$("[data-ref=nav-meet]")));
+ok("one start button, on today's 18:00", (await t.$$("[data-ref=start-meeting]")).length === 1 && /AZI LA 18:00/i.test(await t.textContent("[data-ref=session]")));
 ok("start goes to the room", (await t.getAttribute("[data-ref=start-meeting]", "href")) === `/meeting/${ROOM}?join=1`);
 ok("room link shown", ((await t.textContent("[data-ref=room-link]")) || "").endsWith(`/meeting/${ROOM}`), await t.textContent("[data-ref=room-link]"));
-const nextVisible = await t.evaluate(() => {
-  const ul = document.querySelector("[data-ref=meet-card] ul").getBoundingClientRect();
-  const r = document.querySelector("[data-session=l2]").getBoundingClientRect();
-  return r.top >= ul.top && r.bottom <= ul.bottom;
-});
-ok("today's session in view on open", nextVisible);
 
-// Mark today's link sent here, then the Calendar shows it too (same page, tab switch by the bar).
-await t.click("[data-session=l2] [data-ref=send-link]");
-ok("send-link marks sent", ((await t.textContent("[data-session=l2] [data-ref=send-link]")) || "").includes("Marcat ca trimis"));
-await t.getByRole("link", { name: /Calendar/ }).first().click();
+// Another session has no start button; Azi brings it back. The sent mark survives a trip to Chat.
+await t.click("[data-session=l4]");
+ok("other sessions can't be started", !(await t.$("[data-ref=start-meeting]")));
+await t.click("text=Azi");
+await t.click("[data-ref=send-link]");
+ok("send-link marks sent", ((await t.textContent("[data-ref=send-link]")) || "").includes("Marcat ca trimis"));
+await t.click("[data-ref=nav-chat]");
+await t.waitForSelector("[data-ref=kineto-chat]", { timeout: 20000 });
+await t.click("[data-ref=nav-calendar]");
 await t.waitForSelector("[data-ref=kineto-calendar]", { timeout: 20000 });
-ok("Calendar agrees it was sent", ((await t.textContent("[data-ref=send-link]")) || "").includes("Marcat ca trimis"));
-await t.getByRole("link", { name: /Meet/ }).first().click();
-await t.waitForSelector("[data-ref=kineto-meet]", { timeout: 20000 });
+ok("sent mark kept after Chat", ((await t.textContent("[data-ref=send-link]")) || "").includes("Marcat ca trimis"));
 
 await t.click("[data-ref=start-meeting]");
 await t.waitForURL(/\/meeting\/rehab-test-01\?join=1/, { timeout: 60000 });
@@ -94,10 +93,10 @@ ok("two video tiles for the therapist", tiles >= 2, `${tiles}`);
 await t.screenshot({ path: `${OUT}/2-therapist-in-room.jpg`, type: "jpeg", quality: 62 });
 await p.screenshot({ path: `${OUT}/3-patient-in-room.jpg`, type: "jpeg", quality: 62 });
 
-// Leaving shows the way back to the therapist's Meet tab.
+// Leaving shows the way back to the therapist's Calendar.
 await t.getByRole("button", { name: "Ieși din ședință" }).click();
 await t.waitForSelector("[data-ref=meeting-back]", { timeout: 20000 });
-ok("after leaving: back to /terapeut#meet", (await t.getAttribute("[data-ref=meeting-back]", "href")) === "/terapeut#meet");
+ok("after leaving: back to /terapeut#calendar", (await t.getAttribute("[data-ref=meeting-back]", "href")) === "/terapeut#calendar");
 await t.screenshot({ path: `${OUT}/4-therapist-left.jpg`, type: "jpeg", quality: 62 });
 
 await browser.close();
