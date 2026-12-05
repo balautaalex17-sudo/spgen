@@ -79,8 +79,7 @@ export function StartScreen() {
       safety: { durere: false, amorteala: false, umflatura: false },
     });
     setOpen(false);
-    // Signed-in patients continue in /app; visitors keep the older program screen.
-    router.push(planState.status === "ready" && sub?.status === "active" ? "/app#plan" : "/program");
+    router.push("/program");
   };
 
 

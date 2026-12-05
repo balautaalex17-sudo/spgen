@@ -29,9 +29,9 @@ export function ChoosePlan() {
       <PlanPicker
         current={current}
         onChosen={(kind) => {
-          // Basic picks its zone in /app's Prevention tab; Pro first types the doctor's diagnosis on /start.
+          // Basic works by zone; Pro opens on the diagnosis tab.
           setPatient({ mode: kind === "pro" ? "recuperare" : "preventie", safety: null });
-          router.replace(current ? "/profil" : kind === "pro" ? "/start" : "/app#prevention");
+          router.replace(current ? "/profil" : "/start");
           router.refresh();
         }}
       />

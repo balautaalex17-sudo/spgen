@@ -91,9 +91,6 @@ export function TopBar({ view, initials, name }: { view: View; initials: string;
         </button>
         {open && (
           <div role="menu" className="absolute right-0 mt-2 w-[230px] rounded-[18px] bg-white p-1.5 text-[15px]" style={{ boxShadow: SH.card, border: `1px solid ${T.hair}` }}>
-            <Link role="menuitem" href="/profil" className="block rounded-[12px] px-3.5 py-2.5 hover:bg-[#f4f4f2]">
-              Profilul și planul
-            </Link>
             <Link role="menuitem" href="/date-corporale" className="block rounded-[12px] px-3.5 py-2.5 hover:bg-[#f4f4f2]">
               Datele tale corporale
             </Link>

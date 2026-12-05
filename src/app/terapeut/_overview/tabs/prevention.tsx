@@ -6,12 +6,10 @@
 // Nothing here asks for or names a diagnosis: no program names, no exercise blurbs written for patients
 // after surgery, no guesses at causes.
 import { ArrowUpDown, ArrowUpRight, Bone, Check, Footprints, Lock, PersonStanding, PlayCircle, ShoppingBag, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { MuscleFigure, type FigureMarker } from "@/components/three/muscle-figure";
 import { PREVENTION_PROGRAM, PROGRAMS, SAFETY_QUESTIONS, SOURCES, ZONES, equipmentByKey, exerciseBySlug, exercitii, zoneByKey, type ZoneKey } from "@/lib/data/catalog";
 import { THERAPIST } from "@/lib/data/sample";
-import { setPatient } from "@/lib/store";
-import { useActivePlan } from "@/lib/use-plan";
 import { AREA, C, Chips, ContactPill, HeadCard, MetaBoxes, PH, PW, Panel, PillRow, SectionLabel, box } from "../frame";
 import type { OverviewModel } from "../model";
 import { ExerciseCard, sourcePublisher, sourceShort } from "./plan-cards";
@@ -58,12 +56,6 @@ export function PreventionTab({ m }: { m: OverviewModel }) {
   const yes = SAFETY_QUESTIONS.filter((q) => a[q.key] === true);
   const state: "intrebari" | "liber" | "medic" = yes.length ? "medic" : answered === SAFETY_QUESTIONS.length ? "liber" : "intrebari";
   const source = SOURCES[program.source];
-
-  // Basic: the zone whose questions were all answered "Nu" becomes the plan (the Plan tab shows its 6).
-  const plan = useActivePlan();
-  useEffect(() => {
-    if (state === "liber" && plan === "basic") setPatient({ mode: "preventie", zone, diagnosis: null, safety: { durere: false, amorteala: false, umflatura: false } });
-  }, [state, plan, zone]);
 
   const pick = (k: ZoneKey) => {
     setZone(k);
