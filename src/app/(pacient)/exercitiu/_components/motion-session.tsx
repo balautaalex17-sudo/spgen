@@ -442,10 +442,11 @@ export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind 
         </button>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4 lg:flex-row lg:px-6 lg:pb-6">
+      {/* Under lg the column scrolls (bar hidden), so the cards under the stage stay reachable on phones. */}
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 lg:flex-row lg:overflow-visible lg:px-6 lg:pb-6">
         {/* The video is always mounted so the camera can attach to it. */}
         <div
-          className={`relative flex-1 overflow-hidden rounded-[28px] bg-[#15191c] ${phase === "intro" && video ? "min-h-[620px] lg:min-h-[300px]" : "min-h-[300px]"}`}
+          className={`relative overflow-hidden rounded-[28px] bg-[#15191c] ${phase === "intro" && video ? "shrink-0 lg:min-h-[300px] lg:flex-1 lg:shrink" : "min-h-[300px] flex-1"}`}
           style={{ boxShadow: SH.card }}
         >
           <video
@@ -493,26 +494,31 @@ export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind 
             </div>
           )}
           {phase === "intro" && video && (
-            // Mock 2203 (Alex, 2026-12-05: "this is best"): the demo fills the stage, the start sits on it.
-            <div className="absolute inset-0 [container-type:size]">
+            // Mock 2203 (Alex, 2026-12-05: "this is best"): on lg the demo fills the stage and the start sits on it.
+            // Under lg a cover crop kept a third of the 16:9 clip and put the words over the body, so phones show
+            // the whole clip at 16:9 with the words under it (beside it when the phone lies sideways).
+            <div className="relative [@media(orientation:landscape)_and_(max-height:520px)]:flex lg:absolute lg:inset-0 lg:[container-type:size]">
               <ExerciseVideoPlayer
                 video={video}
                 label={`${ex.name}: video demonstrativ`}
-                className="pointer-events-none absolute top-1/2 left-1/2 h-[max(100%,calc(100cqw*9/16))] w-[max(100%,calc(100cqh*16/9))] -translate-x-1/2 -translate-y-1/2"
+                className="pointer-events-none relative aspect-video w-full shrink-0 [@media(orientation:landscape)_and_(max-height:520px)]:h-auto [@media(orientation:landscape)_and_(max-height:520px)]:max-h-[calc(100dvh-80px)] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[calc(100dvh-112px)] [@media(orientation:landscape)_and_(max-height:520px)]:self-stretch [@media(orientation:landscape)_and_(max-height:520px)]:w-auto lg:absolute lg:top-1/2 lg:left-1/2 lg:aspect-auto lg:h-[max(100%,calc(100cqw*9/16))] lg:w-[max(100%,calc(100cqh*16/9))] lg:-translate-x-1/2 lg:-translate-y-1/2"
               />
-              <span className="absolute top-4 left-4 rounded-full bg-black/50 px-3 py-1 text-[13px] font-semibold text-white backdrop-blur-sm">
+              <span className="absolute top-4 left-4 hidden rounded-full bg-black/50 px-3 py-1 text-[13px] font-semibold text-white backdrop-blur-sm lg:inline">
                 Video demonstrativ · {video.channel}, YouTube
               </span>
-              <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 bg-gradient-to-t from-[rgb(16_19_22/0.88)] to-[rgb(16_19_22/0)] px-5 pt-20 pb-5 text-white sm:px-7 sm:pb-6">
+              <div className="flex flex-col gap-5 px-5 pt-4 pb-5 text-white [@media(orientation:landscape)_and_(max-height:520px)]:min-w-0 [@media(orientation:landscape)_and_(max-height:520px)]:flex-1 [@media(orientation:landscape)_and_(max-height:520px)]:!flex-col [@media(orientation:landscape)_and_(max-height:520px)]:!items-stretch [@media(orientation:landscape)_and_(max-height:520px)]:justify-center [@media(orientation:landscape)_and_(max-height:520px)]:!p-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-x-6 sm:px-7 sm:pb-6 lg:absolute lg:inset-x-0 lg:bottom-0 lg:bg-gradient-to-t lg:from-[rgb(16_19_22/0.88)] lg:to-[rgb(16_19_22/0)] lg:pt-20">
                 <div className="min-w-0">
-                  <p className="text-[22px] leading-tight font-semibold tracking-[-0.02em] sm:text-[26px]">Uită-te o dată, apoi e rândul tău</p>
+                  <p className="mb-2 text-[13px] text-white/70 lg:hidden">
+                    Video demonstrativ · {video.channel}, YouTube
+                  </p>
+                  <p className="text-[22px] leading-tight font-semibold tracking-[-0.02em] sm:text-[26px] [@media(orientation:landscape)_and_(max-height:520px)]:!text-[20px]">Uită-te o dată, apoi e rândul tău</p>
                   <p className="mt-1.5 text-[15px] text-white/85">{def.camera}</p>
                 </div>
-                <div className="flex w-full shrink-0 flex-col-reverse gap-2.5 sm:w-auto sm:flex-row">
+                <div className="flex w-full shrink-0 flex-col-reverse gap-2.5 sm:w-auto sm:flex-row [@media(orientation:landscape)_and_(max-height:520px)]:!w-full [@media(orientation:landscape)_and_(max-height:520px)]:!flex-col-reverse">
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-white/14 px-5 text-[16px] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/24"
+                    className="flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-white/14 px-5 text-[16px] font-semibold text-white backdrop-blur-sm transition-[background-color,scale] duration-150 ease-out hover:bg-white/24 active:scale-[0.97]"
                   >
                     <Film className="size-[18px]" aria-hidden />
                     Folosește un video
@@ -521,7 +527,7 @@ export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind 
                     type="button"
                     onClick={() => void startCamera()}
                     data-testid="porneste-camera"
-                    className="flex h-[52px] items-center justify-center gap-2.5 rounded-full px-7 text-[17px] font-semibold transition-transform hover:-translate-y-0.5"
+                    className="flex h-[52px] items-center justify-center gap-2.5 rounded-full px-7 text-[17px] font-semibold transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]"
                     style={{ background: T.yellow, color: T.ink, boxShadow: SH.cta }}
                   >
                     <Camera className="size-[19px]" aria-hidden />
