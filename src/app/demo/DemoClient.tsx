@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import dynamic from "next/dynamic";
 import type { HolisticLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
 import {
   FAULT_TEXT,
   HalfSquatAnalyzer,
+  P,
   LandmarkSmoother,
   SQUAT_LIMITS,
   ShoulderTapAnalyzer,
@@ -17,28 +17,8 @@ import {
   type SquatFrame,
   type TapFrame,
 } from "@/lib/motion";
-import { FAULT_SHORT as SHORT, FacingFix, RepRecorder, relabel, type RecordedRep } from "@/lib/replay";
+import { FAULT_SHORT as SHORT, FacingFix, relabel } from "@/lib/replay";
 import { drawSkeleton, highlightFor } from "@/lib/skeleton-draw";
-import type { LiveFrame } from "./LiveMannequin";
-
-// three.js stays out of the first load: the 3D views come in their own chunks.
-const LiveMannequin = dynamic(() => import("./LiveMannequin"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-[#232326] bg-[#0f0f11] text-[#9a9aa1]">
-      Loading the 3D mannequin…
-    </div>
-  ),
-});
-const ReplayViewer = dynamic(() => import("./ReplayViewer"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex aspect-[16/7] items-center justify-center rounded-xl border border-[#232326] bg-[#121214] text-[#9a9aa1]">
-      Loading the replay viewer…
-    </div>
-  ),
-});
-
 // Loaded from public CDNs at runtime, so the demo needs internet.
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POSE_MODEL = (v: "full" | "heavy") =>
@@ -77,7 +57,12 @@ type Snapshot = {
   squatStats: Record<Side, SideStats>;
   taps: TapFrame | null;
   tapCounts: Record<Side, { total: number; clean: number }>;
+  kneeOver: KneeOver;
 };
+
+/** Times the standing knee went past the sideways limit, and the last one. */
+type KneeOver = { count: number; last: { leg: Side; peak: number } | null; now: boolean };
+const KNEE_LIMIT_CM = SQUAT_LIMITS.kneeDrift * 100;
 
 declare global {
   interface Window {
@@ -103,6 +88,46 @@ const EXERCISES: Record<Exercise, { name: string; area: string; camera: string }
 const cap = (s: Side) => (s === "left" ? "Left" : "Right");
 const deg = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v)}°`);
 const cm = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v)} cm`);
+const cm1 = (v: number) => `${v.toFixed(1)} cm`;
+
+/** Knee deviation label next to the standing knee, red past the limit. */
+function drawKneeLabel(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  knee: Pt,
+  drift: number,
+  mirrored: boolean,
+) {
+  const over = Math.abs(drift) > KNEE_LIMIT_CM;
+  const s = Math.max(w, h) / 1280;
+  const text = over ? `Knee ${cm1(Math.abs(drift))} · over ${KNEE_LIMIT_CM} cm` : `Knee ${cm1(Math.abs(drift))}`;
+  ctx.save();
+  // The canvas is flipped with CSS for the camera: flip the text back so it reads.
+  let x = knee.x * w;
+  if (mirrored) {
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+    x = w - x;
+  }
+  const y = knee.y * h;
+  ctx.font = `600 ${Math.round(17 * s)}px system-ui, sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const padX = 9 * s, boxH = 28 * s, gap = 20 * s;
+  const bx = Math.min(x + gap, w - tw - padX * 2 - 4);
+  const by = y - boxH / 2;
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.92;
+  ctx.fillStyle = over ? "#FF5A4F" : "rgba(12,12,13,0.82)";
+  ctx.beginPath();
+  ctx.roundRect(bx, by, tw + padX * 2, boxH, boxH / 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = over ? "#ffffff" : "#E0F030";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, bx + padX, by + boxH / 2 + 1);
+  ctx.restore();
+}
 
 export default function DemoClient() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -116,12 +141,12 @@ export default function DemoClient() {
   const tapsRef = useRef(new ShoulderTapAnalyzer());
   const smootherRef = useRef(new LandmarkSmoother());
   const eventRef = useRef<string | null>(null);
-  const recorderRef = useRef(new RepRecorder());
   const facingRef = useRef(new FacingFix());
-  const liveRef = useRef<LiveFrame | null>(null);
+  const mirroredRef = useRef(false);
+  const kneeOverRef = useRef<KneeOver>({ count: 0, last: null, now: false });
+  const overPeakRef = useRef<{ leg: Side; peak: number } | null>(null);
 
   const [mode, setMode] = useState<Mode>("pose");
-  const [reps, setReps] = useState<RecordedRep[]>([]);
   const [exercise, setExercise] = useState<Exercise>("squat");
   const [source, setSource] = useState<Source>("none");
   const [status, setStatus] = useState<Status>({ kind: "loading" });
@@ -270,12 +295,10 @@ export default function DemoClient() {
 
         let faults: Fault[] = [];
         let stance: Side | null = null;
-        let recorded: RecordedRep | null = null;
         if (exerciseRef.current === "squat") {
           const an = squatRef.current;
           an.aspect = video.videoWidth / video.videoHeight;
           const out = an.update(img, wld, tSec);
-          recorded = recorderRef.current.pushSquat(tSec, wld, out, an);
           squat = out.frame;
           faults = out.frame.faults;
           stance = out.frame.stance;
@@ -290,7 +313,6 @@ export default function DemoClient() {
           }
         } else {
           const out = tapsRef.current.update(wld, tSec);
-          recorded = recorderRef.current.pushTap(tSec, wld, out);
           taps = out.frame;
           faults = out.frame.faults;
           if (out.event) {
@@ -300,20 +322,27 @@ export default function DemoClient() {
             }`;
           }
         }
-        if (recorded) {
-          const rep = recorded;
-          setReps((prev) => [rep, ...prev].slice(0, 8));
-        }
-        liveRef.current = {
-          world: wld,
-          exercise: exerciseRef.current,
-          stance,
-          faults,
-          flexion: squat?.kneeFlexion ?? null,
-        };
         if (ctx) drawSkeleton(ctx, canvas.width, canvas.height, img, hands, highlightFor(faults, stance));
+        // Knee deviation: shown beside the standing knee, and each time it goes past the limit is kept.
+        const drift = squat?.stance && squat.kneeDrift != null ? squat.kneeDrift : null;
+        const ko = kneeOverRef.current;
+        if (drift !== null && squat?.stance) {
+          const knee = img[squat.stance === "left" ? P.lKnee : P.rKnee];
+          if (ctx && knee) drawKneeLabel(ctx, canvas.width, canvas.height, knee, drift, mirroredRef.current);
+        }
+        const over = drift !== null && Math.abs(drift) > KNEE_LIMIT_CM;
+        if (over && squat?.stance) {
+          const leg = squat.stance;
+          const peak = overPeakRef.current;
+          overPeakRef.current = { leg, peak: Math.max(peak?.peak ?? 0, Math.abs(drift)) };
+          if (!ko.now) ko.count += 1;
+          ko.now = true;
+          ko.last = overPeakRef.current;
+        } else if (ko.now) {
+          ko.now = false;
+          overPeakRef.current = null;
+        }
       } else {
-        liveRef.current = null;
         smoother.reset();
         facingRef.current.reset();
         ctx?.clearRect(0, 0, canvas.width, canvas.height);
@@ -330,6 +359,7 @@ export default function DemoClient() {
           squat,
           squatStats: { left: { ...squatRef.current.stats.left }, right: { ...squatRef.current.stats.right } },
           taps,
+          kneeOver: { ...kneeOverRef.current },
           tapCounts: {
             left: { ...tapsRef.current.taps.left },
             right: { ...tapsRef.current.taps.right },
@@ -343,6 +373,9 @@ export default function DemoClient() {
   }, []);
 
   useEffect(() => () => stopSource(), []);
+  useEffect(() => {
+    mirroredRef.current = source === "camera";
+  }, [source]);
 
   function stopSource() {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -390,18 +423,19 @@ export default function DemoClient() {
   function chooseExercise(next: Exercise) {
     exerciseRef.current = next;
     setExercise(next);
-    recorderRef.current.reset();
     facingRef.current.reset();
     smootherRef.current.reset();
     eventRef.current = null;
     setLastEvent(null);
+    kneeOverRef.current = { count: 0, last: null, now: false };
+    overPeakRef.current = null;
   }
 
   function resetCounts() {
     squatRef.current.reset();
     tapsRef.current.reset();
-    recorderRef.current.reset();
-    setReps([]);
+    kneeOverRef.current = { count: 0, last: null, now: false };
+    overPeakRef.current = null;
     eventRef.current = null;
     setLastEvent(null);
   }
@@ -451,7 +485,7 @@ export default function DemoClient() {
 
       <main className="grid flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="flex min-w-0 flex-col gap-3">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-start">
+          <div>
             <div
               className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#232326] bg-black"
               onClick={togglePause}
@@ -501,7 +535,6 @@ export default function DemoClient() {
                 </div>
               )}
             </div>
-            <LiveMannequin live={liveRef} exercise={exercise} mirrored={mirrored} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -546,7 +579,6 @@ export default function DemoClient() {
             between the shoulders and hips, not tracked.
           </p>
 
-          <ReplayViewer reps={reps} exercise={exercise} />
         </section>
 
         <aside className="flex flex-col gap-4">
@@ -590,6 +622,18 @@ export default function DemoClient() {
               {guidance}
             </p>
             {lastEvent && <p className="mt-2 text-[#9a9aa1]">Last: {lastEvent}</p>}
+            {exercise === "squat" && snap?.kneeOver.last && (
+              <p
+                data-testid="knee-over"
+                className={`mt-3 rounded-lg px-3 py-2 ${
+                  snap.kneeOver.now ? "bg-[#FF5A4F] text-white" : "bg-[#2a1715] text-[#ff8a80]"
+                }`}
+              >
+                {snap.kneeOver.now ? "Knee over the limit now: " : "Knee went over the limit: "}
+                {cap(snap.kneeOver.last.leg)} knee moved {cm1(snap.kneeOver.last.peak)} sideways (limit{" "}
+                {KNEE_LIMIT_CM} cm). {snap.kneeOver.count} {snap.kneeOver.count === 1 ? "time" : "times"} so far.
+              </p>
+            )}
           </div>
 
           {exercise === "squat" ? <SquatPanel snap={snap} /> : <TapsPanel snap={snap} />}
@@ -625,10 +669,10 @@ function SquatPanel({ snap }: { snap: Snapshot | null }) {
                 : `rep at ${Math.round(SQUAT_LIMITS.travel * 100)}% of leg`,
           },
           {
-            label: "Knee left/right",
-            value: f?.kneeDrift != null ? cm(Math.abs(f.kneeDrift)) : "–",
-            limit: `limit ${SQUAT_LIMITS.kneeDrift * 100} cm`,
-            bad: f?.faults.includes("knee-drift"),
+            label: "Knee deviation",
+            value: f?.kneeDrift != null ? cm1(Math.abs(f.kneeDrift)) : "–",
+            limit: `limit ${KNEE_LIMIT_CM} cm, left or right`,
+            bad: f?.kneeDrift != null && Math.abs(f.kneeDrift) > KNEE_LIMIT_CM,
           },
           {
             label: "Hip tilt",
@@ -666,9 +710,13 @@ function SquatPanel({ snap }: { snap: Snapshot | null }) {
               <td className="text-right">{R?.reps ? cm(R.deepest) : "–"}</td>
             </tr>
             <tr className="border-t border-[#1f1f22]">
-              <td className="py-1.5">Worst knee left/right</td>
-              <td className="text-right">{L?.reps ? cm(L.worstDrift) : "–"}</td>
-              <td className="text-right">{R?.reps ? cm(R.worstDrift) : "–"}</td>
+              <td className="py-1.5">Worst knee deviation</td>
+              <td className={`text-right ${L?.reps && L.worstDrift > KNEE_LIMIT_CM ? "text-[#FF5A4F]" : ""}`}>
+                {L?.reps ? cm1(L.worstDrift) : "–"}
+              </td>
+              <td className={`text-right ${R?.reps && R.worstDrift > KNEE_LIMIT_CM ? "text-[#FF5A4F]" : ""}`}>
+                {R?.reps ? cm1(R.worstDrift) : "–"}
+              </td>
             </tr>
           </tbody>
         </table>
