@@ -158,7 +158,7 @@ export function TrackingWindow({ ex, onClose }: { ex: Exercise; onClose: () => v
           <p className="absolute inset-x-2 top-2 rounded-full bg-black/60 px-3 py-1 text-center text-[11.5px] font-semibold">Dă-te puțin înapoi: am nevoie de tot corpul</p>
         )}
         {cue && (
-          <p aria-live="assertive" className="absolute inset-x-2 bottom-2 rounded-2xl bg-brand px-3 py-1.5 text-center text-[13.5px] font-bold">
+          <p aria-live="assertive" className="absolute inset-x-2 bottom-2 rounded-2xl bg-brand px-3 py-1.5 text-center text-[13.5px] font-bold text-ink">
             {cue}
           </p>
         )}

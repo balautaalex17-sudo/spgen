@@ -19,7 +19,7 @@ export function ProOnly({ slug, children }: { slug: string; children: React.Reac
         <Link href={`/exercitiu/${slug}`} className="inline-flex h-11 items-center rounded-full border border-hair bg-white px-4 text-[14px] font-semibold text-ink hover:border-ink/30">
           Înapoi la animație
         </Link>
-        <Link href="/alege-plan" className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-[14px] font-bold text-white hover:bg-brand-ink">
+        <Link href="/alege-plan" className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-[14px] font-bold text-ink hover:bg-brand-ink">
           Vezi Pro
         </Link>
       </div>

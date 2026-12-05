@@ -9,7 +9,7 @@ import { ZONES, type ZoneKey } from "@/lib/data/catalog";
 import { cn } from "@/lib/utils";
 
 const MODEL = "/models/anatomy-male.glb";
-const ACCENT = new THREE.Color("#f0532b");
+const ACCENT = new THREE.Color("#eadc1f");
 
 export type AnatomyBadge = { zone: ZoneKey; label: string; detail?: string };
 
@@ -69,7 +69,7 @@ const BODY_MATS = {
   skin: new THREE.MeshPhysicalMaterial({ color: "#f1ebe3", roughness: 0.55, transparent: true, opacity: 0.22, depthWrite: false }),
   bone: new THREE.MeshStandardMaterial({ color: "#e6dfd2", roughness: 0.7 }),
   muscle: new THREE.MeshStandardMaterial({ color: "#d8cdc1", roughness: 0.6, transparent: true, opacity: 0.55 }),
-  glow: new THREE.MeshStandardMaterial({ color: "#f0532b", emissive: ACCENT, emissiveIntensity: 1.4, roughness: 0.6, toneMapped: false }),
+  glow: new THREE.MeshStandardMaterial({ color: "#eadc1f", emissive: ACCENT, emissiveIntensity: 1.4, roughness: 0.6, toneMapped: false }),
 };
 
 function Body({ selected, onPick, badges }: Pick<AnatomySceneProps, "selected" | "onPick" | "badges">) {
@@ -103,10 +103,10 @@ function Body({ selected, onPick, badges }: Pick<AnatomySceneProps, "selected" |
               onClick={() => onPick?.(b.zone)}
               className={cn(
                 "flex items-center gap-2 whitespace-nowrap rounded-full border py-1 pr-3 pl-1 text-[13px] font-semibold shadow-sm transition-colors",
-                on ? "border-brand bg-brand text-white" : "border-hair bg-white/95 text-ink hover:border-ink/30",
+                on ? "border-brand-ink bg-brand text-ink" : "border-hair bg-white/95 text-ink hover:border-ink/30",
               )}
             >
-              <span className={cn("grid size-6 place-items-center rounded-full text-[12px] tnum", on ? "bg-white text-brand" : "bg-ink text-white")}>{i + 1}</span>
+              <span className={cn("grid size-6 place-items-center rounded-full text-[12px] tnum", on ? "bg-white text-ink" : "bg-ink text-white")}>{i + 1}</span>
               {b.label}
               {b.detail && <span className={cn("font-medium", on ? "text-white/85" : "text-ink-2")}>{b.detail}</span>}
             </button>
@@ -156,12 +156,12 @@ function Knee({ callout }: Pick<AnatomySceneProps, "callout">) {
       ))}
       {quad && (
         <Part mesh={quad}>
-          <meshStandardMaterial color="#f0532b" transparent opacity={0.28} roughness={0.5} depthWrite={false} />
+          <meshStandardMaterial color="#eadc1f" transparent opacity={0.28} roughness={0.5} depthWrite={false} />
         </Part>
       )}
       {ham && (
         <Part mesh={ham}>
-          <meshStandardMaterial color="#f6a184" transparent opacity={0.18} roughness={0.5} depthWrite={false} />
+          <meshStandardMaterial color="#fcf23b" transparent opacity={0.18} roughness={0.5} depthWrite={false} />
         </Part>
       )}
       <mesh position={ACL_POS} rotation={[0.55, 0, -0.35]}>
@@ -194,7 +194,7 @@ function Lights() {
         <Lightformer form="rect" intensity={2.2} position={[0, 3, 2]} scale={[6, 2, 1]} />
         <Lightformer form="rect" intensity={1.2} position={[-4, 1, 1]} rotation-y={Math.PI / 2} scale={[4, 2, 1]} color="#ffe4d6" />
         <Lightformer form="rect" intensity={1} position={[4, 0.5, -1]} rotation-y={-Math.PI / 2} scale={[4, 2, 1]} />
-        <Lightformer form="circle" intensity={0.8} position={[0, -2, 3]} scale={2} color="#f0532b" />
+        <Lightformer form="circle" intensity={0.8} position={[0, -2, 3]} scale={2} color="#eadc1f" />
       </Environment>
     </>
   );

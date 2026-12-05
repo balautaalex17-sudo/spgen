@@ -123,7 +123,7 @@ function BookingPro() {
                     onClick={() => setPick(s)}
                     aria-pressed={pick === s}
                     data-testid="ora"
-                    className={cn("h-11 rounded-xl border text-[14px] font-bold tnum", pick === s ? "border-brand bg-brand-soft text-brand-ink" : "border-hair bg-white text-ink hover:border-ink/30")}
+                    className={cn("h-11 rounded-xl border text-[14px] font-bold tnum", pick === s ? "border-brand-ink bg-brand-soft text-ink" : "border-hair bg-white text-ink hover:border-ink/30")}
                   >
                     {hour(s)}
                   </button>
@@ -143,7 +143,7 @@ function BookingPro() {
             className="mt-1.5 w-full resize-y rounded-xl border border-hair bg-page/40 px-3.5 py-2.5 text-[14.5px] text-ink outline-none focus:border-ink/40 focus:bg-white focus:ring-3 focus:ring-ink/10"
           />
           {error && (
-            <p role="alert" className="mt-3 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-brand-ink">
+            <p role="alert" className="mt-3 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-ink">
               {error}
             </p>
           )}
@@ -153,7 +153,7 @@ function BookingPro() {
               onClick={book}
               disabled={!pick || busy}
               data-testid="programeaza"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-[15px] font-bold text-white transition-colors hover:bg-brand-ink disabled:opacity-50"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-[15px] font-bold text-ink transition-colors hover:bg-brand-ink disabled:opacity-50"
             >
               <Video className="size-4" aria-hidden />
               {busy ? "Un moment…" : pick ? `Programează, ${SESSION_PRICE_RON} lei` : "Alege o oră"}
@@ -200,7 +200,7 @@ function Locked({ signedOut }: { signedOut: boolean }) {
       <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">
         Cu Pro te poți programa la o ședință online cu un fizioterapeut, care îți verifică progresul. Fiecare ședință costă {SESSION_PRICE_RON} lei.
       </p>
-      <Link href={signedOut ? "/autentificare" : "/alege-plan"} className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[14px] font-bold text-white hover:bg-brand-ink">
+      <Link href={signedOut ? "/autentificare" : "/alege-plan"} className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[14px] font-bold text-ink hover:bg-brand-ink">
         {signedOut ? "Intră în cont" : "Vezi Pro"}
       </Link>
     </div>

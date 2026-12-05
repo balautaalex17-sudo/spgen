@@ -28,7 +28,7 @@ const STEPS = [
   },
   {
     title: "Camera te corectează",
-    text: "Un schelet de 13 puncte îți urmărește corpul. Când genunchiul fuge spre interior, punctul se face roșu și auzi „Genunchiul spre exterior”.",
+    text: "Un schelet de 13 puncte îți urmărește corpul. Când genunchiul fuge spre interior, punctul se face galben și auzi „Genunchiul spre exterior”.",
   },
   {
     title: "Kinetoterapeutul te vede",
@@ -60,7 +60,7 @@ function RepStripCard() {
       </div>
       <div className="mt-5 flex gap-1.5">
         {rec.reps.map((r) => (
-          <div key={r.n} className={cn("flex h-11 flex-1 flex-col sm:h-14 items-center justify-center rounded-xl text-[13px] font-bold tnum", r.ok ? "bg-sunken text-ink" : "bg-brand text-white")}>
+          <div key={r.n} className={cn("flex h-11 flex-1 flex-col sm:h-14 items-center justify-center rounded-xl text-[13px] font-bold tnum", r.ok ? "bg-sunken text-ink" : "bg-brand text-ink")}>
             {r.n}
             <span className={cn("mt-0.5 hidden text-[10px] font-semibold sm:block", r.ok ? "text-ink-2" : "text-white/90")}>{r.ok ? "corect" : RULE_SHORT[r.errors[0]] ?? "greșit"}</span>
           </div>
@@ -109,7 +109,7 @@ function Header() {
           <Link href="/live" className="hidden rounded-full border border-hair bg-white px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-ink/25 sm:inline-flex">
             Intră în ora live
           </Link>
-          <Link href="/start" className="inline-flex rounded-full bg-brand px-4 py-2 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(240,83,43,0.8)] hover:bg-brand-ink">
+          <Link href="/start" className="inline-flex rounded-full bg-brand px-4 py-2 text-[13.5px] font-semibold text-ink shadow-[0_8px_20px_-10px_rgba(190,170,0,0.5)] hover:bg-brand-ink">
             Începe
           </Link>
         </div>
@@ -133,14 +133,14 @@ export default function Home() {
               </span>
               <h1 className="mt-6 text-[40px] leading-[1] font-extrabold tracking-[-0.045em] text-ink sm:text-[54px] xl:text-[60px]">
                 <span className="block">Kinetoterapie acasă,</span>
-                <span className="block text-balance text-brand">cu cineva care te vede.</span>
+                <span className="block text-balance text-ink-2">cu cineva care te vede.</span>
               </h1>
               <p className="mt-6 max-w-[34rem] text-[16.5px] leading-relaxed text-ink-2">
                 Acasă, singur, nimeni nu vede când genunchiul fuge spre interior. Lobby îți dă exercițiile potrivite pentru ce te doare, camera telefonului te corectează la fiecare repetare, iar
                 kinetoterapeutul te vede live, într-o oră cu alți șapte pacienți.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-5">
-                <Link href="/start" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_28px_-12px_rgba(240,83,43,0.9)] hover:bg-brand-ink">
+                <Link href="/start" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-bold text-ink shadow-[0_12px_28px_-12px_rgba(190,170,0,0.55)] hover:bg-brand-ink">
                   Alege ce te doare
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -161,7 +161,7 @@ export default function Home() {
                 <dd>
                   <div className="text-[30px] leading-none font-extrabold tracking-[-0.03em] text-ink tnum sm:text-[36px]">
                     {s.value}
-                    <span className="text-brand">{s.unit}</span>
+                    <span className="text-ink-2">{s.unit}</span>
                   </div>
                   <p className="mt-2 text-[13px] leading-snug text-ink-2">{s.label}</p>
                 </dd>
@@ -179,7 +179,7 @@ export default function Home() {
             <ol className="mt-8 grid gap-3 sm:grid-cols-2">
               {STEPS.map((s, i) => (
                 <li key={s.title} className="rounded-3xl border border-hair bg-white p-5">
-                  <span className={cn("grid size-8 place-items-center rounded-full text-[13px] font-bold tnum", i === 2 ? "bg-brand text-white" : "bg-ink text-white")}>{i + 1}</span>
+                  <span className={cn("grid size-8 place-items-center rounded-full text-[13px] font-bold tnum", i === 2 ? "bg-brand text-ink" : "bg-ink text-white")}>{i + 1}</span>
                   <h3 className="mt-4 text-[16px] font-bold tracking-[-0.01em] text-ink">{s.title}</h3>
                   <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{s.text}</p>
                 </li>
@@ -190,7 +190,7 @@ export default function Home() {
             <div className="rounded-[42px] bg-ink p-2.5 shadow-[0_30px_60px_-30px_rgba(26,24,20,0.6)]">
               <CueDemo className="aspect-[9/17]" />
             </div>
-            <p className="mt-3 text-center text-[13px] text-ink-2">Așa arată ecranul cu camera pornită. Punctul se face roșu doar cât durează greșeala.</p>
+            <p className="mt-3 text-center text-[13px] text-ink-2">Așa arată ecranul cu camera pornită. Punctul se face galben doar cât durează greșeala.</p>
           </div>
         </section>
 
@@ -201,14 +201,14 @@ export default function Home() {
               <span className="text-[12px] font-bold tracking-[0.08em] text-brand uppercase">Ora live</span>
               <h2 className="mt-3 text-[32px] leading-[1.05] font-extrabold tracking-[-0.035em] sm:text-[44px]">O oră, opt pacienți, un kinetoterapeut.</h2>
               <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-white/80">
-                Fiecare pacient trimite doar scheletul. Cine iese din unghiul corect se face roșu și urcă primul în lista „Cine are nevoie de tine acum”. Kinetoterapeutul atinge figura, iar pacientul aude
+                Fiecare pacient trimite doar scheletul. Cine iese din unghiul corect se face galben și urcă primul în lista „Cine are nevoie de tine acum”. Kinetoterapeutul atinge figura, iar pacientul aude
                 corectura în telefon.
               </p>
               <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-white/70">
                 Un pacient trimite cam 2,6 KB pe secundă. Un apel video 720p are nevoie de 1,2 Mbit/s după Zoom, adică de aproape 60 de ori mai mult, așa că ora merge și pe o conexiune slabă.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/live" className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-[14px] font-bold text-white hover:bg-brand-ink">
+                <Link href="/live" className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-[14px] font-bold text-ink hover:bg-brand-ink">
                   Intră ca pacient
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>

@@ -44,7 +44,7 @@ export function PlanPicker({ current, onChosen }: { current?: PlanKind | null; o
                 {isCurrent ? (
                   <span className="rounded-full bg-sunken px-2.5 py-0.5 text-[12px] font-semibold text-ink-2">Planul tău</span>
                 ) : pro ? (
-                  <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[12px] font-semibold text-brand-ink">Pentru recuperare</span>
+                  <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[12px] font-semibold text-ink">Pentru recuperare</span>
                 ) : null}
               </div>
               <p className="mt-1 text-[14px] leading-snug text-ink-2">{info.tagline}</p>
@@ -53,7 +53,7 @@ export function PlanPicker({ current, onChosen }: { current?: PlanKind | null; o
               <ul className="mt-5 flex flex-col gap-2.5">
                 {info.features.map((f) => (
                   <li key={f} className="flex gap-2.5 text-[14px] leading-snug text-ink">
-                    <Check className={cn("mt-0.5 size-4 shrink-0", pro ? "text-brand" : "text-ink-2")} aria-hidden />
+                    <Check className={cn("mt-0.5 size-4 shrink-0", pro ? "text-ink" : "text-ink-2")} aria-hidden />
                     {f}
                   </li>
                 ))}
@@ -65,7 +65,7 @@ export function PlanPicker({ current, onChosen }: { current?: PlanKind | null; o
                 data-testid={`alege-${kind}`}
                 className={cn(
                   "mt-6 inline-flex h-11 w-full items-center justify-center rounded-full text-[15px] font-bold transition-colors disabled:opacity-60 md:mt-auto",
-                  pro ? "bg-brand text-white hover:bg-brand-ink" : "border border-hair bg-white text-ink hover:border-ink/30",
+                  pro ? "bg-brand text-ink hover:bg-brand-ink" : "border border-hair bg-white text-ink hover:border-ink/30",
                   "md:translate-y-0",
                 )}
               >
@@ -76,7 +76,7 @@ export function PlanPicker({ current, onChosen }: { current?: PlanKind | null; o
         })}
       </div>
       {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-brand-ink">
+        <p role="alert" className="mt-4 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-ink">
           {error}
         </p>
       )}

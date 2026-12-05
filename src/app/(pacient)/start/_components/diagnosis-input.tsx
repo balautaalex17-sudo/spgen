@@ -52,7 +52,7 @@ export function DiagnosisInput({ savedText, onMatched }: { savedText: string; on
           {busy ? "Caut…" : "Găsește exercițiile"}
         </button>
         {msg && (
-          <p role={msg.ok ? "status" : "alert"} className={cn("text-[13px] font-semibold", msg.ok ? "text-ink" : "text-brand-ink")}>
+          <p role={msg.ok ? "status" : "alert"} className={cn("text-[13px] font-semibold", "text-ink")}>
             {msg.text}
           </p>
         )}

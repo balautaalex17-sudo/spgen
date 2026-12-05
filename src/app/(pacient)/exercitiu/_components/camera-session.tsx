@@ -331,7 +331,7 @@ export function CameraSession({ slug }: { slug: string }) {
             <div className="pointer-events-none absolute inset-x-3 top-14 flex justify-center lg:top-16" aria-live="assertive">
               <p
                 key={cue.key}
-                className="animate-in rounded-full bg-brand px-5 py-3 text-center text-[20px] leading-tight font-extrabold tracking-[-0.02em] text-white shadow-[0_10px_30px_-10px_rgba(240,83,43,0.7)] duration-200 fade-in zoom-in-95 lg:px-7 lg:text-[26px]"
+                className="animate-in rounded-full bg-brand px-5 py-3 text-center text-[20px] leading-tight font-extrabold tracking-[-0.02em] text-ink shadow-[0_10px_30px_-10px_rgba(190,170,0,0.45)] duration-200 fade-in zoom-in-95 lg:px-7 lg:text-[26px]"
               >
                 {cue.text}
               </p>
@@ -388,7 +388,7 @@ export function CameraSession({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => void begin("camera")}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-white transition-colors hover:bg-brand-ink"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-ink transition-colors hover:bg-brand-ink"
             >
               <Camera className="size-[18px]" aria-hidden />
               Pornește camera
@@ -527,7 +527,7 @@ function LivePanel({
                 key={i}
                 className={cn(
                   "grid h-9 place-items-center rounded-xl text-[12.5px] font-bold tnum",
-                  !r ? "border border-dashed border-white/20 text-[#cfc8be]" : r.ok ? "bg-white/12 text-white" : "bg-brand text-white",
+                  !r ? "border border-dashed border-white/20 text-[#cfc8be]" : r.ok ? "bg-white/12 text-white" : "bg-brand text-ink",
                 )}
               >
                 {i + 1}
@@ -562,7 +562,7 @@ function LivePanel({
               key={r.n}
               className={cn(
                 "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold whitespace-nowrap",
-                r.ok ? "bg-white/10 text-white" : "bg-brand text-white",
+                r.ok ? "bg-white/10 text-white" : "bg-brand text-ink",
               )}
             >
               <span className="tnum">{r.n}</span>
@@ -657,7 +657,7 @@ function Summary({
                     key={r.n}
                     className={cn(
                       "grid h-10 min-w-10 flex-1 place-items-center rounded-xl text-[13px] font-bold tnum",
-                      r.ok ? "bg-sunken text-ink" : "bg-brand text-white",
+                      r.ok ? "bg-sunken text-ink" : "bg-brand text-ink",
                     )}
                     title={r.ok ? `Repetarea ${r.n}: bună` : `Repetarea ${r.n}: ${RULE_SHORT[r.errors[0]]}`}
                   >
@@ -688,7 +688,7 @@ function Summary({
             type="button"
             onClick={onSend}
             disabled={empty || sent || reviewsLeft <= 0}
-            className="flex h-12 w-full items-center justify-center rounded-full bg-brand text-[15px] font-bold text-white transition-colors hover:bg-brand-ink disabled:bg-sunken disabled:text-ink-2"
+            className="flex h-12 w-full items-center justify-center rounded-full bg-brand text-[15px] font-bold text-ink transition-colors hover:bg-brand-ink disabled:bg-sunken disabled:text-ink-2"
           >
             {sent ? "Trimis terapeutului" : "Trimite terapeutului"}
           </button>

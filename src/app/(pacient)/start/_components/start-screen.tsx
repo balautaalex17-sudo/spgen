@@ -145,7 +145,7 @@ export function StartScreen() {
                       on ? "border-ink shadow-[0_0_0_1px_var(--ink)]" : "border-hair hover:border-ink/30",
                     )}
                   >
-                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[12.5px] font-bold text-white tnum transition-colors", on ? "bg-brand" : "bg-ink")}>
+                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[12.5px] font-bold tnum transition-colors", on ? "bg-brand text-ink" : "bg-ink text-white")}>
                       {i + 1}
                     </span>
                     <span className="min-w-0">
@@ -188,8 +188,8 @@ export function StartScreen() {
                               on ? "bg-page" : "hover:bg-page",
                             )}
                           >
-                            <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full border-2 transition-colors", on ? "border-brand" : "border-hair")} aria-hidden>
-                              <span className={cn("size-2 rounded-full transition-transform duration-150", on ? "scale-100 bg-brand" : "scale-0")} />
+                            <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full border-2 transition-colors", on ? "border-ink" : "border-hair")} aria-hidden>
+                              <span className={cn("size-2 rounded-full transition-transform duration-150", on ? "scale-100 bg-ink" : "scale-0")} />
                             </span>
                             <span className="min-w-0">
                               <span className="block text-[14px] leading-snug font-bold text-ink">{d.name}</span>
@@ -246,7 +246,7 @@ export function StartScreen() {
               type="button"
               data-testid="continua"
               onClick={start}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand px-5 text-[14.5px] font-bold text-white transition-colors hover:bg-brand-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring active:translate-y-px"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand px-5 text-[14.5px] font-bold text-ink transition-colors hover:bg-brand-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring active:translate-y-px"
             >
               Continuă
               <ArrowRight className="size-4" aria-hidden />
@@ -275,7 +275,7 @@ function ProLocked() {
         Scrii diagnosticul primit la consult și primești {PRO_EXERCISE_COUNT} exerciții țintite pentru recuperare, fiecare cu animație și verificare cu camera.
         Cu Basic alegi zona din tabul „Prevenție”.
       </p>
-      <Link href="/alege-plan" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand px-4 text-[14px] font-bold text-white hover:bg-brand-ink">
+      <Link href="/alege-plan" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand px-4 text-[14px] font-bold text-ink hover:bg-brand-ink">
         Vezi planul Pro
       </Link>
     </section>

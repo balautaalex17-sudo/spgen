@@ -1,14 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em] text-ink", className)} aria-label="Lobby, prima pagină">
-      <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
-        <circle cx="12" cy="5.2" r="2.6" fill="currentColor" />
-        <path d="M12 9.5v6.2M12 15.7l-4 5.3M12 15.7l4 5.3M6.2 11.6 12 10l5.8 1.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        <circle cx="16" cy="21" r="2.2" fill="#f0532b" />
-      </svg>
+      {/* The app's runner mark, as in the top bar of /app (today/top-bar.tsx). */}
+      <Image src="/brand/lobby-mark-yellow.svg" alt="" width={39} height={26} aria-hidden style={{ filter: "drop-shadow(0 1px 1.5px rgba(21, 25, 28, 0.5))" }} />
       lobby
     </Link>
   );
@@ -33,7 +31,7 @@ export function Ring({ value, max, size = 64, stroke = 7, className, children, l
     <div className={cn("relative grid shrink-0 place-items-center", className)} style={{ width: size, height: size }} role="img" aria-label={label ?? `${value} din ${max}`}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--sunken)" strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--brand)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--brand-ink)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
       </svg>
       <div className="absolute inset-0 grid place-items-center">{children}</div>
     </div>
