@@ -9,7 +9,10 @@ import { Camera, Film, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucid
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { T, SH } from "@/app/terapeut/_overview/today/tokens";
+import { ExerciseVideoPlayer } from "@/components/exercise-video";
 import { exerciseBySlug } from "@/lib/data/catalog";
+import { exerciseVideo } from "@/lib/data/exercise-videos";
+import { CAMERA_CHECKS } from "@/lib/motion-checks";
 import { LandmarkSmoother, type Pt, type Side } from "@/lib/motion";
 import {
   FAULT_CUE,
@@ -85,6 +88,7 @@ function drawKneeLabel(ctx: CanvasRenderingContext2D, w: number, h: number, knee
 
 export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind }) {
   const ex = exerciseBySlug(slug)!;
+  const video = exerciseVideo(slug);
   const def = TRACKERS[kind];
   // Balance: "3 × 30 de secunde pe fiecare picior" is 6 holds of ex.hold seconds.
   const target = kind === "balance" ? 6 : setTarget(ex);
@@ -422,7 +426,8 @@ export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind 
         <div className="min-w-0 text-center">
           <p className="truncate text-[17px] font-semibold tracking-[-0.01em]">{ex.name}</p>
           <p className="text-[13px]" style={{ color: T.mute }}>
-            {ex.dose} · {model.status === "ready" ? model.name : model.status === "error" ? "modelul nu s-a încărcat" : "se încarcă modelul…"}
+            {ex.dose}
+            {phase !== "intro" && ` · ${model.status === "ready" ? model.name : model.status === "error" ? "modelul nu s-a încărcat" : "se încarcă modelul…"}`}
           </p>
         </div>
         <button
@@ -439,7 +444,10 @@ export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind 
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4 lg:flex-row lg:px-6 lg:pb-6">
         {/* The video is always mounted so the camera can attach to it. */}
-        <div className="relative min-h-[300px] flex-1 overflow-hidden rounded-[28px] bg-[#15191c]" style={{ boxShadow: SH.card }}>
+        <div
+          className={`relative flex-1 overflow-hidden rounded-[28px] bg-[#15191c] ${phase === "intro" && video ? "min-h-[620px] lg:min-h-[300px]" : "min-h-[300px]"}`}
+          style={{ boxShadow: SH.card }}
+        >
           <video
             ref={videoRef}
             muted
@@ -484,7 +492,46 @@ export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind 
               </div>
             </div>
           )}
-          {(phase === "intro" || phase === "problem" || phase === "summary") && (
+          {phase === "intro" && video && (
+            // Mock 2203 (Alex, 2026-12-05: "this is best"): the demo fills the stage, the start sits on it.
+            <div className="absolute inset-0 [container-type:size]">
+              <ExerciseVideoPlayer
+                video={video}
+                label={`${ex.name}: video demonstrativ`}
+                className="pointer-events-none absolute top-1/2 left-1/2 h-[max(100%,calc(100cqw*9/16))] w-[max(100%,calc(100cqh*16/9))] -translate-x-1/2 -translate-y-1/2"
+              />
+              <span className="absolute top-4 left-4 rounded-full bg-black/50 px-3 py-1 text-[13px] font-semibold text-white backdrop-blur-sm">
+                Video demonstrativ · {video.channel}, YouTube
+              </span>
+              <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 bg-gradient-to-t from-[rgb(16_19_22/0.88)] to-[rgb(16_19_22/0)] px-5 pt-20 pb-5 text-white sm:px-7 sm:pb-6">
+                <div className="min-w-0">
+                  <p className="text-[22px] leading-tight font-semibold tracking-[-0.02em] sm:text-[26px]">Uită-te o dată, apoi e rândul tău</p>
+                  <p className="mt-1.5 text-[15px] text-white/85">{def.camera}</p>
+                </div>
+                <div className="flex w-full shrink-0 flex-col-reverse gap-2.5 sm:w-auto sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    className="flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-white/14 px-5 text-[16px] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/24"
+                  >
+                    <Film className="size-[18px]" aria-hidden />
+                    Folosește un video
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void startCamera()}
+                    data-testid="porneste-camera"
+                    className="flex h-[52px] items-center justify-center gap-2.5 rounded-full px-7 text-[17px] font-semibold transition-transform hover:-translate-y-0.5"
+                    style={{ background: T.yellow, color: T.ink, boxShadow: SH.cta }}
+                  >
+                    <Camera className="size-[19px]" aria-hidden />
+                    Pornește camera
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {((phase === "intro" && !video) || phase === "problem" || phase === "summary") && (
             <div className="absolute inset-0 grid place-items-center px-6 text-center text-white">
               <div className="max-w-[460px]">
                 {phase === "problem" ? (
@@ -536,6 +583,39 @@ export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind 
           />
         </div>
 
+        {phase === "intro" ? (
+          <section
+            className="no-scrollbar flex shrink-0 flex-col overflow-y-auto rounded-[28px] p-7 lg:w-[420px]"
+            style={{ background: T.card, boxShadow: SH.card }}
+            aria-labelledby="ce-verifica"
+          >
+            <h2 id="ce-verifica" className="text-[22px] leading-tight font-semibold tracking-[-0.015em]">
+              Ce verifică camera
+            </h2>
+            <p className="mt-1.5 text-[15px]" style={{ color: T.mute }}>
+              {kind === "balance" ? "La fiecare menținere." : kind === "taps" ? "La fiecare atingere." : target ? `La fiecare repetare, din cele ${target} ale seriei.` : "La fiecare repetare."}
+            </p>
+            <ol className="mt-5 flex flex-col gap-4" data-testid="checks">
+              {CAMERA_CHECKS[kind].map((c, i) => (
+                <li key={c.title} className="flex gap-3">
+                  <span
+                    className="grid size-[26px] shrink-0 place-items-center rounded-full text-[13px] font-semibold tabular-nums"
+                    style={{ background: T.well, boxShadow: SH.well }}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="text-[16px] leading-snug">
+                    <span className="block font-semibold">{c.title}</span>
+                    <span style={{ color: T.mute }}>{c.detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-auto pt-6 text-[13px] leading-snug" style={{ color: T.mute }}>
+              Repetările și greșelile apar aici după ce pornești camera. Pragurile sunt valori de pornire, încă neverificate pe pacienți.
+            </p>
+          </section>
+        ) : (
         <section
           className="flex shrink-0 flex-col gap-4 overflow-y-auto rounded-[28px] p-6 lg:w-[420px]"
           style={{ background: T.card, boxShadow: SH.card }}
@@ -628,6 +708,7 @@ export function MotionSession({ slug, kind }: { slug: string; kind: TrackedKind 
             Pragurile sunt valori de pornire, încă neverificate pe pacienți. Nimic nu se trimite terapeutului din acest ecran.
           </p>
         </section>
+        )}
       </div>
     </div>
   );

@@ -1,0 +1,21 @@
+// Intro 2203: "Pornește camera" leaves the intro (fake camera), and the phone-width layout.
+import { chromium } from "playwright";
+const BASE = process.argv[2] ?? "http://localhost:3217";
+const browser = await chromium.launch({ channel: "msedge", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
+const ctx = await browser.newContext({ viewport: { width: 1528, height: 716 }, deviceScaleFactor: 1.25, permissions: ["camera"] });
+const page = await ctx.newPage();
+await page.goto(`${BASE}/exercitiu/pod-fesier/camera`, { waitUntil: "load" });
+await page.waitForSelector('[data-testid="checks"]');
+const checks = await page.locator('[data-testid="checks"] li').count();
+await page.click('[data-testid="porneste-camera"]');
+await page.waitForTimeout(6000);
+const after = { checks: await page.locator('[data-testid="checks"]').count(), iframe: await page.locator('iframe[src*="youtube"]').count(), reps: await page.locator('[data-testid="reps"]').count() };
+console.log(`intro checks=${checks}; after start: checks=${after.checks} iframe=${after.iframe} reps=${after.reps}`, after.checks === 0 && after.iframe === 0 && after.reps === 1 ? "ok" : "FAIL");
+const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const p2 = await phone.newPage();
+await p2.goto(`${BASE}/exercitiu/genuflexiune-pe-un-picior/camera`, { waitUntil: "load" });
+await p2.waitForTimeout(6000);
+await p2.screenshot({ path: "exercise-videos/phone.jpg", type: "jpeg", quality: 70, fullPage: true });
+const over = await p2.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+console.log("phone horizontal overflow:", over);
+await browser.close();

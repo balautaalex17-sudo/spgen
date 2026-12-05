@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { Ring, SampleBadge } from "@/components/shell/bits";
 import { MotionFigure } from "@/components/skeleton/motion-figure";
 import { SkeletonCanvas } from "@/components/skeleton/skeleton-canvas";
+import { ExerciseVideoPlayer } from "@/components/exercise-video";
 import { CUES, exerciseBySlug, type RuleKey } from "@/lib/data/catalog";
+import { exerciseVideo } from "@/lib/data/exercise-videos";
 import { PLAN, THERAPIST } from "@/lib/data/sample";
 import { ANALYZERS } from "@/lib/pose/analyzers";
 import { createCoach, type Coach, type RepMark } from "@/lib/pose/coach";
@@ -52,6 +54,7 @@ type Run = {
 /** Screen 5, "Faci exercițiul cu camera pornită": a full-screen overlay over the app shell. */
 export function CameraSession({ slug }: { slug: string }) {
   const ex = exerciseBySlug(slug)!;
+  const video = exerciseVideo(slug);
   const cam = MOTION_CAMERA[ex.motion];
   const kind = ANALYZERS[ex.motion].kind;
   const target = setTarget(ex);
@@ -377,10 +380,23 @@ export function CameraSession({ slug }: { slug: string }) {
 
       {phase === "intro" && (
         <Centered>
-          <div className="relative h-[34vh] max-h-[320px] min-h-[200px] rounded-3xl bg-[#1f1c19] px-4 pt-10 pb-3">
-            <MotionFigure exercise={ex.slug} tone="light" weight={1.2} />
-            <span className={cn("absolute top-3.5 left-4 text-[12px] font-semibold", DIM)}>mișcare demonstrativă</span>
-          </div>
+          {video ? (
+            <figure>
+              <ExerciseVideoPlayer
+                video={video}
+                label={`${ex.name}: video demonstrativ`}
+                className="aspect-video w-full overflow-hidden rounded-3xl bg-[#1f1c19]"
+              />
+              <figcaption className={cn("mt-2 text-[12px] font-semibold", DIM)}>
+                Video demonstrativ: {video.channel}, pe YouTube
+              </figcaption>
+            </figure>
+          ) : (
+            <div className="relative h-[34vh] max-h-[320px] min-h-[200px] rounded-3xl bg-[#1f1c19] px-4 pt-10 pb-3">
+              <MotionFigure exercise={ex.slug} tone="light" weight={1.2} />
+              <span className={cn("absolute top-3.5 left-4 text-[12px] font-semibold", DIM)}>mișcare demonstrativă</span>
+            </div>
+          )}
           <h1 className="mt-5 text-[26px] leading-[1.1] font-bold tracking-[-0.03em] lg:text-[30px]">Faci exercițiul cu camera pornită</h1>
           <p className={cn("mt-2 text-[15px] leading-snug", DIM)}>{placementLine(ex.view)}, cu tot corpul în cadru.</p>
           <p className="mt-4 rounded-2xl bg-white/[0.07] p-4 text-[14px] leading-snug">{PRIVACY_LINE}</p>
