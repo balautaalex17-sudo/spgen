@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { authApi, type Account } from "@/lib/auth-api";
 import { requestMeetingToken, type MeetingJoin } from "@/lib/meeting/meeting-api";
+import { DEMO } from "@/lib/demo";
 import { MEETING_ROLE_LABEL } from "@/lib/meeting/roles";
 import { T, SH } from "@/app/terapeut/_overview/today/tokens";
 import { Conference } from "./conference";
@@ -113,6 +114,15 @@ export function MeetingRoom({ room }: { room: string }) {
 
         {account === undefined ? (
           <div className="mt-6 h-11 animate-pulse rounded-xl" style={{ background: T.well }} aria-busy />
+        ) : signedOut && DEMO ? (
+          // Demo build (src/lib/demo.ts): no accounts, so no LiveKit token; say so instead of asking to sign in.
+          <>
+            <p className="mt-6 text-[14px] leading-relaxed" style={{ color: T.mute }}>Ședința live are nevoie de un cont, așa că nu e inclusă în demo.</p>
+            <button type="button" onClick={() => history.back()} className="mt-5 flex h-11 w-full items-center justify-center rounded-xl text-[14px] font-semibold hover:brightness-[0.97]"
+              style={{ background: T.yellow, boxShadow: SH.cta, color: T.ink }}>
+              Înapoi
+            </button>
+          </>
         ) : signedOut ? (
           <>
             <p className="mt-6 text-[14px] leading-relaxed" style={{ color: T.mute }}>Intră în cont ca să participi. După autentificare te aducem înapoi aici.</p>

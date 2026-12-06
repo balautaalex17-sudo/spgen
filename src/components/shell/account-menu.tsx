@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { authApi, ROLE_LABEL, type Account } from "@/lib/auth-api";
+import { DEMO } from "@/lib/demo";
 import { PLAN_INFO } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ export function AccountMenu({ className, align = "end", side = "bottom" }: { cla
   if (account === undefined) return <span className={cn("size-9 rounded-full bg-sunken", className)} aria-hidden />;
 
   if (account === null) {
+    if (DEMO) return null; // demo build: no sign-in (src/lib/demo.ts)
     return (
       <Link href="/autentificare" className={cn("inline-flex h-9 items-center rounded-full border border-hair bg-white px-3.5 text-[13px] font-semibold text-ink hover:border-ink/25", className)}>
         Intră în cont

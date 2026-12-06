@@ -8,7 +8,9 @@ import { CircleHelp, ClipboardList, LayoutGrid, Lock, ShoppingBag, Video } from 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { DemoSwitch } from "@/components/demo-switch";
 import { Avatar } from "@/components/lobby";
+import { DEMO } from "@/lib/demo";
 import { authApi } from "@/lib/auth-api";
 import { cn } from "@/lib/utils";
 import { AppLink, PW, box } from "../frame";
@@ -177,6 +179,8 @@ export function TopBar({
         </AppLink>
       </nav>
 
+      <DemoSwitch />
+
       <span aria-hidden className="lb-hairline h-8 w-px shrink-0" />
 
       <div ref={menu} data-ref="account" className="relative shrink-0">
@@ -194,7 +198,7 @@ export function TopBar({
             <span className="lb-body lb-ink font-semibold">{name}</span>
           </span>
         </button>
-        {open && (
+        {open && !DEMO && (
           <div role="menu" className="lb-card absolute top-full right-0 mt-2 flex w-60 flex-col p-2">
             {menuItems.map((it) => (
               <Link key={it.href} role="menuitem" href={it.href} className="lb-control lb-fill-ghost lb-body flex h-10 items-center rounded-[12px] px-4">

@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   reactCompiler: true,
+  // Demo build (NEXT_PUBLIC_DEMO=1, src/lib/demo.ts): no landing and no account pages, straight to the apps.
+  async redirects() {
+    if (process.env.NEXT_PUBLIC_DEMO !== "1") return [];
+    return ["/", "/autentificare", "/inregistrare", "/parola-uitata", "/date-corporale", "/ce-te-doare", "/alege-plan", "/start", "/profil"].map(
+      (source) => ({ source, destination: "/app", permanent: false }),
+    );
+  },
   turbopack: {
     rules: {
       "*.css": {

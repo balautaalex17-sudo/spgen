@@ -9,6 +9,7 @@ import "@/components/lobby/tokens.css";
 import { ArrowRight, CalendarDays, LayoutGrid, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { DemoSwitch } from "@/components/demo-switch";
 import { THERAPIST } from "@/lib/data/sample";
 import { PH, PW } from "../_overview/frame";
 import { BAR_H, TopBar, type BarTab } from "../_overview/today/top-bar";
@@ -83,6 +84,8 @@ export function KinetoApp() {
           {view === "calendar" ? <KinetoCalendar /> : view === "chat" ? <KinetoChat /> : view === "pacienti" ? <KinetoPatients /> : view === "overview" ? <KinetoOverview /> : <Soon view={view} />}
         </div>
       </div>
+      {/* Demo build on phones: the stage's own switch is too small to tap there. */}
+      <DemoSwitch variant="float" />
     </div>
   );
 }

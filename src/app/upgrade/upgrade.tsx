@@ -7,7 +7,8 @@ import { useState } from "react";
 import { usePlanTier } from "@/lib/plan-access";
 import { PLAN_INFO, PLAN_PRICE_RON, SESSION_MINUTES, SESSION_PRICE_RON } from "@/lib/plans";
 import { planApi } from "@/lib/profile-api";
-import { setPlanState } from "@/lib/use-plan";
+import { DEMO } from "@/lib/demo";
+import { setDemoTier, setPlanState } from "@/lib/use-plan";
 import { cn } from "@/lib/utils";
 
 const card = "flex flex-col rounded-3xl border bg-white p-6 sm:p-7";
@@ -23,6 +24,11 @@ export function Upgrade() {
   const [count, setCount] = useState(1);
 
   async function upgrade() {
+    // Demo build: no account to upgrade, so Pro is switched on here (as the demo switch does).
+    if (DEMO) {
+      setDemoTier("pro");
+      return router.replace("/app");
+    }
     setBusy(true);
     setError(null);
     const r = await planApi.choose("pro");

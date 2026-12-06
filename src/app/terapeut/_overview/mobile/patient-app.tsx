@@ -3,6 +3,7 @@
 // /app picks its layout by width: phones (under 768 px) get MobileApp, everything wider the desktop stage.
 // The server can't know the width, so nothing is drawn until the browser says which (one frame on the page colour).
 import { useSyncExternalStore } from "react";
+import { DemoSwitch } from "@/components/demo-switch";
 import { DevPlanSwitcher } from "@/components/dev-plan-switcher";
 import { PatientOverview } from "../overview";
 import { T } from "../today/tokens";
@@ -27,6 +28,7 @@ export function PatientApp() {
     <>
       {phone ? <MobileApp /> : <PatientOverview who="pacient" />}
       <DevPlanSwitcher />
+      {phone && <DemoSwitch variant="float" />}
     </>
   );
 }

@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Demo Worker (Alex, 2026-12-06): only the two apps, a switch between the patient and kineto app, no landing,
+  // sign-in or sign-up. Separate from the live "lobby-recuperare". Build with NEXT_PUBLIC_DEMO=1 (src/lib/demo.ts):
+  //   $env:NEXT_PUBLIC_DEMO="1"; npx opennextjs-cloudflare build -c wrangler.demo.jsonc; npx opennextjs-cloudflare deploy -c wrangler.demo.jsonc
+  "name": "lobby-demo",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "lobby-demo" }],
+  "observability": { "enabled": true }
+}
