@@ -61,3 +61,16 @@ cloudflare-env.d.ts
 
 # Playwright and other tools installed inside work/ check folders
 /work/*/node_modules/
+
+# Kept local, out of the repo (cleanup for the jury, 2026-12-06): check scripts, captures, reference boards,
+# pitch material, planning notes and research. They stay on disk in each checkout that already has them.
+/work/
+/docs/reviews/
+/docs/pitch/
+/docs/refs/
+/docs/plan/
+/docs/research/*
+!/docs/research/probleme+ex.md
+/docs/design-taste.md
+/.impeccable/
+/blender/*.blend

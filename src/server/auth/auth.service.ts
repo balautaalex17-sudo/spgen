@@ -98,7 +98,14 @@ export class AuthService {
   /** Creates the account (unconfirmed) and has Supabase email the confirmation PIN. */
   async register(input: RegisterInput): Promise<{ email: string }> {
     const e = email(input.email);
-    const { user } = unwrap(await this.auth.signUp(e, password(input.password), { full_name: input.fullName.trim().slice(0, 120), role: role(input.role), phone: phone(input.phone) }));
+    const r = role(input.role);
+    const result = await this.auth.signUp(e, password(input.password), { full_name: input.fullName.trim().slice(0, 120), role: r, phone: phone(input.phone) });
+    // Trainer accounts are invite-only: the sign-up trigger refuses emails missing from private.trainer_invites
+    // (migration 20261206000000), which Supabase reports as a database error.
+    if (result.error && r === "trainer" && /database error saving new user/i.test(result.error.message)) {
+      throw new AppError(403, "trainer_not_invited", "Conturile de kinetoterapeut se fac doar pe invitație. Scrie-ne și te adăugăm.");
+    }
+    const { user } = unwrap(result);
     // With email confirmation on, Supabase answers a sign-up for an already confirmed email with a user that has no identities.
     if (user && user.identities?.length === 0) throw new AppError(409, "email_exists", AUTH_ERRORS.email_exists.message);
     return { email: e };
